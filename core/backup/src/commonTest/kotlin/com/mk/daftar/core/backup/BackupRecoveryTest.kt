@@ -20,7 +20,10 @@ class BackupRecoveryTest {
 
     private suspend fun withRecovery(): BackupCodec {
         val publicKey = crypto.recoveryPublicKeyOf(recoveryKey)
-        return BackupCodec(crypto) { publicKey }
+        return BackupCodec(crypto) {
+            publicKey?.let { RecoveryPublicKeyLookup.Present(it) }
+                ?: RecoveryPublicKeyLookup.Failed
+        }
     }
 
     private suspend fun BackupCodec.export(): ByteArray {

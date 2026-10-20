@@ -217,6 +217,20 @@ internal class DefaultVaultSecurity(
 
     override suspend fun recoveryPublicKey(): Outcome<ByteArray?, SecurityError> = recovery.publicKey()
 
+    override suspend fun vaultIdentity(lease: KeyLease): Outcome<VaultIdentifiers, SecurityError> {
+        if (!isCurrent(lease)) return Outcome.Failure(SecurityError.SessionSuperseded)
+        return when (val opened = openEnvelope()) {
+            is Outcome.Failure -> Outcome.Failure(opened.error)
+
+            is Outcome.Success -> Outcome.Success(
+                VaultIdentifiers(
+                    vaultId = opened.data.header.vaultId.copyOf(),
+                    dekId = opened.data.header.dekId.copyOf(),
+                ),
+            )
+        }
+    }
+
     override suspend fun setUpRecovery(pin: SecretBytes): Outcome<String, SecurityError> {
         if (!pin.use { PinNormalizer.isValidDigits(it) }) return Outcome.Failure(SecurityError.InvalidPinFormat)
         when (val ready = Libsodium.ensureReady()) {

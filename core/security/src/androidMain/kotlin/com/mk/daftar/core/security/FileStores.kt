@@ -104,6 +104,23 @@ internal class FileBackoffStore(file: File, private val protector: PlatformEnvel
     }
 }
 
+/**
+ * The automatic-backup record, sealed by its own dedicated Keystore key. Erasing it removes the record first and then
+ * the key, and neither step ever creates a key.
+ */
+internal class AndroidAutoBackupStorage(file: File, private val keystore: AndroidKeystoreProtector) :
+    AutoBackupStorage {
+    private val durable = DurableFile(file)
+
+    override val protector: PlatformEnvelopeProtector = keystore
+
+    override val records: SecurityRecordStore = FileRecordStore(file)
+
+    override suspend fun eraseRecord(): Outcome<Unit, SecurityError> = durable.delete()
+
+    override suspend fun eraseKey(): Outcome<Unit, SecurityError> = keystore.eraseKey()
+}
+
 /** The biometric slot, stored as-is. The platform cipher authenticates it and its header, so an edit is detected. */
 internal class FileBiometricSlotStore(file: File) : BiometricSlotStore {
     private val durable = DurableFile(file)

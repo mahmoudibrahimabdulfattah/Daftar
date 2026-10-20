@@ -4,6 +4,7 @@ import com.mk.daftar.core.backup.BackupCodec
 import com.mk.daftar.core.backup.BackupDecryptor
 import com.mk.daftar.core.backup.BackupEncryptor
 import com.mk.daftar.core.backup.BackupExportController
+import com.mk.daftar.core.backup.RecoveryPublicKeyLookup
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.security.VaultSecurity
 import com.mk.daftar.core.security.createPasswordCrypto
@@ -26,10 +27,11 @@ const val DAFTAR_APP_VERSION: String = "1.0"
 val backupModule: Module = module {
     includes(platformBackupModule)
     single { createPasswordCrypto() }
-    // Exports made while the vault has a recovery key also open with that key (version-two container).
+    // Exports made while the vault has a recovery key also open with that key (version-two container). A failed read
+    // stops the export; it is never taken for "no recovery key".
     single {
         val security = get<VaultSecurity>()
-        BackupCodec(get()) { (security.recoveryPublicKey() as? Outcome.Success)?.data }
+        BackupCodec(get()) { recoveryLookup(security) }
     }
     single<BackupEncryptor> { get<BackupCodec>() }
     single<BackupDecryptor> { get<BackupCodec>() }
@@ -46,6 +48,16 @@ val backupModule: Module = module {
         )
     }
 }
+
+/**
+ * Reads the vault's recovery public key as a typed result. Only a confirmed absence (a successful read with no slot)
+ * means version one; any read failure is [RecoveryPublicKeyLookup.Failed].
+ */
+internal suspend fun recoveryLookup(security: VaultSecurity): RecoveryPublicKeyLookup =
+    when (val read = security.recoveryPublicKey()) {
+        is Outcome.Failure -> RecoveryPublicKeyLookup.Failed
+        is Outcome.Success -> read.data?.let { RecoveryPublicKeyLookup.Present(it) } ?: RecoveryPublicKeyLookup.Absent
+    }
 
 /** The platform's staging area and document services: Android storage picker, iOS document picker. */
 internal expect val platformBackupModule: Module

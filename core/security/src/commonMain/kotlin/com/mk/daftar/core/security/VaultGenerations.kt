@@ -29,6 +29,8 @@ internal class PlatformVaultStorage(
     val recoverySlot: SecurityRecordStore,
     /** Removes every platform key and every security file of this generation. Idempotent. */
     val eraseSecurity: suspend () -> Outcome<Unit, SecurityError>,
+    /** The automatic-backup credential. Null on platforms where it is not offered in this release. */
+    val autoBackup: AutoBackupStorage? = null,
 )
 
 /** Builds the platform state of a generation. Creating it never touches the keystore. */
@@ -69,6 +71,9 @@ class VaultGenerations internal constructor(
 
     /** The vault security for the active generation. It is the only security the rest of the app uses. */
     val security: VaultSecurity = GenerationVaultSecurity()
+
+    /** The automatic-backup credential of the active generation. It is the only one the rest of the app uses. */
+    val autoBackup: AutoBackupCredentials = GenerationAutoBackup()
 
     /** The current pointer. Recovers pending work the first time it is read. */
     suspend fun pointer(): Outcome<GenerationPointer, SecurityError> = mutex.withLock { load() }
@@ -120,16 +125,22 @@ class VaultGenerations internal constructor(
         session?.lock()
     }
 
-    private suspend fun activeSecurity(): Outcome<VaultSecurity, SecurityError> = mutex.withLock {
+    private suspend fun activeSecurity(): Outcome<VaultSecurity, SecurityError> = when (val active = activeTarget()) {
+        is Outcome.Failure -> Outcome.Failure(active.error)
+        is Outcome.Success -> Outcome.Success(active.data.second)
+    }
+
+    /** The active generation and its security, read under one lock so both name the same pointer state. */
+    private suspend fun activeTarget(): Outcome<Pair<VaultGeneration, VaultSecurity>, SecurityError> = mutex.withLock {
         val active = when (val loaded = load()) {
             is Outcome.Failure -> return@withLock Outcome.Failure(loaded.error)
             is Outcome.Success -> loaded.data.active
         }
         val cached = current
-        if (cached != null && cached.first == active) return@withLock Outcome.Success(cached.second)
+        if (cached != null && cached.first == active) return@withLock Outcome.Success(cached.first to cached.second)
         val built = buildSecurity(active)
         current = active to built
-        Outcome.Success(built)
+        Outcome.Success(active to built)
     }
 
     /**
@@ -231,6 +242,47 @@ class VaultGenerations internal constructor(
     }
 
     /**
+     * The automatic-backup credential of the active generation. The generation and its session are read together, so
+     * a credential is never sealed or unsealed under another generation's keys.
+     */
+    private inner class GenerationAutoBackup : AutoBackupCredentials {
+        private suspend fun target(): Outcome<AutoBackupOperations, AutoBackupError> {
+            val (generation, session) = when (val active = activeTarget()) {
+                is Outcome.Failure -> return Outcome.Failure(active.error.toAutoBackupError())
+                is Outcome.Success -> active.data
+            }
+            val platform = storage.forGeneration(generation).autoBackup
+                ?: return Outcome.Failure(AutoBackupError.Unsupported)
+            return Outcome.Success(AutoBackupOperations(generation, platform, session, kdf, random))
+        }
+
+        override suspend fun enroll(
+            lease: KeyLease,
+            password: ByteArray,
+            uid: String,
+            kdf: AutoBackupKdf,
+        ): Outcome<String, AutoBackupError> = when (val operations = target()) {
+            is Outcome.Failure -> {
+                password.fill(0)
+                Outcome.Failure(operations.error)
+            }
+
+            is Outcome.Success -> operations.data.enroll(lease, password, uid, kdf)
+        }
+
+        override suspend fun unseal(lease: KeyLease, uid: String): Outcome<AutoBackupDerivation, AutoBackupError> =
+            when (val operations = target()) {
+                is Outcome.Failure -> Outcome.Failure(operations.error)
+                is Outcome.Success -> operations.data.unseal(lease, uid)
+            }
+
+        override suspend fun erase(): Outcome<Unit, AutoBackupError> = when (val operations = target()) {
+            is Outcome.Failure -> Outcome.Failure(operations.error)
+            is Outcome.Success -> operations.data.erase()
+        }
+    }
+
+    /**
      * The security of the active generation. A pointer that cannot be read makes every operation unavailable, so no
      * key is ever used from a generation the pointer does not name.
      */
@@ -321,6 +373,12 @@ class VaultGenerations internal constructor(
             when (val target = target()) {
                 is Outcome.Failure -> target
                 is Outcome.Success -> target.data.recover(recoveryKey, newPin)
+            }
+
+        override suspend fun vaultIdentity(lease: KeyLease): Outcome<VaultIdentifiers, SecurityError> =
+            when (val target = target()) {
+                is Outcome.Failure -> target
+                is Outcome.Success -> target.data.vaultIdentity(lease)
             }
 
         override suspend fun recoveryPublicKey(): Outcome<ByteArray?, SecurityError> = when (val target = target()) {

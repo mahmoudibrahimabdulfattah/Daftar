@@ -39,6 +39,10 @@ internal class AndroidVaultStorageFactory(private val context: Context, private 
             biometricSlots = FileBiometricSlotStore(directory.resolve(BIOMETRIC_SLOT_FILE)),
             recoverySlot = FileRecordStore(directory.resolve(RECOVERY_SLOT_FILE)),
             eraseSecurity = { eraseAndroidGeneration(generation, directory) },
+            autoBackup = AndroidAutoBackupStorage(
+                file = directory.resolve(AUTO_BACKUP_FILE),
+                keystore = AndroidKeystoreProtector(keystoreAlias(generation, AUTO_BACKUP_PURPOSE), policy),
+            ),
         )
     }
 

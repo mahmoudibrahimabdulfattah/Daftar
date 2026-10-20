@@ -73,4 +73,10 @@ interface VaultSecurity {
 
     /** The recovery public key, so a backup's key can be sealed to it. Null when no recovery key is set up. */
     suspend fun recoveryPublicKey(): Outcome<ByteArray?, SecurityError> = Outcome.Success(null)
+
+    /**
+     * The vault and data-key identifiers of the open session [lease]. It proves the lease is still the current session
+     * and reads the identifiers without the PIN. A superseded lease fails with [SecurityError.SessionSuperseded].
+     */
+    suspend fun vaultIdentity(lease: KeyLease): Outcome<VaultIdentifiers, SecurityError>
 }

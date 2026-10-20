@@ -27,6 +27,7 @@ import com.mk.daftar.core.security.KeyLease
 import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.security.SecurityError
 import com.mk.daftar.core.security.SecurityStatus
+import com.mk.daftar.core.security.VaultIdentifiers
 import com.mk.daftar.core.security.VaultSecurity
 import com.mk.daftar.lifecycle.VaultLifecycleCoordinator
 import io.ktor.client.HttpClient
@@ -139,6 +140,11 @@ private class ProbedSecurity(private val probes: StartupProbes) : VaultSecurity 
     override suspend fun verifyCurrentPin(pin: SecretBytes): Outcome<Unit, SecurityError> {
         probes.securityCalls++
         error("startup must not verify the PIN")
+    }
+
+    override suspend fun vaultIdentity(lease: KeyLease): Outcome<VaultIdentifiers, SecurityError> {
+        probes.securityCalls++
+        error("startup must not read the vault identity")
     }
 
     override suspend fun lock() {
