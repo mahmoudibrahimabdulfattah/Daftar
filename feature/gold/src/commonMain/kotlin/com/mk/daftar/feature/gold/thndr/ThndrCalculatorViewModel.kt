@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.thndr.Calculation
@@ -8,6 +8,7 @@ import com.mk.daftar.core.model.Decimal
 import com.mk.daftar.core.ui.mvi.MviViewModel
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
+import com.mk.daftar.feature.gold.GoldEffect
 
 /**
  * The calculator's inputs as typed. Fee and spread start at Thndr's defaults. Optional fields (grams, sell price) that
@@ -68,7 +69,7 @@ sealed interface ThndrCalculatorIntent : UiIntent {
 
 /** The Thndr gold calculator. Nothing is stored and nothing leaves the screen; the state dies with it. */
 class ThndrCalculatorViewModel :
-    MviViewModel<ThndrCalculatorUiState, ThndrCalculatorIntent, InvestmentEffect>(ThndrCalculatorUiState()) {
+    MviViewModel<ThndrCalculatorUiState, ThndrCalculatorIntent, GoldEffect>(ThndrCalculatorUiState()) {
     override fun onIntent(intent: ThndrCalculatorIntent) {
         when (intent) {
             is ThndrCalculatorIntent.PriceChanged -> reduce { copy(priceText = intent.text) }

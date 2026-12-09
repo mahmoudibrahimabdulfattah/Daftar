@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import com.mk.daftar.core.common.NumericInput
 import com.mk.daftar.core.common.NumericInputPolicy
@@ -57,3 +57,21 @@ private fun String.signed(sign: ResultSign): String = when (sign) {
 internal fun Decimal.thndrSignedMoney(): String = thndrMoney().signed(resultSign())
 
 internal fun Decimal.thndrSignedPercent(): String = thndrPercent().signed(resultSign())
+
+private const val LRI = "⁦"
+private const val PDI = "⁩"
+
+/** A number or figure run kept left to right inside Arabic text. */
+internal fun String.isolated(): String = "$LRI$this$PDI"
+
+/**
+ * The "if you sold now" result: its [sign] picks the sentence, and the magnitudes carry no minus because the word does.
+ * Each number with its unit is one left-to-right run, so it keeps its order inside Arabic text.
+ */
+internal data class IfSoldLine(val sign: ResultSign, val money: String, val percent: String)
+
+internal fun ifSoldLine(profit: Decimal, percent: Decimal?, unit: String): IfSoldLine = IfSoldLine(
+    sign = profit.resultSign(),
+    money = "${profit.thndrMoney().removePrefix("-")} $unit".isolated(),
+    percent = (percent?.let { "${it.thndrPercent().removePrefix("-")}%" } ?: "—").isolated(),
+)

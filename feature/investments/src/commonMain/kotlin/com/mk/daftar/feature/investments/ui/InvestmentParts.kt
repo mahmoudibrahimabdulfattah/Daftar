@@ -66,7 +66,6 @@ import com.mk.daftar.feature.investments.resources.investments_reveal_message
 import com.mk.daftar.feature.investments.resources.investments_save_failed
 import com.mk.daftar.feature.investments.resources.investments_time_pick
 import com.mk.daftar.feature.investments.resources.investments_update_hint
-import com.mk.daftar.feature.investments.resources.thndr_date
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -307,40 +306,6 @@ internal fun CairoDateTimePicker(initial: Instant, now: Instant, onPick: (Instan
         }
     }
 }
-
-/** A calendar day up to today in Cairo. [onPick] never receives a later day; the view model also rejects one. */
-@Composable
-internal fun CairoDatePicker(initial: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
-    val todayMillis = today.toUtcMillis()
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initial.toUtcMillis(),
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayMillis
-        },
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            DaftarTextButton(onClick = { state.selectedDateMillis?.let { onPick(it.toUtcLocalDate()) } }) {
-                Text(stringResource(Res.string.investments_date_pick))
-            }
-        },
-        dismissButton = {
-            DaftarTextButton(onClick = onDismiss) { Text(stringResource(Res.string.investments_cancel)) }
-        },
-    ) {
-        DatePicker(state = state)
-    }
-}
-
-/** A trade day with each number isolated left to right, as [cairoDateText] does for a value date. */
-@Composable
-internal fun thndrDateText(date: LocalDate): String = stringResource(
-    Res.string.thndr_date,
-    date.day.toString().isolated(),
-    monthNames()[date.month.ordinal],
-    date.year.toString().isolated(),
-)
 
 private fun LocalDate.toUtcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 

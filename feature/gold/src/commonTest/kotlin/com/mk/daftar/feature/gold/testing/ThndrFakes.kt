@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments.testing
+package com.mk.daftar.feature.gold.testing
 
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.repository.ManualQuoteInput
@@ -28,40 +28,22 @@ import com.mk.daftar.core.model.SourceTime
 import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ThndrGoldTradeId
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.datetime.LocalDate
 
-internal fun dec(text: String): Decimal = Decimal.parseCanonical(text)
-
-internal class FakeSession : VaultSession {
-    override val state: StateFlow<VaultSessionState> = MutableStateFlow(VaultSessionState.Open(1))
-
-    override suspend fun lock() = Unit
-}
-
-/** Only the quote read is real; every other member fails loudly so a test cannot pass on a path it did not mean. */
-internal class FakePriceRepository(initial: QuoteSnapshot = QuoteSnapshot(emptyList(), emptyList())) :
-    PriceRepository {
-    val quotes = MutableStateFlow<VaultRead<QuoteSnapshot>>(VaultRead.Ready(1, initial))
-
-    override fun observeQuotes(): Flow<VaultRead<QuoteSnapshot>> = quotes
-
-    override suspend fun refresh(): Outcome<RefreshReport, StorageError> = error("not used")
-
-    override suspend fun setManual(input: ManualQuoteInput, expectedRevision: Long?): Outcome<Unit, StorageError> =
-        error("not used")
-
-    override suspend fun removeOverride(key: QuoteKey, expectedRevision: Long): Outcome<Unit, StorageError> =
-        error("not used")
-
-    override suspend fun deleteManual(key: QuoteKey, expectedRevision: Long): Outcome<Unit, StorageError> =
-        error("not used")
+/** A clock for tests. Without a [scheduler] it stands still at [instant]; with one it moves with the virtual time. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class TestClock(var instant: Instant = NOW, private val scheduler: TestCoroutineScheduler? = null) : Clock {
+    override fun now(): Instant = scheduler?.let { instant + it.currentTime.milliseconds } ?: instant
 }
 
 internal fun emptyQuotes(): QuoteSnapshot = QuoteSnapshot(emptyList(), emptyList())
@@ -194,5 +176,10 @@ internal class FakeThndrRepository(initial: List<ThndrGoldTrade> = emptyList()) 
     )
 }
 
-internal fun overviewOf(repository: ThndrGoldRepository, prices: PriceRepository, clock: Clock) =
-    ObserveThndrGoldOverviewUseCase(FakeSession(), repository, prices, clock)
+/** The overview over an open session, or over [session] when the test drives the lock itself. */
+internal fun overviewOf(
+    repository: ThndrGoldRepository,
+    prices: PriceRepository,
+    clock: Clock,
+    session: FakeSession = FakeSession().also { it.open() },
+) = ObserveThndrGoldOverviewUseCase(session, repository, prices, clock)

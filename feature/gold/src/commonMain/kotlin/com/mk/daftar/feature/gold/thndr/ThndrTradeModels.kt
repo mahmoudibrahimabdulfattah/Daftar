@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.thndr.GoldPosition
@@ -11,6 +11,10 @@ import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
+import com.mk.daftar.feature.gold.GoldBusy
+import com.mk.daftar.feature.gold.GoldFailure
+import com.mk.daftar.feature.gold.GoldPhase
+import com.mk.daftar.feature.gold.editor.GoldConfirmation
 import kotlinx.datetime.LocalDate
 
 /** What the trade editor opens for: a new purchase or sale, or one recorded trade by its ID. */
@@ -51,7 +55,7 @@ internal fun defaultFeeText(kind: GoldTradeKind): String =
  * would be held without the trade being edited. Every result below follows the draft on each keystroke.
  */
 data class ThndrTradeUiState(
-    val phase: InvestmentPhase = InvestmentPhase.Loading,
+    val phase: GoldPhase = GoldPhase.Loading,
     val kind: GoldTradeKind = GoldTradeKind.BUY,
     val isNew: Boolean = true,
     val draft: ThndrTradeDraft,
@@ -59,9 +63,9 @@ data class ThndrTradeUiState(
     val others: GoldPosition? = null,
     val dateInvalid: Boolean = false,
     val conflict: Boolean = false,
-    val busy: InvestmentBusy? = null,
-    val failure: InvestmentFailure? = null,
-    val confirmation: InvestmentConfirmation? = null,
+    val busy: GoldBusy? = null,
+    val failure: GoldFailure? = null,
+    val confirmation: GoldConfirmation? = null,
     val concealed: Boolean = false,
     val completed: Boolean = false,
 ) : UiState {

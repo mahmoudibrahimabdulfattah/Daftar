@@ -18,7 +18,7 @@ import com.mk.daftar.core.model.QuoteKey
 /**
  * Records that count towards wealth. Journal entries are not part of this input by design. Investment accounts carry an
  * exact EGP value that never needs a quote, so they always contribute. [thndrGoldGrams] are the grams still held on
- * Thndr (bought minus sold); they are valued at the 24K gold sell quote inside the investments category.
+ * Thndr (bought minus sold); they are valued at the 24K gold sell quote inside the gold category.
  */
 data class PortfolioInput(
     val gold: List<GoldHolding>,
@@ -93,11 +93,14 @@ data class PortfolioValuation(
  *
  * Gold uses the sell-side price for the holding's karat. EGP balances are taken unchanged, and USD balances are
  * multiplied by the USD to EGP rate; the recorded balance is never mutated. Thndr gold grams are valued at the 24K sell
- * quote, the same one physical 24K gold uses, and add no asset when they are zero. Products and sums stay exact. Only the
+ * quote, the same one physical 24K gold uses, inside the gold category, and add no asset when they are zero. Products and sums stay exact. Only the
  * presentation values are rounded.
  */
 fun valuePortfolio(input: PortfolioInput, quotes: SelectedQuotes): PortfolioValuation {
-    val gold = categoryOf(AssetCategory.GOLD, input.gold.map { valueGold(it, quotes) })
+    val gold = categoryOf(
+        AssetCategory.GOLD,
+        input.gold.map { valueGold(it, quotes) } + listOfNotNull(valueThndrGold(input.thndrGoldGrams, quotes)),
+    )
     val banks =
         categoryOf(
             AssetCategory.BANKS,
@@ -108,8 +111,7 @@ fun valuePortfolio(input: PortfolioInput, quotes: SelectedQuotes): PortfolioValu
     val cash = categoryOf(AssetCategory.CASH, input.cash.map { valueMoney(AssetRef.Cash(it.id), it.balance, quotes) })
     val investments = categoryOf(
         AssetCategory.INVESTMENTS,
-        input.investments.map { valueMoney(AssetRef.Investment(it.id), it.amount, quotes) } +
-            listOfNotNull(valueThndrGold(input.thndrGoldGrams, quotes)),
+        input.investments.map { valueMoney(AssetRef.Investment(it.id), it.amount, quotes) },
     )
 
     val all = gold.assets + banks.assets + cash.assets + investments.assets

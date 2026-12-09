@@ -294,14 +294,15 @@ class PortfolioValuationTest {
         PortfolioInput(emptyList(), emptyList(), emptyList(), thndrGoldGrams = dec(grams))
 
     @Test
-    fun thndrGramsAreValuedAtThe24kSellQuoteInsideInvestments() {
+    fun thndrGramsAreValuedAtThe24kSellQuoteInsideGold() {
         val quotes = selectQuotes(snapshot(remote = listOf(remote(sell(GoldKarat.K24), "7000.50", NOW))), NOW)
 
         val portfolio = valuePortfolio(thndrInput("2.5"), quotes)
 
-        assertEquals(dec("17501.25"), portfolio.investments.totalEgp)
+        assertEquals(dec("17501.25"), portfolio.gold.totalEgp)
         assertEquals(dec("17501.25"), portfolio.totalEgp)
-        assertEquals(listOf<AssetRef>(AssetRef.ThndrGold), portfolio.investments.assets.map { it.asset })
+        assertEquals(listOf<AssetRef>(AssetRef.ThndrGold), portfolio.gold.assets.map { it.asset })
+        assertTrue(portfolio.investments.assets.isEmpty())
         assertFalse(portfolio.isEmpty)
     }
 
@@ -317,7 +318,7 @@ class PortfolioValuationTest {
     fun zeroThndrGramsAddNoAsset() {
         val portfolio = valuePortfolio(thndrInput("0"), SelectedQuotes.EMPTY)
 
-        assertTrue(portfolio.investments.assets.isEmpty())
+        assertTrue(portfolio.gold.assets.isEmpty())
         assertTrue(portfolio.isEmpty)
     }
 

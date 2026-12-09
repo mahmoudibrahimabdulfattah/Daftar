@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments.ui
+package com.mk.daftar.feature.gold.thndr.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,7 @@ import com.mk.daftar.core.designsystem.component.DaftarCard
 import com.mk.daftar.core.designsystem.component.DaftarEmptyState
 import com.mk.daftar.core.designsystem.component.DaftarFooterAction
 import com.mk.daftar.core.designsystem.component.DaftarIcon
+import com.mk.daftar.core.designsystem.component.DaftarIconButton
 import com.mk.daftar.core.designsystem.component.DaftarLedgerRow
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
@@ -48,49 +49,49 @@ import com.mk.daftar.core.ui.shell.DesktopWidths
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.desktopPage
 import com.mk.daftar.core.ui.shell.pageScroll
-import com.mk.daftar.feature.investments.InvestmentEffect
-import com.mk.daftar.feature.investments.InvestmentPhase
-import com.mk.daftar.feature.investments.ResultSign
-import com.mk.daftar.feature.investments.ThndrGoldCard
-import com.mk.daftar.feature.investments.ThndrGoldIntent
-import com.mk.daftar.feature.investments.ThndrGoldUiState
-import com.mk.daftar.feature.investments.ThndrGoldViewModel
-import com.mk.daftar.feature.investments.ThndrTradeRow
-import com.mk.daftar.feature.investments.resources.Res
-import com.mk.daftar.feature.investments.resources.investments_load_failed
-import com.mk.daftar.feature.investments.resources.investments_unit_egp
-import com.mk.daftar.feature.investments.resources.thndr_break_even_info
-import com.mk.daftar.feature.investments.resources.thndr_break_even_none
-import com.mk.daftar.feature.investments.resources.thndr_break_even_note
-import com.mk.daftar.feature.investments.resources.thndr_break_even_title
-import com.mk.daftar.feature.investments.resources.thndr_buy
-import com.mk.daftar.feature.investments.resources.thndr_calc_card_body
-import com.mk.daftar.feature.investments.resources.thndr_calc_card_title
-import com.mk.daftar.feature.investments.resources.thndr_card_empty_body
-import com.mk.daftar.feature.investments.resources.thndr_card_empty_title
-import com.mk.daftar.feature.investments.resources.thndr_card_price_note
-import com.mk.daftar.feature.investments.resources.thndr_card_subtitle
-import com.mk.daftar.feature.investments.resources.thndr_card_unvalued
-import com.mk.daftar.feature.investments.resources.thndr_empty_message
-import com.mk.daftar.feature.investments.resources.thndr_empty_title
-import com.mk.daftar.feature.investments.resources.thndr_gold_title
-import com.mk.daftar.feature.investments.resources.thndr_no_price
-import com.mk.daftar.feature.investments.resources.thndr_operations
-import com.mk.daftar.feature.investments.resources.thndr_price_line
-import com.mk.daftar.feature.investments.resources.thndr_realized_profit
-import com.mk.daftar.feature.investments.resources.thndr_record_buy
-import com.mk.daftar.feature.investments.resources.thndr_record_sell
-import com.mk.daftar.feature.investments.resources.thndr_remaining_cost
-import com.mk.daftar.feature.investments.resources.thndr_sell
-import com.mk.daftar.feature.investments.resources.thndr_trade_line
-import com.mk.daftar.feature.investments.resources.thndr_unrealized
-import com.mk.daftar.feature.investments.resources.thndr_unrealized_loss
-import com.mk.daftar.feature.investments.resources.thndr_value_label
-import com.mk.daftar.feature.investments.resultSign
-import com.mk.daftar.feature.investments.thndrGrams
-import com.mk.daftar.feature.investments.thndrMoney
-import com.mk.daftar.feature.investments.thndrSignedMoney
-import com.mk.daftar.feature.investments.thndrSignedPercent
+import com.mk.daftar.feature.gold.GoldEffect
+import com.mk.daftar.feature.gold.GoldPhase
+import com.mk.daftar.feature.gold.resources.Res
+import com.mk.daftar.feature.gold.resources.thndr_break_even_info
+import com.mk.daftar.feature.gold.resources.thndr_break_even_none
+import com.mk.daftar.feature.gold.resources.thndr_break_even_note
+import com.mk.daftar.feature.gold.resources.thndr_break_even_title
+import com.mk.daftar.feature.gold.resources.thndr_buy
+import com.mk.daftar.feature.gold.resources.thndr_calc_card_body
+import com.mk.daftar.feature.gold.resources.thndr_calc_card_title
+import com.mk.daftar.feature.gold.resources.thndr_card_empty_body
+import com.mk.daftar.feature.gold.resources.thndr_card_empty_title
+import com.mk.daftar.feature.gold.resources.thndr_card_price_note
+import com.mk.daftar.feature.gold.resources.thndr_card_subtitle
+import com.mk.daftar.feature.gold.resources.thndr_card_unvalued
+import com.mk.daftar.feature.gold.resources.thndr_common_load_failed
+import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_empty_message
+import com.mk.daftar.feature.gold.resources.thndr_empty_title
+import com.mk.daftar.feature.gold.resources.thndr_gold_title
+import com.mk.daftar.feature.gold.resources.thndr_no_price
+import com.mk.daftar.feature.gold.resources.thndr_operations
+import com.mk.daftar.feature.gold.resources.thndr_price_line
+import com.mk.daftar.feature.gold.resources.thndr_realized_profit
+import com.mk.daftar.feature.gold.resources.thndr_record_buy
+import com.mk.daftar.feature.gold.resources.thndr_record_sell
+import com.mk.daftar.feature.gold.resources.thndr_remaining_cost
+import com.mk.daftar.feature.gold.resources.thndr_sell
+import com.mk.daftar.feature.gold.resources.thndr_trade_line
+import com.mk.daftar.feature.gold.resources.thndr_unrealized_info
+import com.mk.daftar.feature.gold.resources.thndr_value_label
+import com.mk.daftar.feature.gold.thndr.ResultSign
+import com.mk.daftar.feature.gold.thndr.ThndrGoldCard
+import com.mk.daftar.feature.gold.thndr.ThndrGoldIntent
+import com.mk.daftar.feature.gold.thndr.ThndrGoldUiState
+import com.mk.daftar.feature.gold.thndr.ThndrGoldViewModel
+import com.mk.daftar.feature.gold.thndr.ThndrTradeRow
+import com.mk.daftar.feature.gold.thndr.isolated
+import com.mk.daftar.feature.gold.thndr.resultSign
+import com.mk.daftar.feature.gold.thndr.thndrGrams
+import com.mk.daftar.feature.gold.thndr.thndrMoney
+import com.mk.daftar.feature.gold.thndr.thndrSignedMoney
+import com.mk.daftar.feature.gold.ui.VisibilityToggle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -101,7 +102,7 @@ fun ThndrGoldScreen(modifier: Modifier = Modifier) {
     val viewModel: ThndrGoldViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { effect ->
-        if (effect is InvestmentEffect.Navigate) navigator.goTo(effect.route)
+        if (effect is GoldEffect.Navigate) navigator.goTo(effect.route)
     }
     ThndrGoldContent(
         state = state,
@@ -122,8 +123,9 @@ fun ThndrGoldContent(
     val colors = DaftarTheme.colors
     val typography = DaftarTheme.typography
     val hiddenText = stringResource(DesignRes.string.balance_hidden)
-    val egp = stringResource(Res.string.investments_unit_egp)
+    val egp = stringResource(Res.string.thndr_common_unit_egp)
     var showInfo by remember { mutableStateOf(false) }
+    var showUnrealizedInfo by remember { mutableStateOf(false) }
     ShellScreen(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize()) {
             DaftarTopBar(
@@ -142,18 +144,18 @@ fun ThndrGoldContent(
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
                 when (state.phase) {
-                    InvestmentPhase.Loading -> repeat(3) { DaftarSkeleton() }
+                    GoldPhase.Loading -> repeat(3) { DaftarSkeleton() }
 
-                    InvestmentPhase.Locked, InvestmentPhase.Missing, InvestmentPhase.Empty -> Unit
+                    GoldPhase.Locked, GoldPhase.Missing, GoldPhase.Empty -> Unit
 
-                    is InvestmentPhase.Failed -> DaftarNotePanel(
+                    is GoldPhase.Failed -> DaftarNotePanel(
                         tone = DaftarNoteTone.Error,
                         icon = DaftarIcons.Alert,
                     ) {
-                        Text(stringResource(Res.string.investments_load_failed))
+                        Text(stringResource(Res.string.thndr_common_load_failed))
                     }
 
-                    InvestmentPhase.Ready -> {
+                    GoldPhase.Ready -> {
                         val sign = state.profit?.resultSign() ?: ResultSign.Neutral
                         Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xxs)) {
                             Text(
@@ -172,24 +174,19 @@ fun ThndrGoldContent(
                                 style = typography.heroAmount,
                             )
                             state.profit?.let { profit ->
-                                val figure = if (state.hidden) {
-                                    hiddenText
-                                } else {
-                                    "${profit.thndrSignedMoney()} $egp · ${state.profitPercent?.thndrSignedPercent() ?: "—"}%"
-                                        .isolated()
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = ifSoldText(profit, state.profitPercent, egp, state.hidden, hiddenText),
+                                        style = typography.ledgerValue,
+                                        color = if (state.hidden) colors.muted else sign.color(),
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    DaftarIconButton(
+                                        onClick = { showUnrealizedInfo = true },
+                                        icon = DaftarIcons.Info,
+                                        contentDescription = stringResource(Res.string.thndr_unrealized_info),
+                                    )
                                 }
-                                Text(
-                                    text = stringResource(
-                                        if (sign == ResultSign.Loss) {
-                                            Res.string.thndr_unrealized_loss
-                                        } else {
-                                            Res.string.thndr_unrealized
-                                        },
-                                        figure,
-                                    ),
-                                    style = typography.ledgerValue,
-                                    color = sign.color(),
-                                )
                             }
                             Text(
                                 text = state.quotePrice?.let {
@@ -254,6 +251,7 @@ fun ThndrGoldContent(
                             Text(
                                 text = stringResource(Res.string.thndr_operations),
                                 style = typography.sectionHeading,
+                                color = colors.ink,
                                 modifier = Modifier.semantics { heading() },
                             )
                             state.trades.forEach { row ->
@@ -265,7 +263,7 @@ fun ThndrGoldContent(
                     }
                 }
             }
-            if (state.phase == InvestmentPhase.Ready) {
+            if (state.phase == GoldPhase.Ready) {
                 DaftarFooterAction {
                     Row(horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
                         PrimaryButton(
@@ -282,6 +280,7 @@ fun ThndrGoldContent(
         }
     }
     if (showInfo) ThndrInfoSheet(onDismiss = { showInfo = false })
+    if (showUnrealizedInfo) ThndrUnrealizedInfoSheet(onDismiss = { showUnrealizedInfo = false })
 }
 
 /** One purchase or sale: a badge, grams times price, the date, and the total paid or the profit made. */
@@ -321,7 +320,7 @@ private fun ThndrTradeItem(row: ThndrTradeRow, hidden: Boolean, hiddenText: Stri
 }
 
 /**
- * The Thndr gold card on the Investments list: the tile, grams held with the buy and sell counts, the 24K value and its
+ * The Thndr gold card on the Gold list: the tile, grams held with the buy and sell counts, the 24K value and its
  * unrealized result, or a first-purchase prompt while the ledger is empty.
  */
 @Composable
@@ -334,13 +333,13 @@ internal fun ThndrGoldListCard(
 ) {
     val colors = DaftarTheme.colors
     val typography = DaftarTheme.typography
-    val egp = stringResource(Res.string.investments_unit_egp)
+    val egp = stringResource(Res.string.thndr_common_unit_egp)
     DaftarCard(modifier = modifier.clickable(role = Role.Button, onClick = onOpen)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
         ) {
-            BrokerTile("eg.thndr")
+            ThndrLogo()
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(Res.string.thndr_gold_title), style = typography.ledgerTitle, color = colors.ink)
                 Text(
@@ -371,28 +370,19 @@ internal fun ThndrGoldListCard(
         } else if (card.value == null) {
             Text(stringResource(Res.string.thndr_card_unvalued), style = typography.fineText, color = colors.muted)
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                DaftarAmount(
-                    amount = card.value.thndrMoney(),
-                    unit = egp,
-                    masked = hidden,
-                    maskedDescription = hiddenText,
-                    style = typography.ledgerValue,
+            DaftarAmount(
+                amount = card.value.thndrMoney(),
+                unit = egp,
+                masked = hidden,
+                maskedDescription = hiddenText,
+                style = typography.ledgerValue,
+            )
+            card.profit?.let { profit ->
+                Text(
+                    text = ifSoldText(profit, card.profitPercent, egp, hidden, hiddenText),
+                    style = typography.fineText,
+                    color = if (hidden) colors.muted else profit.resultSign().color(),
                 )
-                card.profit?.let { profit ->
-                    DaftarAmount(
-                        amount = profit.thndrSignedMoney(),
-                        unit = "$egp · ${card.profitPercent?.thndrSignedPercent() ?: "—"}%",
-                        masked = hidden,
-                        maskedDescription = hiddenText,
-                        style = typography.fineText,
-                        color = profit.resultSign().color(),
-                    )
-                }
             }
             Text(stringResource(Res.string.thndr_card_price_note), style = typography.fineText, color = colors.muted)
         }

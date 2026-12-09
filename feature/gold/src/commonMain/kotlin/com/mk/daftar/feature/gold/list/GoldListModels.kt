@@ -3,6 +3,7 @@ package com.mk.daftar.feature.gold.list
 import androidx.navigation3.runtime.NavKey
 import com.mk.daftar.core.domain.storage.Stored
 import com.mk.daftar.core.domain.storage.VaultRead
+import com.mk.daftar.core.domain.usecase.ThndrGoldOverview
 import com.mk.daftar.core.domain.valuation.AssetRef
 import com.mk.daftar.core.domain.valuation.AssetValuation
 import com.mk.daftar.core.domain.valuation.PortfolioValuation
@@ -19,6 +20,8 @@ import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
 import com.mk.daftar.feature.gold.GoldPhase
 import com.mk.daftar.feature.gold.nonReadyPhase
+import com.mk.daftar.feature.gold.thndr.ThndrGoldCard
+import com.mk.daftar.feature.gold.thndr.toCard
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -52,6 +55,8 @@ data class GoldListUiState(
     val rows: List<GoldHoldingRow> = emptyList(),
     val summary: GoldSummary? = null,
     val quotes: List<GoldQuoteLine> = emptyList(),
+    /** The Thndr gold ledger's card. It shows beside the holdings, and alone while there are no holdings. */
+    val thndr: ThndrGoldCard = ThndrGoldCard(Decimal.ZERO, 0, 0, Decimal.ZERO, null, null),
     val hidden: Boolean = false,
     /** The screen the user asked for while values are hidden. It opens only after an explicit reveal. */
     val pendingRoute: NavKey? = null,
@@ -61,6 +66,8 @@ sealed interface GoldListIntent : UiIntent {
     data object OpenAdd : GoldListIntent
 
     data class OpenHolding(val holdingId: GoldHoldingId) : GoldListIntent
+
+    data object OpenThndrGold : GoldListIntent
 
     /** Shows the values, then opens the screen the user asked for while they were hidden. */
     data object RevealAndOpen : GoldListIntent
@@ -73,16 +80,17 @@ sealed interface GoldListIntent : UiIntent {
 /**
  * Builds the list from one generation's holdings, valuation and quotes. Holdings keep the repository order. A valuation
  * joins to a holding by its typed ID, never by position. A locked, failed or loading holdings or valuation read decides
- * the phase; the quotes only add provenance and never block the list.
+ * the phase, with the Thndr gold read; the quotes only add provenance and never block the list.
  */
 internal fun goldListStateOf(
     holdings: VaultRead<List<Stored<GoldHolding>>>,
     portfolio: VaultRead<PortfolioValuation>,
     quotes: VaultRead<SelectedQuotes>,
+    thndrGold: VaultRead<ThndrGoldOverview>,
     hidden: Boolean,
     timeZone: TimeZone,
 ): GoldListUiState {
-    val blocking = listOfNotNull(holdings.nonReadyPhase(), portfolio.nonReadyPhase())
+    val blocking = listOfNotNull(holdings.nonReadyPhase(), portfolio.nonReadyPhase(), thndrGold.nonReadyPhase())
     val phase = blocking.firstOrNull { it == GoldPhase.Locked }
         ?: blocking.firstOrNull { it is GoldPhase.Failed }
         ?: blocking.firstOrNull()
@@ -91,7 +99,12 @@ internal fun goldListStateOf(
         ?: return GoldListUiState(phase = GoldPhase.Loading, hidden = hidden)
     val valuation = (portfolio as? VaultRead.Ready)?.value
         ?: return GoldListUiState(phase = GoldPhase.Loading, hidden = hidden)
-    if (records.isEmpty()) return GoldListUiState(phase = GoldPhase.Empty, hidden = hidden)
+    val card = (thndrGold as? VaultRead.Ready)?.value?.toCard()
+        ?: return GoldListUiState(phase = GoldPhase.Loading, hidden = hidden)
+    // Thndr gold alone is enough to leave the empty state: the list then shows its value and its card.
+    if (records.isEmpty() && card.isEmpty) {
+        return GoldListUiState(phase = GoldPhase.Empty, thndr = card, hidden = hidden)
+    }
 
     val valueById: Map<GoldHoldingId, Decimal> = valuation.gold.assets.mapNotNull { valued ->
         val ref = valued.asset as? AssetRef.Gold ?: return@mapNotNull null
@@ -122,6 +135,7 @@ internal fun goldListStateOf(
             unvaluedCount = valuation.gold.unvaluedAssets.size,
         ),
         quotes = quoteLines,
+        thndr = card,
         hidden = hidden,
     )
 }

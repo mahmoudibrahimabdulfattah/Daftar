@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments.ui
+package com.mk.daftar.feature.gold.thndr.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,74 +48,78 @@ import com.mk.daftar.core.ui.shell.DesktopWidths
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.desktopPage
 import com.mk.daftar.core.ui.shell.pageScroll
-import com.mk.daftar.feature.investments.InvestmentAction
-import com.mk.daftar.feature.investments.InvestmentBusy
-import com.mk.daftar.feature.investments.InvestmentConfirmation
-import com.mk.daftar.feature.investments.InvestmentEffect
-import com.mk.daftar.feature.investments.InvestmentPhase
-import com.mk.daftar.feature.investments.ResultSign
-import com.mk.daftar.feature.investments.ThndrTradeIntent
-import com.mk.daftar.feature.investments.ThndrTradeTarget
-import com.mk.daftar.feature.investments.ThndrTradeUiState
-import com.mk.daftar.feature.investments.ThndrTradeViewModel
-import com.mk.daftar.feature.investments.cairoLocalOf
-import com.mk.daftar.feature.investments.resources.Res
-import com.mk.daftar.feature.investments.resources.investments_back_to_editing
-import com.mk.daftar.feature.investments.resources.investments_conflict
-import com.mk.daftar.feature.investments.resources.investments_delete_action
-import com.mk.daftar.feature.investments.resources.investments_discard_action
-import com.mk.daftar.feature.investments.resources.investments_discard_message
-import com.mk.daftar.feature.investments.resources.investments_discard_title
-import com.mk.daftar.feature.investments.resources.investments_keep_editing
-import com.mk.daftar.feature.investments.resources.investments_load_failed
-import com.mk.daftar.feature.investments.resources.investments_missing_message
-import com.mk.daftar.feature.investments.resources.investments_missing_title
-import com.mk.daftar.feature.investments.resources.investments_reload_action
-import com.mk.daftar.feature.investments.resources.investments_unit_egp
-import com.mk.daftar.feature.investments.resources.thndr_break_even_info
-import com.mk.daftar.feature.investments.resources.thndr_buy_be_note
-import com.mk.daftar.feature.investments.resources.thndr_buy_be_title
-import com.mk.daftar.feature.investments.resources.thndr_buy_date
-import com.mk.daftar.feature.investments.resources.thndr_buy_fee
-import com.mk.daftar.feature.investments.resources.thndr_buy_grams
-import com.mk.daftar.feature.investments.resources.thndr_buy_price
-import com.mk.daftar.feature.investments.resources.thndr_buy_title
-import com.mk.daftar.feature.investments.resources.thndr_cost_sold
-import com.mk.daftar.feature.investments.resources.thndr_delete_keep
-import com.mk.daftar.feature.investments.resources.thndr_delete_message
-import com.mk.daftar.feature.investments.resources.thndr_delete_title
-import com.mk.daftar.feature.investments.resources.thndr_edit_buy_title
-import com.mk.daftar.feature.investments.resources.thndr_edit_sell_title
-import com.mk.daftar.feature.investments.resources.thndr_error_date
-import com.mk.daftar.feature.investments.resources.thndr_error_fee
-import com.mk.daftar.feature.investments.resources.thndr_error_grams
-import com.mk.daftar.feature.investments.resources.thndr_error_price
-import com.mk.daftar.feature.investments.resources.thndr_fee
-import com.mk.daftar.feature.investments.resources.thndr_grams_helper
-import com.mk.daftar.feature.investments.resources.thndr_ledger_delete
-import com.mk.daftar.feature.investments.resources.thndr_ledger_save
-import com.mk.daftar.feature.investments.resources.thndr_net_even
-import com.mk.daftar.feature.investments.resources.thndr_net_loss
-import com.mk.daftar.feature.investments.resources.thndr_net_proceeds
-import com.mk.daftar.feature.investments.resources.thndr_net_profit
-import com.mk.daftar.feature.investments.resources.thndr_save_buy
-import com.mk.daftar.feature.investments.resources.thndr_save_sell
-import com.mk.daftar.feature.investments.resources.thndr_sell_context
-import com.mk.daftar.feature.investments.resources.thndr_sell_date
-import com.mk.daftar.feature.investments.resources.thndr_sell_fee
-import com.mk.daftar.feature.investments.resources.thndr_sell_grams
-import com.mk.daftar.feature.investments.resources.thndr_sell_grams_helper
-import com.mk.daftar.feature.investments.resources.thndr_sell_grams_over
-import com.mk.daftar.feature.investments.resources.thndr_sell_none
-import com.mk.daftar.feature.investments.resources.thndr_sell_price
-import com.mk.daftar.feature.investments.resources.thndr_sell_title
-import com.mk.daftar.feature.investments.resources.thndr_total_paid
-import com.mk.daftar.feature.investments.resources.thndr_value_before_fee
-import com.mk.daftar.feature.investments.resultSign
-import com.mk.daftar.feature.investments.thndrGrams
-import com.mk.daftar.feature.investments.thndrMoney
-import com.mk.daftar.feature.investments.thndrSignedMoney
-import com.mk.daftar.feature.investments.thndrSignedPercent
+import com.mk.daftar.feature.gold.GoldAction
+import com.mk.daftar.feature.gold.GoldBusy
+import com.mk.daftar.feature.gold.GoldEffect
+import com.mk.daftar.feature.gold.GoldPhase
+import com.mk.daftar.feature.gold.editor.GoldConfirmation
+import com.mk.daftar.feature.gold.resources.Res
+import com.mk.daftar.feature.gold.resources.thndr_break_even_info
+import com.mk.daftar.feature.gold.resources.thndr_buy_be_note
+import com.mk.daftar.feature.gold.resources.thndr_buy_be_title
+import com.mk.daftar.feature.gold.resources.thndr_buy_date
+import com.mk.daftar.feature.gold.resources.thndr_buy_fee
+import com.mk.daftar.feature.gold.resources.thndr_buy_grams
+import com.mk.daftar.feature.gold.resources.thndr_buy_price
+import com.mk.daftar.feature.gold.resources.thndr_buy_title
+import com.mk.daftar.feature.gold.resources.thndr_common_back_to_editing
+import com.mk.daftar.feature.gold.resources.thndr_common_conflict
+import com.mk.daftar.feature.gold.resources.thndr_common_delete_action
+import com.mk.daftar.feature.gold.resources.thndr_common_discard_action
+import com.mk.daftar.feature.gold.resources.thndr_common_discard_message
+import com.mk.daftar.feature.gold.resources.thndr_common_discard_title
+import com.mk.daftar.feature.gold.resources.thndr_common_keep_editing
+import com.mk.daftar.feature.gold.resources.thndr_common_load_failed
+import com.mk.daftar.feature.gold.resources.thndr_common_missing_message
+import com.mk.daftar.feature.gold.resources.thndr_common_missing_title
+import com.mk.daftar.feature.gold.resources.thndr_common_reload_action
+import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_cost_sold
+import com.mk.daftar.feature.gold.resources.thndr_delete_keep
+import com.mk.daftar.feature.gold.resources.thndr_delete_message
+import com.mk.daftar.feature.gold.resources.thndr_delete_title
+import com.mk.daftar.feature.gold.resources.thndr_edit_buy_title
+import com.mk.daftar.feature.gold.resources.thndr_edit_sell_title
+import com.mk.daftar.feature.gold.resources.thndr_error_date
+import com.mk.daftar.feature.gold.resources.thndr_error_fee
+import com.mk.daftar.feature.gold.resources.thndr_error_grams
+import com.mk.daftar.feature.gold.resources.thndr_error_price
+import com.mk.daftar.feature.gold.resources.thndr_fee
+import com.mk.daftar.feature.gold.resources.thndr_grams_helper
+import com.mk.daftar.feature.gold.resources.thndr_ledger_delete
+import com.mk.daftar.feature.gold.resources.thndr_ledger_save
+import com.mk.daftar.feature.gold.resources.thndr_net_even
+import com.mk.daftar.feature.gold.resources.thndr_net_loss
+import com.mk.daftar.feature.gold.resources.thndr_net_proceeds
+import com.mk.daftar.feature.gold.resources.thndr_net_profit
+import com.mk.daftar.feature.gold.resources.thndr_save_buy
+import com.mk.daftar.feature.gold.resources.thndr_save_sell
+import com.mk.daftar.feature.gold.resources.thndr_sell_context
+import com.mk.daftar.feature.gold.resources.thndr_sell_date
+import com.mk.daftar.feature.gold.resources.thndr_sell_fee
+import com.mk.daftar.feature.gold.resources.thndr_sell_grams
+import com.mk.daftar.feature.gold.resources.thndr_sell_grams_helper
+import com.mk.daftar.feature.gold.resources.thndr_sell_grams_over
+import com.mk.daftar.feature.gold.resources.thndr_sell_none
+import com.mk.daftar.feature.gold.resources.thndr_sell_price
+import com.mk.daftar.feature.gold.resources.thndr_sell_title
+import com.mk.daftar.feature.gold.resources.thndr_total_paid
+import com.mk.daftar.feature.gold.resources.thndr_value_before_fee
+import com.mk.daftar.feature.gold.thndr.ResultSign
+import com.mk.daftar.feature.gold.thndr.ThndrTradeIntent
+import com.mk.daftar.feature.gold.thndr.ThndrTradeTarget
+import com.mk.daftar.feature.gold.thndr.ThndrTradeUiState
+import com.mk.daftar.feature.gold.thndr.ThndrTradeViewModel
+import com.mk.daftar.feature.gold.thndr.cairoLocalOf
+import com.mk.daftar.feature.gold.thndr.isolated
+import com.mk.daftar.feature.gold.thndr.resultSign
+import com.mk.daftar.feature.gold.thndr.thndrGrams
+import com.mk.daftar.feature.gold.thndr.thndrMoney
+import com.mk.daftar.feature.gold.thndr.thndrSignedMoney
+import com.mk.daftar.feature.gold.thndr.thndrSignedPercent
+import com.mk.daftar.feature.gold.ui.GoldConfirmDialog
+import com.mk.daftar.feature.gold.ui.GoldFailureNote
+import com.mk.daftar.feature.gold.ui.RevealPrompt
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -131,7 +135,7 @@ fun ThndrTradeScreen(target: ThndrTradeTarget, modifier: Modifier = Modifier) {
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { effect ->
-        if (effect == InvestmentEffect.Completed) navigator.goBack()
+        if (effect == GoldEffect.Completed) navigator.goBack()
     }
     DisposableEffect(viewModel, navigator) {
         val unregister = navigator.leaveGuard.register(viewModel) { _, proceed ->
@@ -167,8 +171,8 @@ fun ThndrTradeContent(
         }
     }
     val buy = state.kind == GoldTradeKind.BUY
-    val editable = state.phase == InvestmentPhase.Ready && !state.concealed && !state.completed && state.busy == null
-    val showsForm = state.phase == InvestmentPhase.Ready && !state.concealed && !state.completed
+    val editable = state.phase == GoldPhase.Ready && !state.concealed && !state.completed && state.busy == null
+    val showsForm = state.phase == GoldPhase.Ready && !state.concealed && !state.completed
     ShellScreen(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize()) {
             DaftarTopBar(
@@ -193,27 +197,27 @@ fun ThndrTradeContent(
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
                 when (state.phase) {
-                    InvestmentPhase.Loading -> repeat(3) { DaftarSkeleton() }
+                    GoldPhase.Loading -> repeat(3) { DaftarSkeleton() }
 
-                    InvestmentPhase.Locked, InvestmentPhase.Empty -> Unit
+                    GoldPhase.Locked, GoldPhase.Empty -> Unit
 
-                    InvestmentPhase.Missing -> DaftarResultState(
-                        title = stringResource(Res.string.investments_missing_title),
-                        message = stringResource(Res.string.investments_missing_message),
+                    GoldPhase.Missing -> DaftarResultState(
+                        title = stringResource(Res.string.thndr_common_missing_title),
+                        message = stringResource(Res.string.thndr_common_missing_message),
                         primaryLabel = stringResource(DesignRes.string.btn_back),
                         onPrimary = onBack,
                         tone = DaftarResultTone.Error,
                     )
 
-                    is InvestmentPhase.Failed -> DaftarResultState(
-                        title = stringResource(Res.string.investments_load_failed),
-                        message = stringResource(Res.string.investments_load_failed),
+                    is GoldPhase.Failed -> DaftarResultState(
+                        title = stringResource(Res.string.thndr_common_load_failed),
+                        message = stringResource(Res.string.thndr_common_load_failed),
                         primaryLabel = stringResource(DesignRes.string.btn_back),
                         onPrimary = onBack,
                         tone = DaftarResultTone.Error,
                     )
 
-                    InvestmentPhase.Ready -> when {
+                    GoldPhase.Ready -> when {
                         state.concealed -> RevealPrompt(
                             onReveal = { onIntent(ThndrTradeIntent.RevealForm) },
                             onCancel = onBack,
@@ -231,12 +235,12 @@ fun ThndrTradeContent(
                         onClick = { onIntent(ThndrTradeIntent.Save) },
                         fullWidth = true,
                         enabled = editable && !state.conflict && state.canSave,
-                        loading = state.busy == InvestmentBusy.Saving,
+                        loading = state.busy == GoldBusy.Saving,
                     ) {
                         Text(
                             stringResource(
                                 when {
-                                    state.busy == InvestmentBusy.Saving -> DesignRes.string.btn_saving
+                                    state.busy == GoldBusy.Saving -> DesignRes.string.btn_saving
                                     buy -> Res.string.thndr_save_buy
                                     else -> Res.string.thndr_save_sell
                                 },
@@ -249,33 +253,33 @@ fun ThndrTradeContent(
     }
     val idle = state.busy == null
     when (state.confirmation) {
-        InvestmentConfirmation.Delete -> InvestmentConfirmDialog(
+        GoldConfirmation.Delete -> GoldConfirmDialog(
             title = stringResource(Res.string.thndr_delete_title),
             message = stringResource(Res.string.thndr_delete_message),
             primaryLabel = stringResource(Res.string.thndr_delete_keep),
             onPrimary = { onIntent(ThndrTradeIntent.DismissConfirmation) },
             onDismiss = { onIntent(ThndrTradeIntent.DismissConfirmation) },
-            destructiveLabel = stringResource(Res.string.investments_delete_action),
+            destructiveLabel = stringResource(Res.string.thndr_common_delete_action),
             onDestructive = { if (idle) onIntent(ThndrTradeIntent.ConfirmDelete) },
         )
 
-        InvestmentConfirmation.Discard -> InvestmentConfirmDialog(
-            title = stringResource(Res.string.investments_discard_title),
-            message = stringResource(Res.string.investments_discard_message),
-            primaryLabel = stringResource(Res.string.investments_keep_editing),
+        GoldConfirmation.Discard -> GoldConfirmDialog(
+            title = stringResource(Res.string.thndr_common_discard_title),
+            message = stringResource(Res.string.thndr_common_discard_message),
+            primaryLabel = stringResource(Res.string.thndr_common_keep_editing),
             onPrimary = { onIntent(ThndrTradeIntent.DismissConfirmation) },
             onDismiss = { onIntent(ThndrTradeIntent.DismissConfirmation) },
-            destructiveLabel = stringResource(Res.string.investments_discard_action),
+            destructiveLabel = stringResource(Res.string.thndr_common_discard_action),
             onDestructive = { if (idle) onIntent(ThndrTradeIntent.ConfirmDiscard) },
         )
 
-        InvestmentConfirmation.Reload -> InvestmentConfirmDialog(
-            title = stringResource(Res.string.investments_discard_title),
-            message = stringResource(Res.string.investments_discard_message),
-            primaryLabel = stringResource(Res.string.investments_keep_editing),
+        GoldConfirmation.Reload -> GoldConfirmDialog(
+            title = stringResource(Res.string.thndr_common_discard_title),
+            message = stringResource(Res.string.thndr_common_discard_message),
+            primaryLabel = stringResource(Res.string.thndr_common_keep_editing),
             onPrimary = { onIntent(ThndrTradeIntent.DismissConfirmation) },
             onDismiss = { onIntent(ThndrTradeIntent.DismissConfirmation) },
-            destructiveLabel = stringResource(Res.string.investments_reload_action),
+            destructiveLabel = stringResource(Res.string.thndr_common_reload_action),
             onDestructive = { if (idle) onIntent(ThndrTradeIntent.ConfirmReload) },
         )
 
@@ -287,7 +291,7 @@ fun ThndrTradeContent(
 private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent: (ThndrTradeIntent) -> Unit) {
     val colors = DaftarTheme.colors
     val typography = DaftarTheme.typography
-    val egp = stringResource(Res.string.investments_unit_egp)
+    val egp = stringResource(Res.string.thndr_common_unit_egp)
     val buy = state.kind == GoldTradeKind.BUY
     val held = state.heldGrams
     var pickingDate by remember { mutableStateOf(false) }
@@ -303,10 +307,10 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                         enabled =
                             state.busy == null,
                     ) {
-                        Text(stringResource(Res.string.investments_reload_action))
+                        Text(stringResource(Res.string.thndr_common_reload_action))
                     }
                 },
-            ) { Text(stringResource(Res.string.investments_conflict)) }
+            ) { Text(stringResource(Res.string.thndr_common_conflict)) }
         }
         state.failure?.let { failure ->
             if (failure.error == StorageError.InvalidInput) {
@@ -315,13 +319,13 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                     icon = DaftarIcons.Alert,
                     action = {
                         DaftarTextButton(onClick = { onIntent(ThndrTradeIntent.DismissFailure) }) {
-                            Text(stringResource(Res.string.investments_back_to_editing))
+                            Text(stringResource(Res.string.thndr_common_back_to_editing))
                         }
                     },
                 ) {
                     Text(
                         stringResource(
-                            if (failure.action == InvestmentAction.Delete) {
+                            if (failure.action == GoldAction.Delete) {
                                 Res.string.thndr_ledger_delete
                             } else {
                                 Res.string.thndr_ledger_save
@@ -330,11 +334,11 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                     )
                 }
             } else {
-                WriteFailureNote(
+                GoldFailureNote(
                     failure = failure,
                     onRetry = {
                         onIntent(
-                            if (failure.action == InvestmentAction.Save) {
+                            if (failure.action == GoldAction.Save) {
                                 ThndrTradeIntent.Save
                             } else {
                                 ThndrTradeIntent.RequestDelete
@@ -477,7 +481,7 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                 onClick = { onIntent(ThndrTradeIntent.RequestDelete) },
                 fullWidth = true,
                 enabled = editable,
-            ) { Text(stringResource(Res.string.investments_delete_action)) }
+            ) { Text(stringResource(Res.string.thndr_common_delete_action)) }
         }
     }
     if (pickingDate) {

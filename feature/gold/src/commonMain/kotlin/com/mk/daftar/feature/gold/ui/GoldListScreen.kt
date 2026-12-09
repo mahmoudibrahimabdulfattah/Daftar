@@ -92,6 +92,7 @@ import com.mk.daftar.feature.gold.resources.gold_values_hidden
 import com.mk.daftar.feature.gold.resources.gold_weight_notice
 import com.mk.daftar.feature.gold.resources.gold_weight_notice_hidden
 import com.mk.daftar.feature.gold.resources.gold_weight_notice_single
+import com.mk.daftar.feature.gold.thndr.ui.ThndrGoldListCard
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -155,13 +156,21 @@ fun GoldListContent(
                     Text(stringResource(Res.string.gold_load_failed_message))
                 }
 
-                GoldPhase.Empty -> DaftarEmptyState(
-                    title = stringResource(Res.string.gold_empty_title),
-                    message = stringResource(Res.string.gold_empty_message),
-                    actionLabel = stringResource(Res.string.gold_add),
-                    onAction = { onIntent(GoldListIntent.OpenAdd) },
-                    icon = DaftarIcons.Gold,
-                )
+                GoldPhase.Empty -> {
+                    DaftarEmptyState(
+                        title = stringResource(Res.string.gold_empty_title),
+                        message = stringResource(Res.string.gold_empty_message),
+                        actionLabel = stringResource(Res.string.gold_add),
+                        onAction = { onIntent(GoldListIntent.OpenAdd) },
+                        icon = DaftarIcons.Gold,
+                    )
+                    ThndrGoldListCard(
+                        card = state.thndr,
+                        hidden = state.hidden,
+                        hiddenText = hiddenText,
+                        onOpen = { onIntent(GoldListIntent.OpenThndrGold) },
+                    )
+                }
 
                 GoldPhase.Ready -> GoldReadyContent(
                     state = state,
@@ -221,6 +230,12 @@ private fun GoldReadyContent(
                 onIntent(GoldListIntent.OpenHolding(row.id))
             }
         }
+        ThndrGoldListCard(
+            card = state.thndr,
+            hidden = state.hidden,
+            hiddenText = hiddenText,
+            onOpen = { onIntent(GoldListIntent.OpenThndrGold) },
+        )
         PrimaryButton(
             onClick = { onIntent(GoldListIntent.OpenAdd) },
             fullWidth = true,

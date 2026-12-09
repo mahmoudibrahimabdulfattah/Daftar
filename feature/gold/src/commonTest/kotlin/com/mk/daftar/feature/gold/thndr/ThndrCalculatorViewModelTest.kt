@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

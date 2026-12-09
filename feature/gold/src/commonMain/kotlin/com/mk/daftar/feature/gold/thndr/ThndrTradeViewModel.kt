@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import androidx.lifecycle.viewModelScope
 import com.mk.daftar.core.common.Outcome
@@ -20,6 +20,14 @@ import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.ui.mvi.MviViewModel
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
+import com.mk.daftar.feature.gold.GoldAction
+import com.mk.daftar.feature.gold.GoldBusy
+import com.mk.daftar.feature.gold.GoldEffect
+import com.mk.daftar.feature.gold.GoldFailure
+import com.mk.daftar.feature.gold.GoldPhase
+import com.mk.daftar.feature.gold.editor.GoldConfirmation
+import com.mk.daftar.feature.gold.hiddenFlow
+import com.mk.daftar.feature.gold.reveal
 import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -39,7 +47,7 @@ class ThndrTradeViewModel(
     private val deleteTrade: DeleteThndrGoldTradeUseCase,
     private val visibility: ValuesVisibility,
     private val clock: Clock,
-) : MviViewModel<ThndrTradeUiState, ThndrTradeIntent, InvestmentEffect>(initialStateOf(target, clock)) {
+) : MviViewModel<ThndrTradeUiState, ThndrTradeIntent, GoldEffect>(initialStateOf(target, clock)) {
     private val tradeId: ThndrGoldTradeId? = (target as? ThndrTradeTarget.Existing)?.let {
         ThndrGoldTradeId(it.tradeId)
     }
@@ -70,11 +78,11 @@ class ThndrTradeViewModel(
 
             ThndrTradeIntent.DismissFailure -> reduce { copy(failure = null) }
 
-            ThndrTradeIntent.RequestDelete -> requestConfirmation(InvestmentConfirmation.Delete)
+            ThndrTradeIntent.RequestDelete -> requestConfirmation(GoldConfirmation.Delete)
 
             ThndrTradeIntent.ConfirmDelete -> confirmDelete()
 
-            ThndrTradeIntent.RequestReload -> requestConfirmation(InvestmentConfirmation.Reload)
+            ThndrTradeIntent.RequestReload -> requestConfirmation(GoldConfirmation.Reload)
 
             ThndrTradeIntent.ConfirmReload -> confirmReload()
 
@@ -98,12 +106,12 @@ class ThndrTradeViewModel(
             return
         }
         pendingLeave = proceed
-        reduce { copy(confirmation = InvestmentConfirmation.Discard) }
+        reduce { copy(confirmation = GoldConfirmation.Discard) }
     }
 
     private fun edit(change: ThndrTradeDraft.() -> ThndrTradeDraft) {
         val state = currentState
-        if (state.busy != null || state.completed || state.concealed || state.phase != InvestmentPhase.Ready) return
+        if (state.busy != null || state.completed || state.concealed || state.phase != GoldPhase.Ready) return
         reduce { copy(draft = draft.change()) }
     }
 
@@ -117,8 +125,8 @@ class ThndrTradeViewModel(
     private fun onRead(read: VaultRead<ThndrGoldOverview>) {
         when (read) {
             VaultRead.Locked -> onLocked()
-            VaultRead.Loading -> if (!initialized) reduce { copy(phase = InvestmentPhase.Loading) }
-            is VaultRead.Failed -> if (!initialized) reduce { copy(phase = InvestmentPhase.Failed(read.error)) }
+            VaultRead.Loading -> if (!initialized) reduce { copy(phase = GoldPhase.Loading) }
+            is VaultRead.Failed -> if (!initialized) reduce { copy(phase = GoldPhase.Failed(read.error)) }
             is VaultRead.Ready -> onOverview(read.value)
         }
     }
@@ -128,12 +136,12 @@ class ThndrTradeViewModel(
         val others = positionWithout(overview, tradeId)
         if (tradeId == null) {
             initialized = true
-            reduce { copy(phase = InvestmentPhase.Ready, others = others) }
+            reduce { copy(phase = GoldPhase.Ready, others = others) }
             return
         }
         val stored = overview.trades.firstOrNull { it.value.id == tradeId }
         if (stored == null) {
-            reduce { copy(phase = InvestmentPhase.Missing, others = others) }
+            reduce { copy(phase = GoldPhase.Missing, others = others) }
             return
         }
         latest = stored
@@ -155,7 +163,7 @@ class ThndrTradeViewModel(
         val draft = stored.value.toDraft()
         reduce {
             copy(
-                phase = InvestmentPhase.Ready,
+                phase = GoldPhase.Ready,
                 kind = stored.value.kind,
                 draft = draft,
                 baseline = draft.values(),
@@ -168,7 +176,7 @@ class ThndrTradeViewModel(
     private fun save() {
         val state = currentState
         if (state.busy != null || state.completed || state.concealed || state.conflict) return
-        if (state.phase != InvestmentPhase.Ready || !state.canSave) return
+        if (state.phase != GoldPhase.Ready || !state.canSave) return
         val price = state.price ?: return
         val grams = state.grams ?: return
         val fee = state.feePercent ?: return
@@ -180,7 +188,7 @@ class ThndrTradeViewModel(
         val id = tradeId
         val revision = loadedRevision
         if (id != null && revision == null) return
-        reduce { copy(busy = InvestmentBusy.Saving, failure = null) }
+        reduce { copy(busy = GoldBusy.Saving, failure = null) }
         val epoch = lockEpoch
         viewModelScope.launch {
             val outcome = if (id == null || revision == null) {
@@ -194,27 +202,27 @@ class ThndrTradeViewModel(
                     latest = outcome.data
                     loadedRevision = outcome.data.revision
                     reduce { copy(busy = null, completed = true, baseline = draft.values(), conflict = false) }
-                    emitEffect(InvestmentEffect.Completed)
+                    emitEffect(GoldEffect.Completed)
                 }
 
-                is Outcome.Failure -> onWriteFailed(InvestmentAction.Save, outcome.error)
+                is Outcome.Failure -> onWriteFailed(GoldAction.Save, outcome.error)
             }
         }
     }
 
-    private fun onWriteFailed(action: InvestmentAction, error: StorageError) {
+    private fun onWriteFailed(action: GoldAction, error: StorageError) {
         when (error) {
             StorageError.Conflict -> reduce { copy(busy = null, conflict = true) }
-            StorageError.NotFound -> reduce { copy(busy = null, phase = InvestmentPhase.Missing) }
+            StorageError.NotFound -> reduce { copy(busy = null, phase = GoldPhase.Missing) }
             StorageError.Locked -> onLocked()
-            else -> reduce { copy(busy = null, failure = InvestmentFailure(action, error)) }
+            else -> reduce { copy(busy = null, failure = GoldFailure(action, error)) }
         }
     }
 
-    private fun requestConfirmation(confirmation: InvestmentConfirmation) {
+    private fun requestConfirmation(confirmation: GoldConfirmation) {
         val state = currentState
         if (state.busy != null || state.completed || state.isNew) return
-        if (confirmation == InvestmentConfirmation.Reload && !state.conflict) return
+        if (confirmation == GoldConfirmation.Reload && !state.conflict) return
         reduce { copy(confirmation = confirmation) }
     }
 
@@ -222,8 +230,8 @@ class ThndrTradeViewModel(
         val state = currentState
         val id = tradeId ?: return
         val revision = loadedRevision ?: return
-        if (state.busy != null || state.completed || state.confirmation != InvestmentConfirmation.Delete) return
-        reduce { copy(confirmation = null, busy = InvestmentBusy.Deleting, failure = null) }
+        if (state.busy != null || state.completed || state.confirmation != GoldConfirmation.Delete) return
+        reduce { copy(confirmation = null, busy = GoldBusy.Deleting, failure = null) }
         val epoch = lockEpoch
         viewModelScope.launch {
             val outcome = deleteTrade(id, revision)
@@ -231,10 +239,10 @@ class ThndrTradeViewModel(
             when (outcome) {
                 is Outcome.Success -> {
                     reduce { copy(busy = null, completed = true) }
-                    emitEffect(InvestmentEffect.Completed)
+                    emitEffect(GoldEffect.Completed)
                 }
 
-                is Outcome.Failure -> onWriteFailed(InvestmentAction.Delete, outcome.error)
+                is Outcome.Failure -> onWriteFailed(GoldAction.Delete, outcome.error)
             }
         }
     }
@@ -260,7 +268,7 @@ class ThndrTradeViewModel(
         loadedRevision = null
         initialized = false
         reduce {
-            initialStateOf(target, clock).copy(phase = InvestmentPhase.Locked, concealed = concealed)
+            initialStateOf(target, clock).copy(phase = GoldPhase.Locked, concealed = concealed)
         }
     }
 

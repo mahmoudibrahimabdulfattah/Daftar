@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.mk.daftar.feature.investments.ui
+package com.mk.daftar.feature.gold.thndr.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,24 +40,24 @@ import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.balance_hidden
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
-import com.mk.daftar.feature.investments.ResultSign
-import com.mk.daftar.feature.investments.resources.Res
-import com.mk.daftar.feature.investments.resources.investments_unit_egp
-import com.mk.daftar.feature.investments.resources.thndr_info_be_body
-import com.mk.daftar.feature.investments.resources.thndr_info_be_example
-import com.mk.daftar.feature.investments.resources.thndr_info_be_title
-import com.mk.daftar.feature.investments.resources.thndr_info_close
-import com.mk.daftar.feature.investments.resources.thndr_info_spread_body
-import com.mk.daftar.feature.investments.resources.thndr_info_spread_example
-import com.mk.daftar.feature.investments.resources.thndr_info_spread_note
-import com.mk.daftar.feature.investments.resources.thndr_info_spread_title
+import com.mk.daftar.core.model.Decimal
+import com.mk.daftar.feature.gold.resources.Res
+import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_if_sold_even
+import com.mk.daftar.feature.gold.resources.thndr_if_sold_loss
+import com.mk.daftar.feature.gold.resources.thndr_if_sold_profit
+import com.mk.daftar.feature.gold.resources.thndr_info_be_body
+import com.mk.daftar.feature.gold.resources.thndr_info_be_example
+import com.mk.daftar.feature.gold.resources.thndr_info_be_title
+import com.mk.daftar.feature.gold.resources.thndr_info_close
+import com.mk.daftar.feature.gold.resources.thndr_info_spread_body
+import com.mk.daftar.feature.gold.resources.thndr_info_spread_example
+import com.mk.daftar.feature.gold.resources.thndr_info_spread_note
+import com.mk.daftar.feature.gold.resources.thndr_info_spread_title
+import com.mk.daftar.feature.gold.resources.thndr_info_unrealized_body
+import com.mk.daftar.feature.gold.thndr.ResultSign
+import com.mk.daftar.feature.gold.thndr.ifSoldLine
 import org.jetbrains.compose.resources.stringResource
-
-private const val LRI = "⁦"
-private const val PDI = "⁩"
-
-/** A number or figure run kept left to right inside Arabic text. */
-internal fun String.isolated(): String = "$LRI$this$PDI"
 
 /** The profit colour: primary for a gain, error for a loss, muted when it is even. Never colour alone: the sign is text. */
 @Composable
@@ -79,7 +79,7 @@ internal fun ThndrFigureRow(
     label: String,
     amount: String?,
     modifier: Modifier = Modifier,
-    unit: String = stringResource(Res.string.investments_unit_egp),
+    unit: String = stringResource(Res.string.thndr_common_unit_egp),
     color: Color = DaftarTheme.colors.ink,
     hidden: Boolean = false,
     strong: Boolean = false,
@@ -248,6 +248,43 @@ internal fun ThndrInfoSheet(onDismiss: () -> Unit) {
             Text(stringResource(Res.string.thndr_info_spread_body), style = typography.body)
             DaftarNotePanel { Text(stringResource(Res.string.thndr_info_spread_example), style = typography.fineText) }
             Text(stringResource(Res.string.thndr_info_spread_note), style = typography.body)
+            PrimaryButton(onClick = onDismiss, fullWidth = true) { Text(stringResource(Res.string.thndr_info_close)) }
+        }
+    }
+}
+
+/**
+ * The "if you sold now" line. Its words carry the sign and its figures are magnitudes, each an isolated left-to-right run.
+ * While values are hidden the whole line is [hiddenText]: the word alone would reveal a profit or a loss.
+ */
+@Composable
+internal fun ifSoldText(profit: Decimal, percent: Decimal?, egp: String, hidden: Boolean, hiddenText: String): String {
+    if (hidden) return hiddenText
+    val line = ifSoldLine(profit, percent, egp)
+    return when (line.sign) {
+        ResultSign.Loss -> stringResource(Res.string.thndr_if_sold_loss, line.money, line.percent)
+        ResultSign.Profit -> stringResource(Res.string.thndr_if_sold_profit, line.money, line.percent)
+        ResultSign.Neutral -> stringResource(Res.string.thndr_if_sold_even)
+    }
+}
+
+/** The explanation behind the unrealized line's info icon. */
+@Composable
+internal fun ThndrUnrealizedInfoSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DaftarTheme.colors.surface,
+        contentColor = DaftarTheme.colors.ink,
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = DaftarSpacing.lg)
+                .padding(bottom = DaftarSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+        ) {
+            Text(stringResource(Res.string.thndr_info_unrealized_body), style = DaftarTheme.typography.body)
             PrimaryButton(onClick = onDismiss, fullWidth = true) { Text(stringResource(Res.string.thndr_info_close)) }
         }
     }

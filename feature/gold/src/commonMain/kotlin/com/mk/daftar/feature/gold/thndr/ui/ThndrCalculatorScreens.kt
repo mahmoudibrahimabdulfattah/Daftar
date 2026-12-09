@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments.ui
+package com.mk.daftar.feature.gold.thndr.ui
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,45 +43,46 @@ import com.mk.daftar.core.ui.shell.DesktopWidths
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.desktopPage
 import com.mk.daftar.core.ui.shell.pageScroll
-import com.mk.daftar.feature.investments.ResultSign
-import com.mk.daftar.feature.investments.ThndrCalculatorIntent
-import com.mk.daftar.feature.investments.ThndrCalculatorUiState
-import com.mk.daftar.feature.investments.ThndrCalculatorViewModel
-import com.mk.daftar.feature.investments.resources.Res
-import com.mk.daftar.feature.investments.resources.investments_unit_egp
-import com.mk.daftar.feature.investments.resources.thndr_actual_cost
-import com.mk.daftar.feature.investments.resources.thndr_break_even_info
-import com.mk.daftar.feature.investments.resources.thndr_calc_be_note
-import com.mk.daftar.feature.investments.resources.thndr_calc_be_title
-import com.mk.daftar.feature.investments.resources.thndr_calc_card_title
-import com.mk.daftar.feature.investments.resources.thndr_calc_error
-import com.mk.daftar.feature.investments.resources.thndr_calc_fee
-import com.mk.daftar.feature.investments.resources.thndr_calc_grams
-import com.mk.daftar.feature.investments.resources.thndr_calc_intro
-import com.mk.daftar.feature.investments.resources.thndr_calc_price
-import com.mk.daftar.feature.investments.resources.thndr_calc_sell
-import com.mk.daftar.feature.investments.resources.thndr_calc_spread
-import com.mk.daftar.feature.investments.resources.thndr_col_ask
-import com.mk.daftar.feature.investments.resources.thndr_col_net
-import com.mk.daftar.feature.investments.resources.thndr_col_profit
-import com.mk.daftar.feature.investments.resources.thndr_col_sell
-import com.mk.daftar.feature.investments.resources.thndr_est_rise
-import com.mk.daftar.feature.investments.resources.thndr_est_title
-import com.mk.daftar.feature.investments.resources.thndr_estimate_tag
-import com.mk.daftar.feature.investments.resources.thndr_estimate_warning
-import com.mk.daftar.feature.investments.resources.thndr_fee_per_gram
-import com.mk.daftar.feature.investments.resources.thndr_pl_even
-import com.mk.daftar.feature.investments.resources.thndr_pl_loss
-import com.mk.daftar.feature.investments.resources.thndr_pl_per_gram
-import com.mk.daftar.feature.investments.resources.thndr_pl_profit
-import com.mk.daftar.feature.investments.resources.thndr_spread_info
-import com.mk.daftar.feature.investments.resources.thndr_targets_note
-import com.mk.daftar.feature.investments.resources.thndr_targets_title
-import com.mk.daftar.feature.investments.resultSign
-import com.mk.daftar.feature.investments.thndrMoney
-import com.mk.daftar.feature.investments.thndrPercent
-import com.mk.daftar.feature.investments.thndrSignedMoney
-import com.mk.daftar.feature.investments.thndrSignedPercent
+import com.mk.daftar.feature.gold.resources.Res
+import com.mk.daftar.feature.gold.resources.thndr_actual_cost
+import com.mk.daftar.feature.gold.resources.thndr_break_even_info
+import com.mk.daftar.feature.gold.resources.thndr_calc_be_note
+import com.mk.daftar.feature.gold.resources.thndr_calc_be_title
+import com.mk.daftar.feature.gold.resources.thndr_calc_card_title
+import com.mk.daftar.feature.gold.resources.thndr_calc_error
+import com.mk.daftar.feature.gold.resources.thndr_calc_fee
+import com.mk.daftar.feature.gold.resources.thndr_calc_grams
+import com.mk.daftar.feature.gold.resources.thndr_calc_intro
+import com.mk.daftar.feature.gold.resources.thndr_calc_price
+import com.mk.daftar.feature.gold.resources.thndr_calc_sell
+import com.mk.daftar.feature.gold.resources.thndr_calc_spread
+import com.mk.daftar.feature.gold.resources.thndr_col_ask
+import com.mk.daftar.feature.gold.resources.thndr_col_net
+import com.mk.daftar.feature.gold.resources.thndr_col_profit
+import com.mk.daftar.feature.gold.resources.thndr_col_sell
+import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_est_rise
+import com.mk.daftar.feature.gold.resources.thndr_est_title
+import com.mk.daftar.feature.gold.resources.thndr_estimate_tag
+import com.mk.daftar.feature.gold.resources.thndr_estimate_warning
+import com.mk.daftar.feature.gold.resources.thndr_fee_per_gram
+import com.mk.daftar.feature.gold.resources.thndr_pl_even
+import com.mk.daftar.feature.gold.resources.thndr_pl_loss
+import com.mk.daftar.feature.gold.resources.thndr_pl_per_gram
+import com.mk.daftar.feature.gold.resources.thndr_pl_profit
+import com.mk.daftar.feature.gold.resources.thndr_spread_info
+import com.mk.daftar.feature.gold.resources.thndr_targets_note
+import com.mk.daftar.feature.gold.resources.thndr_targets_title
+import com.mk.daftar.feature.gold.thndr.ResultSign
+import com.mk.daftar.feature.gold.thndr.ThndrCalculatorIntent
+import com.mk.daftar.feature.gold.thndr.ThndrCalculatorUiState
+import com.mk.daftar.feature.gold.thndr.ThndrCalculatorViewModel
+import com.mk.daftar.feature.gold.thndr.isolated
+import com.mk.daftar.feature.gold.thndr.resultSign
+import com.mk.daftar.feature.gold.thndr.thndrMoney
+import com.mk.daftar.feature.gold.thndr.thndrPercent
+import com.mk.daftar.feature.gold.thndr.thndrSignedMoney
+import com.mk.daftar.feature.gold.thndr.thndrSignedPercent
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -112,7 +113,7 @@ fun ThndrCalculatorContent(
 ) {
     val colors = DaftarTheme.colors
     val typography = DaftarTheme.typography
-    val egp = stringResource(Res.string.investments_unit_egp)
+    val egp = stringResource(Res.string.thndr_common_unit_egp)
     val calculation = state.calculation
     var showInfo by remember { mutableStateOf(false) }
     val invalid = stringResource(Res.string.thndr_calc_error)

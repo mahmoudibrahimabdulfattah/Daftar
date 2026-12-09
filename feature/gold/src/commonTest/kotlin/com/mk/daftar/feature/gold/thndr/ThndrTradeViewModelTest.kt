@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,12 +10,16 @@ import com.mk.daftar.core.model.GoldTradeKind.BUY
 import com.mk.daftar.core.model.GoldTradeKind.SELL
 import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
-import com.mk.daftar.feature.investments.testing.FakePriceRepository
-import com.mk.daftar.feature.investments.testing.FakeThndrRepository
-import com.mk.daftar.feature.investments.testing.TestClock
-import com.mk.daftar.feature.investments.testing.dec
-import com.mk.daftar.feature.investments.testing.overviewOf
-import com.mk.daftar.feature.investments.testing.thndrTrade
+import com.mk.daftar.feature.gold.GoldAction
+import com.mk.daftar.feature.gold.GoldEffect
+import com.mk.daftar.feature.gold.GoldPhase
+import com.mk.daftar.feature.gold.editor.GoldConfirmation
+import com.mk.daftar.feature.gold.testing.FakePriceRepository
+import com.mk.daftar.feature.gold.testing.FakeThndrRepository
+import com.mk.daftar.feature.gold.testing.TestClock
+import com.mk.daftar.feature.gold.testing.dec
+import com.mk.daftar.feature.gold.testing.overviewOf
+import com.mk.daftar.feature.gold.testing.thndrTrade
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -55,7 +59,7 @@ class ThndrTradeViewModelTest {
         val repository: FakeThndrRepository,
         val visibility: ValuesVisibility,
         val viewModel: ThndrTradeViewModel,
-        val effects: MutableList<InvestmentEffect>,
+        val effects: MutableList<GoldEffect>,
     ) {
         val state get() = viewModel.state.value
     }
@@ -79,7 +83,7 @@ class ThndrTradeViewModelTest {
             visibility = visibility,
             clock = clock,
         ).tracked()
-        val effects = mutableListOf<InvestmentEffect>()
+        val effects = mutableListOf<GoldEffect>()
         CoroutineScope(dispatcher).launch { viewModel.effects.collect { effects += it } }
         runCurrent()
         return Rig(repository, visibility, viewModel, effects)
@@ -110,7 +114,7 @@ class ThndrTradeViewModelTest {
         val rig = rig(ThndrTradeTarget.New(sell = false))
         assertEquals(BUY, rig.state.kind)
         assertEquals("1.5", rig.state.draft.feeText)
-        assertEquals(LocalDate.parse("2026-10-14"), rig.state.draft.date)
+        assertEquals(LocalDate.parse("2026-10-12"), rig.state.draft.date)
         assertFalse(rig.state.canSave)
         assertFalse(rig.state.dirty)
     }
@@ -192,17 +196,17 @@ class ThndrTradeViewModelTest {
         assertEquals(dec("6836"), input.pricePerGram)
         assertEquals(dec("2"), input.grams)
         assertEquals(dec("1.5"), input.feePercent)
-        assertEquals(LocalDate.parse("2026-10-14"), input.tradedOn)
+        assertEquals(LocalDate.parse("2026-10-12"), input.tradedOn)
         assertTrue(rig.state.completed)
-        assertEquals(listOf<InvestmentEffect>(InvestmentEffect.Completed), rig.effects)
+        assertEquals(listOf<GoldEffect>(GoldEffect.Completed), rig.effects)
     }
 
     @Test
     fun aFutureDateIsRefused() = runVmTest {
         val rig = rig(ThndrTradeTarget.New(sell = false))
-        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-10-15")))
+        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-10-13")))
         assertTrue(rig.state.dateInvalid)
-        assertEquals(LocalDate.parse("2026-10-14"), rig.state.draft.date)
+        assertEquals(LocalDate.parse("2026-10-12"), rig.state.draft.date)
         rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-10-10")))
         assertFalse(rig.state.dateInvalid)
         assertEquals(LocalDate.parse("2026-10-10"), rig.state.draft.date)
@@ -217,7 +221,7 @@ class ThndrTradeViewModelTest {
         runCurrent()
         val failure = assertNotNull(rig.state.failure)
         assertEquals(StorageError.InvalidInput, failure.error)
-        assertEquals(InvestmentAction.Save, failure.action)
+        assertEquals(GoldAction.Save, failure.action)
         assertFalse(rig.state.completed)
         assertEquals("1", rig.state.draft.gramsText)
     }
@@ -229,12 +233,12 @@ class ThndrTradeViewModelTest {
         rig.viewModel.onIntent(ThndrTradeIntent.ConfirmDelete)
         runCurrent()
         assertEquals(StorageError.InvalidInput, rig.state.failure?.error)
-        assertEquals(InvestmentAction.Delete, rig.state.failure?.action)
+        assertEquals(GoldAction.Delete, rig.state.failure?.action)
         assertEquals(2, rig.repository.current.size)
 
         val sale = rig(ThndrTradeTarget.Existing("s"))
         sale.viewModel.onIntent(ThndrTradeIntent.RequestDelete)
-        assertEquals(InvestmentConfirmation.Delete, sale.state.confirmation)
+        assertEquals(GoldConfirmation.Delete, sale.state.confirmation)
         sale.viewModel.onIntent(ThndrTradeIntent.ConfirmDelete)
         runCurrent()
         assertTrue(sale.state.completed)
@@ -252,7 +256,7 @@ class ThndrTradeViewModelTest {
         fill(rig, price = "6836", grams = "2")
         rig.viewModel.onLeaveRequested { left = it }
         assertNull(left)
-        assertEquals(InvestmentConfirmation.Discard, rig.state.confirmation)
+        assertEquals(GoldConfirmation.Discard, rig.state.confirmation)
         rig.viewModel.onIntent(ThndrTradeIntent.ConfirmDiscard)
         assertEquals(true, left)
         assertEquals("", rig.state.draft.priceText)
@@ -275,6 +279,6 @@ class ThndrTradeViewModelTest {
     @Test
     fun aMissingTradeShowsTheMissingState() = runVmTest {
         val rig = rig(ThndrTradeTarget.Existing("nope"))
-        assertEquals(InvestmentPhase.Missing, rig.state.phase)
+        assertEquals(GoldPhase.Missing, rig.state.phase)
     }
 }

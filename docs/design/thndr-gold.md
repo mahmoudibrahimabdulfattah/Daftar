@@ -6,11 +6,13 @@ English/dark). This extends [Phase 24](phase-24-investments.md); stocks and fund
 
 ## Decisions
 
-- Investments shows two groups: **Stocks & funds** (the existing broker accounts, unchanged) and **Gold** (one card,
-  Thndr gold). The Investments total adds the gold's current value.
+- Thndr gold lives in the **Gold tab** (owner's decision, 10 Dec, after trying the first build): one Thndr card after the
+  physical holdings, also shown with an empty ledger. Its value is part of the GOLD category, so «قيمة الذهب», Home and
+  the zakat breakdown count it as gold. Investments is back to stocks and funds only.
 - Thndr gold is **one ledger** of purchases and sales; there is no gold account entity.
 - Remaining grams are valued at the app's **24K sell price** (live, then last cached, then manual), the same quote the
-  Gold category uses. The difference from the remaining cost is shown as unrealized profit/loss. Without a usable 24K
+  Gold category uses. The difference from the remaining cost is shown as «لو بعت دلوقتي: ربح/خسارة ⁦…⁩ (⁦…%⁩)» ("If you sold now: …"),
+  magnitudes only (the word carries the sign), with an (i) explanation; while values are hidden the whole line is masked. Without a usable 24K
   quote the gold is unvalued, exactly as physical gold is.
 - The calculator records nothing and lives inside the Thndr gold screen.
 

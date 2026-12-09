@@ -1,4 +1,4 @@
-package com.mk.daftar.feature.investments
+package com.mk.daftar.feature.gold.thndr
 
 import com.mk.daftar.core.domain.storage.VaultRead
 import com.mk.daftar.core.domain.thndr.ThndrGold
@@ -9,11 +9,12 @@ import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
+import com.mk.daftar.feature.gold.GoldPhase
 import kotlinx.datetime.LocalDate
 
 /**
- * The Thndr gold card on the Investments list. [value] is null when grams are held and no 24K price is usable: the
- * gold is then unvalued, exactly as physical gold is, and is left out of the list total.
+ * The Thndr gold card on the Gold list. [value] is null when grams are held and no 24K price is usable: the
+ * gold is then unvalued, exactly as physical gold is, and is left out of the gold total.
  */
 data class ThndrGoldCard(
     val grams: Decimal,
@@ -26,7 +27,7 @@ data class ThndrGoldCard(
     val isEmpty: Boolean get() = buyCount + sellCount == 0
 }
 
-/** The overview's figures for the list card, and the list total's gold part. */
+/** The overview's figures for the list card, and the gold list. */
 internal fun ThndrGoldOverview.toCard(): ThndrGoldCard {
     val sells = trades.count { it.value.kind == GoldTradeKind.SELL }
     val grams = position.remainingGrams
@@ -46,27 +47,6 @@ internal fun ThndrGoldOverview.toCard(): ThndrGoldCard {
     )
 }
 
-/**
- * The list state with the gold added. The gold's read decides the phase only when it cannot be shown; the accounts keep
- * their own phase otherwise, so an empty account list still shows the Gold group.
- */
-internal fun InvestmentListUiState.withGold(read: VaultRead<ThndrGoldOverview>): InvestmentListUiState {
-    if (phase == InvestmentPhase.Locked || phase is InvestmentPhase.Failed) return this
-    return when (read) {
-        VaultRead.Loading -> copy(phase = InvestmentPhase.Loading)
-
-        VaultRead.Locked -> copy(phase = InvestmentPhase.Locked, rows = emptyList(), total = Decimal.ZERO)
-
-        is VaultRead.Failed -> copy(phase = InvestmentPhase.Failed(read.error))
-
-        is VaultRead.Ready -> {
-            if (phase == InvestmentPhase.Loading) return this
-            val card = read.value.toCard()
-            copy(gold = card, total = total + (card.value ?: Decimal.ZERO))
-        }
-    }
-}
-
 /** One purchase or sale as the ledger shows it. [profit] is a sale's realized net profit. */
 data class ThndrTradeRow(
     val id: ThndrGoldTradeId,
@@ -81,7 +61,7 @@ data class ThndrTradeRow(
 
 /** The Thndr gold screen. Without a usable quote the value is null and the position still shows its cost. */
 data class ThndrGoldUiState(
-    val phase: InvestmentPhase = InvestmentPhase.Loading,
+    val phase: GoldPhase = GoldPhase.Loading,
     val grams: Decimal = Decimal.ZERO,
     val value: Decimal? = null,
     val profit: Decimal? = null,
@@ -105,7 +85,7 @@ internal fun ThndrGoldOverview.toScreenState(hidden: Boolean): ThndrGoldUiState 
         ThndrTradeRow(trade.id, trade.kind, trade.tradedOn, trade.pricePerGram, trade.grams, trade.total, profit)
     }
     return ThndrGoldUiState(
-        phase = InvestmentPhase.Ready,
+        phase = GoldPhase.Ready,
         grams = position.remainingGrams,
         value = card.value,
         profit = card.profit,

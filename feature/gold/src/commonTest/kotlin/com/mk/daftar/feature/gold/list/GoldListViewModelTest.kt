@@ -10,8 +10,11 @@ import com.mk.daftar.core.model.GoldHolding
 import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.GoldKarat
 import com.mk.daftar.core.model.GoldQuote
+import com.mk.daftar.core.model.GoldTradeKind
+import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.navigation.GoldAddRoute
 import com.mk.daftar.core.navigation.GoldEditRoute
+import com.mk.daftar.core.navigation.ThndrGoldRoute
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
 import com.mk.daftar.feature.gold.GoldEffect
 import com.mk.daftar.feature.gold.GoldPhase
@@ -20,12 +23,16 @@ import com.mk.daftar.feature.gold.testing.FakeCashRepository
 import com.mk.daftar.feature.gold.testing.FakeGoldRepository
 import com.mk.daftar.feature.gold.testing.FakePriceRepository
 import com.mk.daftar.feature.gold.testing.FakeSession
+import com.mk.daftar.feature.gold.testing.FakeThndrRepository
 import com.mk.daftar.feature.gold.testing.FixedClock
 import com.mk.daftar.feature.gold.testing.NOW
 import com.mk.daftar.feature.gold.testing.holding
+import com.mk.daftar.feature.gold.testing.overviewOf
 import com.mk.daftar.feature.gold.testing.pinnedManualGold
 import com.mk.daftar.feature.gold.testing.remoteGold
 import com.mk.daftar.feature.gold.testing.remoteUsd
+import com.mk.daftar.feature.gold.testing.thndrTrade
+import com.mk.daftar.feature.gold.thndr.thndrMoney
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -81,6 +88,7 @@ class GoldListViewModelTest {
         holdings: List<GoldHolding> = fixtureHoldings(),
         quotes: QuoteSnapshot = fixtureQuotes(),
         open: Boolean = true,
+        thndrTrades: List<ThndrGoldTrade> = emptyList(),
     ): Rig {
         val session = FakeSession()
         val gold = FakeGoldRepository(holdings)
@@ -88,6 +96,7 @@ class GoldListViewModelTest {
         val banks = FakeBankRepository()
         val cash = FakeCashRepository()
         val clock = FixedClock(NOW)
+        val thndr = FakeThndrRepository(thndrTrades)
         val visibility = ValuesVisibility()
         val model = GoldListViewModel(
             observeHoldings = ObserveGoldHoldingsUseCase(gold),
@@ -97,11 +106,12 @@ class GoldListViewModelTest {
                 banks,
                 cash,
                 NoInvestments(cash.observeAll()),
-                NoThndrGold(cash.observeAll()),
+                thndr,
                 prices,
                 clock,
             ),
             observeQuotes = ObserveSelectedQuotesUseCase(session, prices, clock),
+            observeThndrGold = overviewOf(thndr, prices, clock, session),
             visibility = visibility,
             timeZone = TimeZone.UTC,
         )
@@ -281,4 +291,54 @@ class GoldListViewModelTest {
         remote = fixtureQuotes().remote.filterNot { (it.quote as? GoldQuote)?.key?.karat == karat },
         manual = emptyList(),
     )
+
+    // Two purchases and a sale leave 2.5 g held, valued at the 24K sell quote 7,069.
+    private val ledger = listOf(
+        thndrTrade("b1", GoldTradeKind.BUY, "2026-10-01", "6836", "2", "1.5"),
+        thndrTrade("b2", GoldTradeKind.BUY, "2026-10-03", "6950", "1.5", "1.5"),
+        thndrTrade("s1", GoldTradeKind.SELL, "2026-10-05", "7000", "1"),
+    )
+
+    @Test
+    fun theThndrCardCountsOperationsAndTheHeroIncludesItsValue() {
+        val state = rig(thndrTrades = ledger).model.state.value
+        assertEquals(GoldPhase.Ready, state.phase)
+        assertEquals("2.5", state.thndr.grams.toPlainString())
+        assertEquals(2, state.thndr.buyCount)
+        assertEquals(1, state.thndr.sellCount)
+        assertEquals("17,672.50", state.thndr.value?.thndrMoney())
+        // 677,812.74 of holdings plus 2.5 g x 7,069 of Thndr gold.
+        assertEquals("695485.24", assertNotNull(state.summary).totalEgp?.toPlainString())
+        assertEquals("110.06", assertNotNull(state.summary).totalWeight.toPlainString())
+    }
+
+    @Test
+    fun anEmptyLedgerStillOffersTheThndrCardAlongsideTheEmptyState() {
+        val state = rig(holdings = emptyList()).model.state.value
+        assertEquals(GoldPhase.Empty, state.phase)
+        assertTrue(state.thndr.isEmpty)
+    }
+
+    @Test
+    fun thndrGoldAloneLeavesTheEmptyStateAndFillsTheHero() {
+        val state = rig(holdings = emptyList(), thndrTrades = ledger).model.state.value
+        assertEquals(GoldPhase.Ready, state.phase)
+        assertTrue(state.rows.isEmpty())
+        assertEquals("17672.5", assertNotNull(state.summary).totalEgp?.toPlainString())
+    }
+
+    @Test
+    fun openingThndrGoldWaitsForARevealWhileHidden() {
+        val rig = rig(thndrTrades = ledger)
+        rig.model.onIntent(GoldListIntent.OpenThndrGold)
+        settle()
+        assertEquals(listOf<GoldEffect>(GoldEffect.Navigate(ThndrGoldRoute)), effects)
+
+        rig.visibility.toggle()
+        settle()
+        rig.model.onIntent(GoldListIntent.OpenThndrGold)
+        settle()
+        assertEquals(1, effects.size)
+        assertEquals(ThndrGoldRoute, rig.model.state.value.pendingRoute)
+    }
 }
