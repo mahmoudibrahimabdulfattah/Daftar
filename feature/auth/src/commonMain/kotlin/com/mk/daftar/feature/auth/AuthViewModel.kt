@@ -63,6 +63,9 @@ class AuthViewModel(
      */
     private var openedSinceLock = false
 
+    /** The screen the source choice was opened from, so Back returns to it. */
+    private var restoreOrigin: AuthPhase = AuthPhase.Welcome
+
     private var work: Job? = null
     private var workToken = 0
     private var statusJob: Job? = null
@@ -93,6 +96,9 @@ class AuthViewModel(
             AuthIntent.AutomaticBiometric -> automaticBiometric()
             AuthIntent.OpenRestore -> dismissAutoRequest()
             AuthIntent.OpenCloudRestore -> dismissAutoRequest()
+            AuthIntent.StartNew -> startNew()
+            AuthIntent.ShowRestoreSource -> showRestoreSource()
+            AuthIntent.LeaveRestoreSource -> leaveRestoreSource()
             AuthIntent.UseRecoveryKey -> useRecoveryKey()
             is AuthIntent.RecoveryKeyChanged -> recoveryKeyChanged(intent.text)
             AuthIntent.SubmitRecoveryKey -> submitRecoveryKey()
@@ -208,6 +214,8 @@ class AuthViewModel(
             }
 
             AuthPhase.Recovery -> leaveRecovery()
+
+            AuthPhase.RestoreSource -> leaveRestoreSource()
 
             else -> Unit
         }
@@ -497,6 +505,7 @@ class AuthViewModel(
             reduce {
                 copy(
                     phase = AuthPhase.Unavailable(pinned),
+                    deviceEmpty = false,
                     error = null,
                     retrySeconds = null,
                     biometricReady = false,
@@ -519,6 +528,37 @@ class AuthViewModel(
             val available = gateway.recoveryAvailable()
             reduce { copy(recoveryOffered = available) }
         }
+    }
+
+    private fun startNew() {
+        if (currentState.phase != AuthPhase.Welcome || currentState.busy != null) return
+        reduce { copy(phase = AuthPhase.Create, error = null) }
+    }
+
+    /** Never overrides a running operation or an unavailable vault; the queued automatic biometric request is spent. */
+    private fun showRestoreSource() {
+        val state = currentState
+        if (state.busy != null) return
+        val origin = when (state.phase) {
+            AuthPhase.Welcome, AuthPhase.Recovery -> state.phase
+
+            AuthPhase.RestoreSource, is AuthPhase.Unavailable -> return
+
+            // Settings' lock can find the phase the vault was opened from (Unlock, or a finished first run).
+            else -> AuthPhase.Unlock
+        }
+        restoreOrigin = origin
+        dismissAutoRequest()
+        entry.clear()
+        reduce { copy(phase = AuthPhase.RestoreSource, enteredCount = 0, error = null) }
+    }
+
+    private fun leaveRestoreSource() {
+        if (currentState.phase != AuthPhase.RestoreSource) return
+        val origin = restoreOrigin
+        reduce { copy(phase = origin, error = null) }
+        // Only the lock screen re-reads the status; the others keep what they show.
+        if (origin == AuthPhase.Unlock) refreshStatus()
     }
 
     private fun useRecoveryKey() {
@@ -616,10 +656,18 @@ class AuthViewModel(
         }
         when (status) {
             SecurityStatus.NotInitialized -> {
+                val previous = currentState.phase
                 wipeDrafts()
                 reduce {
                     copy(
-                        phase = AuthPhase.Create,
+                        // A fresh empty device starts at Welcome. Someone already choosing a PIN stays in creation, and
+                        // a status read never ejects Welcome or the source choice.
+                        phase = when (previous) {
+                            AuthPhase.Welcome, AuthPhase.RestoreSource -> previous
+                            AuthPhase.Create, AuthPhase.Confirm, AuthPhase.Biometric -> AuthPhase.Create
+                            else -> AuthPhase.Welcome
+                        },
+                        deviceEmpty = true,
                         error = failure,
                         retrySeconds = null,
                         biometricReady = false,
@@ -641,11 +689,15 @@ class AuthViewModel(
                     previous == AuthPhase.Unlock && currentState.biometricAutoPending && status.retryAfter == null
                 reduce {
                     copy(
-                        phase = AuthPhase.Unlock,
+                        // The source choice (opened from Settings or the lock screen) survives the status read, and no
+                        // automatic biometric request starts behind it.
+                        phase = if (previous == AuthPhase.RestoreSource) previous else AuthPhase.Unlock,
+                        deviceEmpty = false,
                         error = failure ?: error.takeIf { previous == AuthPhase.Unlock },
                         biometricReady = ready,
                         notice = notice ?: this.notice.takeIf { previous == AuthPhase.Unlock },
-                        biometricAutoPending = (episodeStart || stillPending) && automaticDue,
+                        biometricAutoPending =
+                            previous != AuthPhase.RestoreSource && (episodeStart || stillPending) && automaticDue,
                     )
                 }
                 val retry = status.retryAfter
@@ -659,6 +711,7 @@ class AuthViewModel(
                 reduce {
                     copy(
                         phase = AuthPhase.Checking,
+                        deviceEmpty = false,
                         error = null,
                         retrySeconds = null,
                         biometricReady = false,
@@ -675,6 +728,7 @@ class AuthViewModel(
                 reduce {
                     copy(
                         phase = AuthPhase.Unavailable(reason),
+                        deviceEmpty = false,
                         error = null,
                         retrySeconds = null,
                         biometricReady = false,

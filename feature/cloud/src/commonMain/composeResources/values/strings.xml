@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Cloud backups</string>
-    <string name="cloud_intro">Sign-in gives access to your backups. Restoring still requires the backup password.</string>
+    <string name="cloud_title">Backups on Google</string>
+    <string name="cloud_intro">Sign-in gives access to your backups. Restoring still requires the backup password or your recovery key.</string>
     <string name="cloud_sign_in_google">Continue with Google</string>
     <string name="cloud_sign_in_apple">Continue with Apple</string>
     <string name="cloud_signing_in">Signing in…</string>
@@ -11,7 +11,7 @@
     <string name="cloud_empty_title">No cloud backups yet</string>
     <string name="cloud_version_title">Backup %1$d</string>
     <string name="cloud_version_size">⁦%1$s KiB⁩</string>
-    <string name="cloud_download">Download to restore</string>
+    <string name="cloud_download">Restore this</string>
     <string name="cloud_downloading">Downloading and verifying…</string>
     <string name="cloud_delete_version">Delete this backup</string>
     <string name="cloud_delete_version_confirm">Delete this cloud backup? Other backups stay.</string>
@@ -22,7 +22,7 @@
     <string name="cloud_finish_deletion">Finish account deletion</string>
     <string name="cloud_sign_out">Sign out</string>
     <string name="cloud_signed_out_note">Signing out keeps your uploaded backups and this device\'s data.</string>
-    <string name="cloud_unavailable">Cloud backups are not available in this build. Local data works as usual.</string>
+    <string name="cloud_unavailable">Backups on Google are not available in this build. Local data works as usual.</string>
     <string name="cloud_loading">Loading…</string>
     <string name="cloud_refresh">Refresh the list</string>
     <string name="cloud_offline">No connection. Your local data is unchanged.</string>
@@ -32,7 +32,7 @@
     <string name="cloud_unverified">The stored backup failed verification. Nothing was restored.</string>
     <string name="cloud_reauth">Sign in again to confirm this change.</string>
     <string name="cloud_failed">The cloud request failed. Your local data is unchanged.</string>
-    <string name="cloud_recovery_note">Download a backup, then enter its backup password to restore it.</string>
+    <string name="cloud_recovery_note">Choose a backup to restore, then enter its backup password.</string>
     <string name="cloud_confirm">Confirm</string>
     <string name="cloud_cancel">Cancel</string>
     <string name="cloud_dismiss">Dismiss</string>
@@ -45,4 +45,12 @@
     <string name="desktop_cloud_retry">Try again</string>
     <string name="desktop_cloud_declined">Sign-in wasn’t completed. You can try again.</string>
     <string name="desktop_cloud_account">Google account</string>
+    <string name="cloud_latest">Latest</string>
+    <string name="cloud_date_unknown">Unknown date</string>
+    <string name="cloud_ago_today">Today</string>
+    <string name="cloud_ago_yesterday">Yesterday</string>
+    <plurals name="cloud_ago_days">
+        <item quantity="one">1 day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

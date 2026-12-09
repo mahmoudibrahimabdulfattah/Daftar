@@ -63,9 +63,11 @@ import com.mk.daftar.feature.backup.resources.restore_complete_biometrics
 import com.mk.daftar.feature.backup.resources.restore_complete_heading
 import com.mk.daftar.feature.backup.resources.restore_complete_message
 import com.mk.daftar.feature.backup.resources.restore_confirm_action
+import com.mk.daftar.feature.backup.resources.restore_confirm_action_empty
 import com.mk.daftar.feature.backup.resources.restore_confirm_body
 import com.mk.daftar.feature.backup.resources.restore_confirm_heading
 import com.mk.daftar.feature.backup.resources.restore_decrypting_message
+import com.mk.daftar.feature.backup.resources.restore_empty_note
 import com.mk.daftar.feature.backup.resources.restore_erase_digit
 import com.mk.daftar.feature.backup.resources.restore_failed_choose_other
 import com.mk.daftar.feature.backup.resources.restore_failed_file
@@ -94,6 +96,7 @@ import com.mk.daftar.feature.backup.resources.restore_recovery_note
 import com.mk.daftar.feature.backup.resources.restore_review_continue
 import com.mk.daftar.feature.backup.resources.restore_review_date
 import com.mk.daftar.feature.backup.resources.restore_review_heading
+import com.mk.daftar.feature.backup.resources.restore_review_heading_empty
 import com.mk.daftar.feature.backup.resources.restore_review_no_merge
 import com.mk.daftar.feature.backup.resources.restore_review_validated
 import com.mk.daftar.feature.backup.resources.restore_review_warning
@@ -113,7 +116,12 @@ import org.koin.compose.viewmodel.koinViewModel
  * is finished or closed, and the gate then returns to the locked screen with the vault still locked.
  */
 @Composable
-fun RestoreScreen(onClose: () -> Unit, modifier: Modifier = Modifier, autoChooseFile: Boolean = false) {
+fun RestoreScreen(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    autoChooseFile: Boolean = false,
+    deviceEmpty: Boolean = false,
+) {
     val viewModel: RestoreViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // A verified cloud download is already waiting: the picker hands it over without showing the system sheet.
@@ -125,15 +133,21 @@ fun RestoreScreen(onClose: () -> Unit, modifier: Modifier = Modifier, autoChoose
             RestoreEffect.Close -> onClose()
         }
     }
-    RestoreContent(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    RestoreContent(state = state, onIntent = viewModel::onIntent, modifier = modifier, deviceEmpty = deviceEmpty)
 }
 
 /**
  * The restore body. It renders [state] only, so the screenshot host can show every step with fake state. A cancelled
- * or finished wizard leaves through [RestoreIntent.Close] or [RestoreIntent.Acknowledge].
+ * or finished wizard leaves through [RestoreIntent.Close] or [RestoreIntent.Acknowledge]. [deviceEmpty] says there is
+ * no vault on this phone, so the review and the confirmation promise that nothing is replaced.
  */
 @Composable
-fun RestoreContent(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit, modifier: Modifier = Modifier) {
+fun RestoreContent(
+    state: RestoreUiState,
+    onIntent: (RestoreIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    deviceEmpty: Boolean = false,
+) {
     val phase = state.phase
     val back: (() -> Unit)? = when (phase) {
         RestorePhase.Committing, RestorePhase.Decrypting, RestorePhase.Preparing -> null
@@ -158,7 +172,7 @@ fun RestoreContent(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit, mod
         ) {
             Column(modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth()) {
                 when (phase) {
-                    RestorePhase.ChooseFile -> ChooseBody(onIntent)
+                    RestorePhase.ChooseFile -> ChooseBody(deviceEmpty, onIntent)
 
                     RestorePhase.Password -> PasswordBody(state, onIntent)
 
@@ -167,17 +181,31 @@ fun RestoreContent(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit, mod
                         message = stringResource(Res.string.restore_decrypting_message),
                     )
 
-                    RestorePhase.Review -> ReviewBody(state, onIntent)
+                    RestorePhase.Review -> ReviewBody(state, deviceEmpty, onIntent)
 
                     is RestorePhase.NewPin -> PinBody(state, phase.confirming, onIntent)
 
                     RestorePhase.ConfirmReplacement -> Column(Modifier.fillMaxWidth().padding(top = DaftarSpacing.md)) {
                         DaftarConfirmationContent(
-                            title = stringResource(Res.string.restore_confirm_heading),
-                            message = stringResource(Res.string.restore_confirm_body),
+                            title = stringResource(
+                                if (deviceEmpty) {
+                                    Res.string.restore_review_heading_empty
+                                } else {
+                                    Res.string.restore_confirm_heading
+                                },
+                            ),
+                            message = stringResource(
+                                if (deviceEmpty) Res.string.restore_empty_note else Res.string.restore_confirm_body,
+                            ),
                             primaryLabel = stringResource(Res.string.restore_cancel),
                             onPrimaryClick = { onIntent(RestoreIntent.CancelReplacement) },
-                            destructiveLabel = stringResource(Res.string.restore_confirm_action),
+                            destructiveLabel = stringResource(
+                                if (deviceEmpty) {
+                                    Res.string.restore_confirm_action_empty
+                                } else {
+                                    Res.string.restore_confirm_action
+                                },
+                            ),
                             onDestructiveClick = { onIntent(RestoreIntent.ConfirmReplacement) },
                         )
                     }
@@ -216,7 +244,7 @@ fun RestoreContent(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit, mod
 }
 
 @Composable
-private fun ChooseBody(onIntent: (RestoreIntent) -> Unit) {
+private fun ChooseBody(deviceEmpty: Boolean, onIntent: (RestoreIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
         Text(
@@ -226,16 +254,22 @@ private fun ChooseBody(onIntent: (RestoreIntent) -> Unit) {
             modifier = Modifier.semantics { heading() },
         )
         DaftarNotePanel(tone = DaftarNoteTone.Context) {
-            Text(stringResource(Res.string.restore_choose_note), style = DaftarTheme.typography.noteBody)
+            Text(
+                stringResource(if (deviceEmpty) Res.string.restore_empty_note else Res.string.restore_choose_note),
+                style = DaftarTheme.typography.noteBody,
+            )
         }
         PrimaryButton(onClick = { onIntent(RestoreIntent.ChooseFile) }, fullWidth = true) {
             Text(stringResource(Res.string.restore_choose_action))
         }
-        Text(
-            text = stringResource(Res.string.restore_forgot_note),
-            style = DaftarTheme.typography.fineText,
-            color = DaftarTheme.colors.muted,
-        )
+        // On an empty device there is no PIN to forget; the new one is chosen after the backup opens.
+        if (!deviceEmpty) {
+            Text(
+                text = stringResource(Res.string.restore_forgot_note),
+                style = DaftarTheme.typography.fineText,
+                color = DaftarTheme.colors.muted,
+            )
+        }
     }
 }
 
@@ -243,11 +277,9 @@ private fun ChooseBody(onIntent: (RestoreIntent) -> Unit) {
 private fun PasswordBody(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
-        Text(
-            text = stringResource(Res.string.restore_password_heading),
-            style = DaftarTheme.typography.supportingBody,
-            color = DaftarTheme.colors.ink,
-        )
+        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+            Text(stringResource(Res.string.restore_password_heading), style = DaftarTheme.typography.noteBody)
+        }
         DaftarTextField(
             value = state.password,
             onValueChange = { onIntent(RestoreIntent.PasswordChanged(it)) },
@@ -282,13 +314,15 @@ private fun PasswordBody(state: RestoreUiState, onIntent: (RestoreIntent) -> Uni
 }
 
 @Composable
-private fun ReviewBody(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit) {
+private fun ReviewBody(state: RestoreUiState, deviceEmpty: Boolean, onIntent: (RestoreIntent) -> Unit) {
     val summary = state.summary
     val colors = DaftarTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
         Text(
-            text = stringResource(Res.string.restore_review_heading),
+            text = stringResource(
+                if (deviceEmpty) Res.string.restore_review_heading_empty else Res.string.restore_review_heading,
+            ),
             style = DaftarTheme.typography.sectionHeading,
             color = colors.ink,
             modifier = Modifier.semantics { heading() },
@@ -317,13 +351,19 @@ private fun ReviewBody(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit)
                 pluralStringResource(Res.plurals.restore_note_count, summary.personalNotes, summary.personalNotes),
             )
         }
-        Text(
-            text = stringResource(Res.string.restore_review_no_merge),
-            style = DaftarTheme.typography.fineText,
-            color = colors.muted,
-        )
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
-            Text(stringResource(Res.string.restore_review_warning), style = DaftarTheme.typography.noteBody)
+        if (deviceEmpty) {
+            DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                Text(stringResource(Res.string.restore_empty_note), style = DaftarTheme.typography.noteBody)
+            }
+        } else {
+            Text(
+                text = stringResource(Res.string.restore_review_no_merge),
+                style = DaftarTheme.typography.fineText,
+                color = colors.muted,
+            )
+            DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+                Text(stringResource(Res.string.restore_review_warning), style = DaftarTheme.typography.noteBody)
+            }
         }
         PrimaryButton(onClick = { onIntent(RestoreIntent.ContinueToPin) }, fullWidth = true) {
             Text(stringResource(Res.string.restore_review_continue))

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_backup_heading">النسخ الاحتياطي</string>
-    <string name="settings_backup_title">تصدير مشفّر</string>
+    <string name="settings_backup_heading">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_title">حفظ نسخة في ملف</string>
     <string name="settings_backup_subtitle">كلمة مرور مستقلة</string>
-    <string name="settings_backup_action">تصدير</string>
+    <string name="settings_backup_action">حفظ</string>
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_section_security">الحماية</string>
     <string name="settings_section_appearance">المظهر</string>
     <string name="settings_section_about">حول</string>
-    <string name="settings_pin_title">رمز دفتر</string>
+    <string name="settings_pin_title">رمز دخول «دفتر»</string>
     <string name="settings_pin_body">تغيير الرمز يحتاج الرمز الحالي</string>
     <string name="settings_pin_change">تغيير</string>
     <string name="settings_biometrics_title">البصمة</string>
@@ -107,7 +107,7 @@
     <string name="about_local">سجلاتك على جهازك · بلا مزامنة تلقائية · رفع نسخة مشفّرة بطلبك</string>
     <string name="about_delete_title">معلومات حذف الحساب السحابي</string>
     <string name="about_delete_body">طرق حذف الحساب ونسخه السحابية</string>
-    <string name="settings_cloud_title">النسخ السحابية</string>
+    <string name="settings_cloud_title">النسخ الاحتياطية على Google</string>
     <string name="settings_cloud_subtitle">Google، اختيارية، ومشفّرة</string>
     <string name="settings_cloud_action">فتح</string>
     <string name="rk_title">مفتاح الاسترداد</string>
@@ -130,7 +130,7 @@
     <string name="rk_check_mismatch">لا تطابق آخر خانات المفتاح. راجع ما كتبته.</string>
     <string name="rk_show_again">عرض المفتاح مرة أخرى</string>
     <string name="rk_done_heading">مفتاح الاسترداد جاهز</string>
-    <string name="rk_done_body">احتفظ بالورقة في مكان آمن. ستحتاجها فقط إذا نسيت رمز دفتر.</string>
+    <string name="rk_done_body">احتفظ بالورقة في مكان آمن. ستحتاجها إذا نسيت رمز الدخول، أو كلمة مرور نسخة احتياطية أنشأتها بعد إعداد المفتاح.</string>
     <string name="rk_done">تم</string>
     <string name="settings_recovery_title">مفتاح الاسترداد</string>
     <string name="settings_recovery_body">لاسترداد دفترك إذا نسيت الرمز.</string>
@@ -143,4 +143,12 @@
     <string name="pin_memory_context">لم يتم تغيير رمز الدخول.</string>
     <string name="pin_memory_try_again">إعادة المحاولة</string>
     <string name="pin_memory_cancel">إلغاء</string>
+    <string name="settings_restore_title">استعادة بيانات</string>
+    <string name="settings_restore_subtitle">من Google أو من ملف</string>
+    <string name="settings_restore_action">استعادة</string>
+    <string name="settings_restore_confirm_title">الاستعادة تستبدل بياناتك الحالية</string>
+    <string name="settings_restore_confirm_body">ستحل النسخة المستعادة محل كل سجلات دفترك الحالية، بلا دمج. ننصح بحفظ نسخة من بياناتك أولًا.</string>
+    <string name="settings_restore_confirm_note">سيُقفل «دفتر» ثم تفتح شاشة الاستعادة.</string>
+    <string name="settings_restore_save_first">حفظ نسخة أولًا</string>
+    <string name="settings_restore_without_saving">استعادة دون حفظ</string>
 </resources>

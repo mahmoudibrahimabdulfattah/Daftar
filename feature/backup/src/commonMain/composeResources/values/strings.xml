@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="backup_title">Encrypted export</string>
+    <string name="backup_title">Save a backup</string>
     <string name="backup_intro_heading">A copy to keep</string>
     <string name="backup_intro_message">Contains assets, journal and preferences. Excludes the Daftar PIN and biometric keys.</string>
     <string name="backup_intro_continue">Continue</string>
@@ -12,7 +12,7 @@
     <string name="backup_password_too_long">This password is too long. The limit is 256 characters.</string>
     <string name="backup_password_invalid">The password contains characters that cannot be saved.</string>
     <string name="backup_confirm_mismatch">The passwords do not match.</string>
-    <string name="backup_password_warning">A lost password means the backup cannot be restored. Keep it somewhere safe and separate.</string>
+    <string name="backup_password_warning">A lost password means the backup cannot be restored, unless you set up a recovery key before making it. Keep the password somewhere safe and separate.</string>
     <string name="backup_submit">Create &amp; choose save location</string>
     <string name="backup_picker_note_android">Android’s file picker chooses the save location. No broad storage permission is requested.</string>
     <string name="backup_picker_note_ios">The iOS document picker chooses the save location. No broad storage permission is requested.</string>
@@ -31,21 +31,21 @@
     <string name="backup_choose_other">Choose another location</string>
     <string name="backup_cancel">Cancel</string>
     <string name="backup_back">Back</string>
-    <string name="restore_title">Import backup</string>
+    <string name="restore_title">Restore data</string>
     <string name="restore_choose_heading">Open your encrypted backup</string>
     <string name="restore_choose_action">Choose file</string>
     <string name="restore_choose_note">Only encrypted Daftar files are accepted. Current data stays unchanged until verification and replacement confirmation.</string>
     <string name="restore_forgot_note">If you forgot your PIN, you will create a new one before replacing the database.</string>
-    <string name="restore_password_heading">This is the export password, not your Daftar PIN.</string>
+    <string name="restore_password_heading">This is the backup password (at least 12 characters) you typed when you uploaded or exported it, not your PIN. You’ll choose a new PIN in a moment.</string>
     <string name="restore_password_label">Backup password</string>
-    <string name="restore_password_action">Decrypt &amp; verify</string>
+    <string name="restore_password_action">Open backup</string>
     <string name="restore_decrypting_message">Checking the backup. Nothing is changed.</string>
     <string name="restore_review_heading">Replace Daftar data?</string>
     <string name="restore_review_validated">The backup has been validated.</string>
     <string name="restore_review_date">Exported ⁦%1$s⁩</string>
     <string name="restore_review_no_merge">No automatic merging</string>
     <string name="restore_review_warning">All current data will be replaced. Export a copy first if you want to keep it.</string>
-    <string name="restore_review_continue">Set a restore PIN</string>
+    <string name="restore_review_continue">Choose a new PIN</string>
     <string name="restore_cancel">Cancel</string>
     <plurals name="restore_gold_count">
         <item quantity="one">1 gold holding</item>
@@ -85,7 +85,7 @@
     <string name="restore_preparing_message">A new encrypted database is written and verified before anything is replaced.</string>
     <string name="restore_committing_heading">Restoring</string>
     <string name="restore_committing_message">The database is replaced in one step. This step cannot be stopped.</string>
-    <string name="restore_complete_heading">Your notebook is ready</string>
+    <string name="restore_complete_heading">Backup restored</string>
     <string name="restore_complete_message">Your data has been restored. Open Daftar with your new PIN.</string>
     <string name="restore_complete_biometrics">Enable biometrics again. Restored prices retain their original timestamps until a refresh succeeds.</string>
     <string name="restore_complete_action">Open Daftar</string>
@@ -113,7 +113,7 @@
     <string name="cloud_upload_submit">Encrypt &amp; upload</string>
     <string name="cloud_sign_in_google">Continue with Google</string>
     <string name="cloud_sign_in_apple">Continue with Apple</string>
-    <string name="restore_use_recovery">Forgot the password? Use your recovery key</string>
+    <string name="restore_use_recovery">Forgot the backup password? Use your recovery key</string>
     <string name="restore_use_password">Use the backup password</string>
     <string name="restore_recovery_label">Recovery key</string>
     <string name="restore_recovery_note">The key opens only backups made after it was set up.</string>
@@ -124,4 +124,7 @@
     <string name="backup_memory_restore_standard">This backup requires more memory. If retrying fails, restore it on another device with enough available memory.</string>
     <string name="backup_memory_try_again">Try again</string>
     <string name="backup_memory_cancel">Cancel</string>
+    <string name="restore_review_heading_empty">We found your data</string>
+    <string name="restore_empty_note">This phone is empty, so nothing will be deleted.</string>
+    <string name="restore_confirm_action_empty">Restore data</string>
 </resources>
