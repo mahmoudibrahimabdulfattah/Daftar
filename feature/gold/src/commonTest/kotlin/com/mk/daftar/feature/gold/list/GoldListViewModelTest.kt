@@ -97,6 +97,7 @@ class GoldListViewModelTest {
                 banks,
                 cash,
                 NoInvestments(cash.observeAll()),
+                NoThndrGold(cash.observeAll()),
                 prices,
                 clock,
             ),

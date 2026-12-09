@@ -290,6 +290,37 @@ class PortfolioValuationTest {
         assertTrue(portfolio.unvaluedAssets.isEmpty(), "an investment never waits for a quote")
     }
 
+    private fun thndrInput(grams: String) =
+        PortfolioInput(emptyList(), emptyList(), emptyList(), thndrGoldGrams = dec(grams))
+
+    @Test
+    fun thndrGramsAreValuedAtThe24kSellQuoteInsideInvestments() {
+        val quotes = selectQuotes(snapshot(remote = listOf(remote(sell(GoldKarat.K24), "7000.50", NOW))), NOW)
+
+        val portfolio = valuePortfolio(thndrInput("2.5"), quotes)
+
+        assertEquals(dec("17501.25"), portfolio.investments.totalEgp)
+        assertEquals(dec("17501.25"), portfolio.totalEgp)
+        assertEquals(listOf<AssetRef>(AssetRef.ThndrGold), portfolio.investments.assets.map { it.asset })
+        assertFalse(portfolio.isEmpty)
+    }
+
+    @Test
+    fun thndrGramsWithoutA24kQuoteAreUnvaluedAndTheTotalIsNull() {
+        val portfolio = valuePortfolio(thndrInput("2.5"), SelectedQuotes.EMPTY)
+
+        assertNull(portfolio.totalEgp)
+        assertEquals(listOf(goldSellKey(GoldKarat.K24)), portfolio.unvaluedAssets.map { it.requiredQuoteKey })
+    }
+
+    @Test
+    fun zeroThndrGramsAddNoAsset() {
+        val portfolio = valuePortfolio(thndrInput("0"), SelectedQuotes.EMPTY)
+
+        assertTrue(portfolio.investments.assets.isEmpty())
+        assertTrue(portfolio.isEmpty)
+    }
+
     @Test
     fun aZeroInvestmentIsValuedAndMakesThePortfolioNonEmpty() {
         val portfolio = valuePortfolio(

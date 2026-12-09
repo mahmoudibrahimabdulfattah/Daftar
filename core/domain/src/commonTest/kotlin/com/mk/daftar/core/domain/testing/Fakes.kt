@@ -17,6 +17,8 @@ import com.mk.daftar.core.domain.repository.ManualQuoteInput
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.QuoteSnapshot
 import com.mk.daftar.core.domain.repository.RefreshReport
+import com.mk.daftar.core.domain.repository.ThndrGoldRepository
+import com.mk.daftar.core.domain.repository.ThndrGoldTradeInput
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.domain.session.VaultSessionState
 import com.mk.daftar.core.domain.storage.StorageError
@@ -34,6 +36,8 @@ import com.mk.daftar.core.model.InstitutionId
 import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.model.InvestmentAccountId
 import com.mk.daftar.core.model.QuoteKey
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -165,6 +169,24 @@ internal class FakeInvestmentRepository(
         providerId: InstitutionId?,
         valueAsOf: Instant,
     ): Outcome<InvestmentConversion, InvestmentConversionFailure> = unused()
+}
+
+internal class FakeThndrGoldRepository(
+    val trades: MutableStateFlow<VaultRead<List<Stored<ThndrGoldTrade>>>> = MutableStateFlow(VaultRead.Loading),
+) : ThndrGoldRepository {
+    override fun observeAll(): Flow<VaultRead<List<Stored<ThndrGoldTrade>>>> = trades
+
+    override fun observe(id: ThndrGoldTradeId): Flow<VaultRead<Stored<ThndrGoldTrade>?>> = unused()
+
+    override suspend fun create(input: ThndrGoldTradeInput): Outcome<Stored<ThndrGoldTrade>, StorageError> = unused()
+
+    override suspend fun update(
+        id: ThndrGoldTradeId,
+        expectedRevision: Long,
+        input: ThndrGoldTradeInput,
+    ): Outcome<Stored<ThndrGoldTrade>, StorageError> = unused()
+
+    override suspend fun delete(id: ThndrGoldTradeId, expectedRevision: Long): Outcome<Unit, StorageError> = unused()
 }
 
 internal class FakePriceRepository(

@@ -7,6 +7,7 @@ import com.mk.daftar.core.domain.repository.FirstRunGuideRepository
 import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.JournalRepository
+import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.repository.ZakatTrackingState
 import com.mk.daftar.core.domain.repository.ZakatYearRepository
 import com.mk.daftar.core.domain.session.VaultSession
@@ -36,7 +37,7 @@ sealed interface FirstRunGuideState {
 
 /**
  * Eligibility for the guide: no user record of any kind, and the flag not yet set. Bank shells, accounts, gold, cash,
- * investments, notes and zakat payments count. A zakat year counts only when the owner declared or adjusted it: years
+ * investments, Thndr gold trades, notes and zakat payments count. A zakat year counts only when the owner declared or adjusted it: years
  * tracking creates on its own do not. Quotes and preferences never count.
  */
 class ObserveFirstRunGuideUseCase(
@@ -45,6 +46,7 @@ class ObserveFirstRunGuideUseCase(
     private val banks: BankRepository,
     private val cash: CashRepository,
     private val investments: InvestmentRepository,
+    private val thndrGold: ThndrGoldRepository,
     private val journal: JournalRepository,
     private val zakatYears: ZakatYearRepository,
     private val guide: FirstRunGuideRepository,
@@ -66,10 +68,16 @@ class ObserveFirstRunGuideUseCase(
             )
             counts.sumOrNull()
         }
-        val zakat = combine(journal.zakat.observeAll(), zakatYears.observeTracking()) { paymentRead, trackingRead ->
+        // Thndr gold trades are records too; they ride with the zakat counts to stay within combine's typed arity.
+        val zakat = combine(
+            journal.zakat.observeAll(),
+            zakatYears.observeTracking(),
+            thndrGold.observeAll(),
+        ) { paymentRead, trackingRead, thndrRead ->
             val payments = paymentRead.countFor(generation)
             val declared = (trackingRead.valueOf(generation))?.let { tracking -> tracking.declaredCount() }
-            if (payments == null || declared == null) null else payments + declared
+            val thndr = thndrRead.countFor(generation)
+            if (payments == null || declared == null || thndr == null) null else payments + declared + thndr
         }
         combine(assets, zakat, guide.observeDone()) { recordCount, zakatCount, done ->
             when {

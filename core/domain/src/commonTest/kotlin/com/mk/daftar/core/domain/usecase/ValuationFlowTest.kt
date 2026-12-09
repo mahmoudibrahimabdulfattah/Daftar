@@ -13,6 +13,7 @@ import com.mk.daftar.core.domain.testing.FakeGoldRepository
 import com.mk.daftar.core.domain.testing.FakeInvestmentRepository
 import com.mk.daftar.core.domain.testing.FakePriceRepository
 import com.mk.daftar.core.domain.testing.FakeSession
+import com.mk.daftar.core.domain.testing.FakeThndrGoldRepository
 import com.mk.daftar.core.domain.testing.NOW
 import com.mk.daftar.core.domain.testing.USD_EGP
 import com.mk.daftar.core.domain.testing.dec
@@ -20,10 +21,12 @@ import com.mk.daftar.core.domain.testing.designInput
 import com.mk.daftar.core.domain.testing.remote
 import com.mk.daftar.core.domain.testing.sell
 import com.mk.daftar.core.domain.testing.snapshot
+import com.mk.daftar.core.domain.testing.thndrTrade
 import com.mk.daftar.core.domain.valuation.PortfolioValuation
 import com.mk.daftar.core.domain.valuation.QuoteFreshness
 import com.mk.daftar.core.domain.valuation.QuoteWarning
 import com.mk.daftar.core.model.GoldKarat
+import com.mk.daftar.core.model.GoldTradeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,9 +54,11 @@ class ValuationFlowTest {
         val banks = FakeBankRepository()
         val cash = FakeCashRepository()
         val investments = FakeInvestmentRepository()
+        val thndr = FakeThndrGoldRepository()
         val prices = FakePriceRepository()
 
-        fun portfolio() = ObservePortfolioValuationUseCase(session, gold, banks, cash, investments, prices, clock)()
+        fun portfolio() =
+            ObservePortfolioValuationUseCase(session, gold, banks, cash, investments, thndr, prices, clock)()
 
         fun selectedQuotes() = ObserveSelectedQuotesUseCase(session, prices, clock)()
 
@@ -64,6 +69,7 @@ class ValuationFlowTest {
             banks.accounts.value = VaultRead.Ready(generation, input.bankAccounts.map { Stored(it, 1L) })
             cash.balances.value = VaultRead.Ready(generation, input.cash.map { Stored(it, 1L) })
             investments.investments.value = VaultRead.Ready(generation, input.investments.map { Stored(it, 1L) })
+            thndr.trades.value = VaultRead.Ready(generation, emptyList())
             prices.quotes.value = VaultRead.Ready(generation, designQuotes(quoteFetchedAt))
         }
     }
@@ -95,6 +101,41 @@ class ValuationFlowTest {
         val last = readyOf(values.last())
         assertEquals(1L, last.generation)
         assertEquals(dec("1076212.74"), last.value.totalEgp)
+    }
+
+    @Test
+    fun thndrRemainingGramsJoinThePortfolioAt24kSell() = runTest {
+        val h = Harness(NOW)
+        h.readyAll(generation = 1)
+        h.prices.quotes.value = VaultRead.Ready(
+            1,
+            snapshot(remote = designQuotes(NOW).remote + remote(sell(GoldKarat.K24), "7000", NOW)),
+        )
+        h.thndr.trades.value = VaultRead.Ready(
+            1,
+            listOf(
+                Stored(thndrTrade("a", GoldTradeKind.BUY, "2026-01-01", "6000", "3"), 1L),
+                Stored(thndrTrade("b", GoldTradeKind.SELL, "2026-02-01", "6500", "1"), 1L),
+            ),
+        )
+
+        val values = collect(h.portfolio())
+        runCurrent()
+
+        // 2 remaining grams x 7000 on top of the design total.
+        assertEquals(dec("1090212.74"), readyOf(values.last()).value.totalEgp)
+    }
+
+    @Test
+    fun aLoadingThndrLedgerYieldsLoading() = runTest {
+        val h = Harness(NOW)
+        h.readyAll(generation = 1)
+        h.thndr.trades.value = VaultRead.Loading
+
+        val values = collect(h.portfolio())
+        runCurrent()
+
+        assertEquals(VaultRead.Loading, values.last())
     }
 
     @Test
