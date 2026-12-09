@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,11 +39,13 @@ import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.domain.bank.BankDirectory
 import com.mk.daftar.core.domain.repository.AppLanguage
+import com.mk.daftar.core.model.Decimal
 import com.mk.daftar.core.model.broker.BrokerDirectoryData
 import com.mk.daftar.core.navigation.InvestmentDetailRoute
 import com.mk.daftar.core.navigation.LeaveRequest
 import com.mk.daftar.core.navigation.LocalNavigator
 import com.mk.daftar.core.navigation.Navigator
+import com.mk.daftar.core.navigation.ThndrGoldRoute
 import com.mk.daftar.core.ui.mvi.CollectEffects
 import com.mk.daftar.core.ui.presentation.CountNoun
 import com.mk.daftar.core.ui.presentation.countLabel
@@ -73,6 +77,8 @@ import com.mk.daftar.feature.investments.resources.investments_detail_title
 import com.mk.daftar.feature.investments.resources.investments_empty_action
 import com.mk.daftar.feature.investments.resources.investments_empty_message
 import com.mk.daftar.feature.investments.resources.investments_empty_title
+import com.mk.daftar.feature.investments.resources.investments_group_gold
+import com.mk.daftar.feature.investments.resources.investments_group_stocks
 import com.mk.daftar.feature.investments.resources.investments_load_failed
 import com.mk.daftar.feature.investments.resources.investments_manual
 import com.mk.daftar.feature.investments.resources.investments_missing_message
@@ -85,13 +91,16 @@ import com.mk.daftar.feature.investments.resources.investments_title
 import com.mk.daftar.feature.investments.resources.investments_total
 import com.mk.daftar.feature.investments.resources.investments_unit_egp
 import com.mk.daftar.feature.investments.resources.investments_update_value
+import com.mk.daftar.feature.investments.resources.thndr_total_count_gold
+import com.mk.daftar.feature.investments.resources.thndr_total_excludes_gold
+import com.mk.daftar.feature.investments.thndrGrams
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Opens a screen from the investments feature: an account's detail shows beside the list, anything else is pushed. */
 internal fun Navigator.open(route: NavKey) {
-    if (route is InvestmentDetailRoute) showDetail(route) else goTo(route)
+    if (route is InvestmentDetailRoute || route == ThndrGoldRoute) showDetail(route) else goTo(route)
 }
 
 /** The Investments list: the total, each account with its broker and value date, and the two ways to add. */
@@ -156,6 +165,7 @@ fun InvestmentsListContent(
                 }
 
                 InvestmentPhase.Empty -> {
+                    if (!state.gold.isEmpty) InvestmentTotal(state = state)
                     DaftarEmptyState(
                         title = stringResource(Res.string.investments_empty_title),
                         message = stringResource(Res.string.investments_empty_message),
@@ -163,6 +173,7 @@ fun InvestmentsListContent(
                         onAction = { onIntent(InvestmentListIntent.OpenAdd) },
                         icon = DaftarIcons.Investments,
                     )
+                    GoldGroup(state = state, hiddenText = hiddenText, onIntent = onIntent)
                     OutlineButton(
                         onClick = { onIntent(InvestmentListIntent.OpenConvert) },
                         fullWidth = true,
@@ -173,6 +184,7 @@ fun InvestmentsListContent(
 
                 InvestmentPhase.Ready -> {
                     InvestmentTotal(state = state)
+                    SectionLabel(stringResource(Res.string.investments_group_stocks))
                     state.rows.forEach { row ->
                         InvestmentRowItem(
                             row = row,
@@ -181,6 +193,7 @@ fun InvestmentsListContent(
                             onOpen = { onIntent(InvestmentListIntent.OpenAccount(row.id)) },
                         )
                     }
+                    GoldGroup(state = state, hiddenText = hiddenText, onIntent = onIntent)
                     PrimaryButton(
                         onClick = { onIntent(InvestmentListIntent.OpenAdd) },
                         fullWidth = true,
@@ -216,11 +229,44 @@ private fun InvestmentTotal(state: InvestmentListUiState) {
             style = typography.heroAmount,
             color = colors.ink,
         )
+        val accounts = countLabel(count, CountNoun.INVESTMENT_ACCOUNTS)
         Text(
-            text = countLabel(count, CountNoun.INVESTMENT_ACCOUNTS),
+            text = if (state.hidden || state.gold.isEmpty || state.gold.grams == Decimal.ZERO) {
+                accounts
+            } else {
+                stringResource(Res.string.thndr_total_count_gold, accounts, state.gold.grams.thndrGrams().isolated())
+            },
             style = typography.fineText,
             color = colors.muted,
         )
+    }
+}
+
+/** A quiet group label above a run of rows. */
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        style = DaftarTheme.typography.smallHeading,
+        color = DaftarTheme.colors.muted,
+        modifier = Modifier.padding(horizontal = DaftarSpacing.xxs).semantics { heading() },
+    )
+}
+
+/** The Gold group: the one Thndr gold card, and a note when its value is left out of the total for want of a price. */
+@Composable
+private fun GoldGroup(state: InvestmentListUiState, hiddenText: String, onIntent: (InvestmentListIntent) -> Unit) {
+    SectionLabel(stringResource(Res.string.investments_group_gold))
+    ThndrGoldListCard(
+        card = state.gold,
+        hidden = state.hidden,
+        hiddenText = hiddenText,
+        onOpen = { onIntent(InvestmentListIntent.OpenThndrGold) },
+    )
+    if (state.gold.value == null) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
+            Text(stringResource(Res.string.thndr_total_excludes_gold))
+        }
     }
 }
 

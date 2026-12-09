@@ -63,8 +63,9 @@ data class InvestmentRow(
 data class InvestmentListUiState(
     val phase: InvestmentPhase = InvestmentPhase.Loading,
     val rows: List<InvestmentRow> = emptyList(),
-    /** The sum of every account, exact before presentation rounding. Zero when there are none. */
+    /** Every account plus the Thndr gold value, exact before presentation rounding. Zero when there are none. */
     val total: Decimal = Decimal.ZERO,
+    val gold: ThndrGoldCard = ThndrGoldCard(Decimal.ZERO, 0, 0, Decimal.ZERO, null, null),
     val hidden: Boolean = false,
     /** The screen the user asked for while values are hidden. It opens only after an explicit reveal. */
     val pendingRoute: NavKey? = null,
@@ -111,6 +112,8 @@ sealed interface InvestmentListIntent : UiIntent {
     data class OpenAccount(val investmentId: InvestmentAccountId) : InvestmentListIntent
 
     data object OpenConvert : InvestmentListIntent
+
+    data object OpenThndrGold : InvestmentListIntent
 
     /** Shows the values, then opens the screen the user asked for while they were hidden. */
     data object RevealAndOpen : InvestmentListIntent

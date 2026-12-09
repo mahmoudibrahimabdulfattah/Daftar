@@ -110,6 +110,22 @@ data class InvestmentEditRoute(val investmentId: String) : NavKey
 @Serializable
 data class ConvertCashRoute(val sourceId: String? = null) : NavKey
 
+/** The Thndr gold ledger: value, break-even, realized profit and the purchases and sales. Reached from Investments. */
+@Serializable
+data object ThndrGoldRoute : NavKey
+
+/** A new Thndr gold purchase, or a sale when [sell] is true. */
+@Serializable
+data class ThndrGoldTradeAddRoute(val sell: Boolean = false) : NavKey
+
+/** One Thndr gold purchase or sale, edited or deleted. Identifiers only. */
+@Serializable
+data class ThndrGoldTradeEditRoute(val tradeId: String) : NavKey
+
+/** The Thndr gold calculator. It records nothing. */
+@Serializable
+data object ThndrGoldCalculatorRoute : NavKey
+
 /** Merchant quotes, their sources and the global estimate. Reached from Home. */
 @Serializable
 data object PricesRoute : NavKey

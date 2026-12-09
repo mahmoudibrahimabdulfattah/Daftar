@@ -17,6 +17,10 @@ import com.mk.daftar.core.navigation.InvestmentAddRoute
 import com.mk.daftar.core.navigation.InvestmentDetailRoute
 import com.mk.daftar.core.navigation.InvestmentEditRoute
 import com.mk.daftar.core.navigation.InvestmentsRoute
+import com.mk.daftar.core.navigation.ThndrGoldCalculatorRoute
+import com.mk.daftar.core.navigation.ThndrGoldRoute
+import com.mk.daftar.core.navigation.ThndrGoldTradeAddRoute
+import com.mk.daftar.core.navigation.ThndrGoldTradeEditRoute
 import com.mk.daftar.core.ui.shell.PaneActionsBar
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.ValuesVisibilityAction
@@ -25,12 +29,19 @@ import com.mk.daftar.feature.investments.InvestmentDetailViewModel
 import com.mk.daftar.feature.investments.InvestmentEditorTarget
 import com.mk.daftar.feature.investments.InvestmentEditorViewModel
 import com.mk.daftar.feature.investments.InvestmentListViewModel
+import com.mk.daftar.feature.investments.ThndrCalculatorViewModel
+import com.mk.daftar.feature.investments.ThndrGoldViewModel
+import com.mk.daftar.feature.investments.ThndrTradeTarget
+import com.mk.daftar.feature.investments.ThndrTradeViewModel
 import com.mk.daftar.feature.investments.resources.Res
 import com.mk.daftar.feature.investments.resources.investments_select_account
 import com.mk.daftar.feature.investments.ui.InvestmentConvertScreen
 import com.mk.daftar.feature.investments.ui.InvestmentDetailScreen
 import com.mk.daftar.feature.investments.ui.InvestmentEditorScreen
 import com.mk.daftar.feature.investments.ui.InvestmentsListScreen
+import com.mk.daftar.feature.investments.ui.ThndrCalculatorScreen
+import com.mk.daftar.feature.investments.ui.ThndrGoldScreen
+import com.mk.daftar.feature.investments.ui.ThndrTradeScreen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
@@ -40,8 +51,8 @@ import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 
 /**
- * The investments feature: the account list and its detail as one list-detail pair, and the editor and the cash
- * conversion beside them on wide windows. Use cases come from the application graph; nothing here reaches the data layer.
+ * The investments feature: the account list and its detail as one list-detail pair, and the editor, the cash
+ * conversion and the Thndr gold screens beside them on wide windows. Use cases come from the application graph; nothing here reaches the data layer.
  */
 @OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3AdaptiveApi::class)
 val investmentsModule: Module = module {
@@ -77,6 +88,19 @@ val investmentsModule: Module = module {
             clock = get(),
         )
     }
+    viewModelOf(::ThndrGoldViewModel)
+    viewModel { params ->
+        ThndrTradeViewModel(
+            target = params.get<ThndrTradeTarget>(),
+            observeOverview = get(),
+            createTrade = get(),
+            updateTrade = get(),
+            deleteTrade = get(),
+            visibility = get(),
+            clock = get(),
+        )
+    }
+    viewModelOf(::ThndrCalculatorViewModel)
 
     navigation<InvestmentsRoute>(
         metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { SelectAccountPlaceholder() }),
@@ -94,6 +118,18 @@ val investmentsModule: Module = module {
     }
     navigation<ConvertCashRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
         InvestmentConvertScreen(presetSourceId = route.sourceId?.let(::CashBalanceId))
+    }
+    navigation<ThndrGoldRoute>(metadata = ListDetailSceneStrategy.detailPane()) {
+        ThndrGoldScreen()
+    }
+    navigation<ThndrGoldTradeAddRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+        ThndrTradeScreen(target = ThndrTradeTarget.New(route.sell))
+    }
+    navigation<ThndrGoldTradeEditRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+        ThndrTradeScreen(target = ThndrTradeTarget.Existing(route.tradeId))
+    }
+    navigation<ThndrGoldCalculatorRoute>(metadata = ListDetailSceneStrategy.detailPane()) {
+        ThndrCalculatorScreen()
     }
 }
 

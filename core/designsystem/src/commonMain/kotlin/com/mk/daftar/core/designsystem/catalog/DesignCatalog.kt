@@ -423,6 +423,7 @@ private fun BrandSection() {
             DaftarIcon(DaftarIcons.Offline, contentDescription = null)
             DaftarIcon(DaftarIcons.Clock, contentDescription = null)
             DaftarIcon(DaftarIcons.Calendar, contentDescription = null)
+            DaftarIcon(DaftarIcons.Info, contentDescription = null)
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),

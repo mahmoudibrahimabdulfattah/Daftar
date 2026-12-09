@@ -21,6 +21,7 @@ class AnalyticsScreenNameTest {
         assertEquals("zakat_year", analyticsScreenName(ZakatYearRoute(hijriYear = 1447)))
         assertEquals("manual_quote", analyticsScreenName(ManualQuoteRoute(quoteKey = "gold-21-sell")))
         assertEquals("convert_cash", analyticsScreenName(ConvertCashRoute(sourceId = "cash-42")))
+        assertEquals("thndr_gold_trade_edit", analyticsScreenName(ThndrGoldTradeEditRoute("t-1")))
     }
 
     @Test
