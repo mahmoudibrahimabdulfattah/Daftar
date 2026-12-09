@@ -13,6 +13,7 @@ import com.mk.daftar.core.database.entity.InvestmentAccountEntity
 import com.mk.daftar.core.database.entity.ManualQuoteEntity
 import com.mk.daftar.core.database.entity.PersonalNoteEntity
 import com.mk.daftar.core.database.entity.RemoteQuoteEntity
+import com.mk.daftar.core.database.entity.ThndrGoldTradeEntity
 import com.mk.daftar.core.database.entity.ZakatPaymentEntity
 import com.mk.daftar.core.database.entity.ZakatTrackingEntity
 import com.mk.daftar.core.database.entity.ZakatYearEntity
@@ -30,6 +31,7 @@ data class RestoreRows(
     val zakatYears: List<ZakatYearEntity>,
     val zakatTracking: ZakatTrackingEntity?,
     val investmentAccounts: List<InvestmentAccountEntity> = emptyList(),
+    val thndrGoldTrades: List<ThndrGoldTradeEntity> = emptyList(),
 )
 
 /** The number of rows in each table. Used to confirm a staged vault before it can be committed. */
@@ -45,6 +47,7 @@ data class RestoreCounts(
     val zakatYears: Int,
     val zakatTracking: Int,
     val investmentAccounts: Int,
+    val thndrGoldTrades: Int,
 )
 
 /**
@@ -67,6 +70,7 @@ abstract class RestoreWriteDao {
         rows.zakatYears.forEach { insertZakatYear(it) }
         rows.zakatTracking?.let { insertZakatTracking(it) }
         rows.investmentAccounts.forEach { insertInvestmentAccount(it) }
+        rows.thndrGoldTrades.forEach { insertThndrGoldTrade(it) }
     }
 
     @Query(
@@ -81,7 +85,8 @@ abstract class RestoreWriteDao {
             "(SELECT COUNT(*) FROM manual_quotes) AS manualQuotes, " +
             "(SELECT COUNT(*) FROM zakat_years) AS zakatYears, " +
             "(SELECT COUNT(*) FROM zakat_tracking) AS zakatTracking, " +
-            "(SELECT COUNT(*) FROM investment_accounts) AS investmentAccounts",
+            "(SELECT COUNT(*) FROM investment_accounts) AS investmentAccounts, " +
+            "(SELECT COUNT(*) FROM thndr_gold_trades) AS thndrGoldTrades",
     )
     abstract suspend fun counts(): RestoreCounts
 
@@ -117,4 +122,7 @@ abstract class RestoreWriteDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     protected abstract suspend fun insertInvestmentAccount(entity: InvestmentAccountEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    protected abstract suspend fun insertThndrGoldTrade(entity: ThndrGoldTradeEntity): Long
 }

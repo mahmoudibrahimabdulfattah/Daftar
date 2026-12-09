@@ -24,6 +24,7 @@ import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.GoldKarat
 import com.mk.daftar.core.model.GoldPrice
 import com.mk.daftar.core.model.GoldQuote
+import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.GoldWeight
 import com.mk.daftar.core.model.InstitutionId
 import com.mk.daftar.core.model.InvestmentAccount
@@ -38,6 +39,8 @@ import com.mk.daftar.core.model.QuoteKind
 import com.mk.daftar.core.model.QuoteProvenance
 import com.mk.daftar.core.model.QuoteProvider
 import com.mk.daftar.core.model.SourceTime
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.model.ZakatPayment
 import com.mk.daftar.core.model.ZakatPaymentId
 import com.mk.daftar.core.model.ZakatYear
@@ -46,14 +49,16 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 /*
- * The portable payload, schema version 4. It is plain UTF-8 JSON with the property order below, so one snapshot always
+ * The portable payload, schema version 5. It is plain UTF-8 JSON with the property order below, so one snapshot always
  * serializes to the same bytes. Decimals are canonical plain strings, timestamps are Instant.toString() text, dates are
  * ISO text, and enums are their constant names. Nothing here is a database column or a device key.
  *
- * Version 4 adds the simple investment accounts: one EGP value per broker account, with its provider, value date and
- * conversion provenance. Versions 1, 2 and 3 are kept as their own frozen documents, so old backups still decode and
+ * Version 5 adds the Thndr gold ledger: one purchase or sale per entry, with its exact fee and total. Version 4 added
+ * the simple investment accounts: one EGP value per broker account, with its provider, value date and conversion
+ * provenance. Versions 1 to 4 are kept as their own frozen documents, so old backups still decode and
  * re-encode to their own bytes. A version 1 payload has no declarations and no tracking start, and its payments have no
- * year. A version 2 payload has no identity and no FX basis. A version 3 payload has no investment accounts.
+ * year. A version 2 payload has no identity and no FX basis. A version 3 payload has no investment accounts. A version 4
+ * payload has no Thndr gold trades.
  */
 
 @Serializable
@@ -73,9 +78,30 @@ internal class PayloadDocument(
     val zakatTrackingStartYear: Int?,
     val zakatYears: List<ZakatYearPayload>,
     val investmentAccounts: List<InvestmentPayload>,
+    val thndrGoldTrades: List<ThndrGoldTradePayload>,
 )
 
-/** The frozen version-three document: the current shape before investment accounts. */
+/** The frozen version-four document: the current shape before the Thndr gold ledger. */
+@Serializable
+internal class PayloadDocumentV4(
+    val schemaVersion: Int,
+    val exportedAt: String,
+    val appVersion: String,
+    val preferences: PreferencesPayload,
+    val goldHoldings: List<GoldPayload>,
+    val banks: List<BankPayload>,
+    val bankAccounts: List<BankAccountPayload>,
+    val cashBalances: List<CashPayload>,
+    val zakatPayments: List<ZakatPayload>,
+    val personalNotes: List<NotePayload>,
+    val remoteQuotes: List<RemoteQuotePayload>,
+    val manualQuotes: List<ManualQuotePayload>,
+    val zakatTrackingStartYear: Int?,
+    val zakatYears: List<ZakatYearPayload>,
+    val investmentAccounts: List<InvestmentPayload>,
+)
+
+/** The frozen version-three document: the shape before investment accounts. */
 @Serializable
 internal class PayloadDocumentV3(
     val schemaVersion: Int,
@@ -278,6 +304,25 @@ internal class InvestmentPayload(
     val convertedFromCashId: String?,
 )
 
+/**
+ * One Thndr gold trade. [revision] is the storage revision. Decimals are canonical text, [kind] is BUY or SELL and
+ * [tradedOn] is ISO text. [fee] and [total] must equal what the model derives from the three inputs.
+ */
+@Serializable
+internal class ThndrGoldTradePayload(
+    val id: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val revision: Long,
+    val kind: String,
+    val tradedOn: String,
+    val pricePerGram: String,
+    val grams: String,
+    val feePercent: String,
+    val fee: String,
+    val total: String,
+)
+
 @Serializable
 internal class ManualQuotePayload(
     val quoteKey: String,
@@ -316,6 +361,7 @@ internal fun BackupSnapshot.toDocument(exportedAt: Instant, appVersion: String):
     zakatTrackingStartYear = zakatTrackingStartYear,
     zakatYears = zakatYears.sortedBy { it.hijriYear }.map { it.toPayload() },
     investmentAccounts = investmentAccounts.sortedBy { it.value.id.value }.map { it.toPayload() },
+    thndrGoldTrades = thndrGoldTrades.sortedBy { it.value.id.value }.map { it.toPayload() },
 )
 
 /** A version-one document as version two: no declarations, no tracking start, and unassigned payments. */
@@ -370,9 +416,9 @@ internal fun PayloadDocumentV2.toV3(): PayloadDocumentV3 = PayloadDocumentV3(
     zakatYears = zakatYears,
 )
 
-/** A version-three document as the current shape. A version-three payload has no investment accounts. */
-internal fun PayloadDocumentV3.toCurrent(): PayloadDocument = PayloadDocument(
-    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+/** A version-three document as version four. A version-three payload has no investment accounts. */
+internal fun PayloadDocumentV3.toV4(): PayloadDocumentV4 = PayloadDocumentV4(
+    schemaVersion = 4,
     exportedAt = exportedAt,
     appVersion = appVersion,
     preferences = preferences,
@@ -387,6 +433,26 @@ internal fun PayloadDocumentV3.toCurrent(): PayloadDocument = PayloadDocument(
     zakatTrackingStartYear = zakatTrackingStartYear,
     zakatYears = zakatYears,
     investmentAccounts = emptyList(),
+)
+
+/** A version-four document as the current shape. A version-four payload has no Thndr gold trades. */
+internal fun PayloadDocumentV4.toCurrent(): PayloadDocument = PayloadDocument(
+    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+    exportedAt = exportedAt,
+    appVersion = appVersion,
+    preferences = preferences,
+    goldHoldings = goldHoldings,
+    banks = banks,
+    bankAccounts = bankAccounts,
+    cashBalances = cashBalances,
+    zakatPayments = zakatPayments,
+    personalNotes = personalNotes,
+    remoteQuotes = remoteQuotes,
+    manualQuotes = manualQuotes,
+    zakatTrackingStartYear = zakatTrackingStartYear,
+    zakatYears = zakatYears,
+    investmentAccounts = investmentAccounts,
+    thndrGoldTrades = emptyList(),
 )
 
 private fun RemoteQuotePayloadV2.toV3(): RemoteQuotePayload {
@@ -438,6 +504,7 @@ internal fun PayloadDocument.toSnapshot(): BackupSnapshot {
             zakatYears = zakatYears.map { it.toModel() },
             zakatTrackingStartYear = zakatTrackingStartYear,
             investmentAccounts = investmentAccounts.map { it.toModel() },
+            thndrGoldTrades = thndrGoldTrades.map { it.toModel() },
         )
     } catch (failure: IllegalArgumentException) {
         // A model constructor refused the value. The message could name a record, so it is dropped here.
@@ -576,6 +643,40 @@ private fun InvestmentPayload.toModel(): Stored<InvestmentAccount> {
         updatedAt = updatedAt.instant(),
     )
     return Stored(account, revision)
+}
+
+private fun Stored<ThndrGoldTrade>.toPayload(): ThndrGoldTradePayload {
+    val trade = value
+    return ThndrGoldTradePayload(
+        id = trade.id.value,
+        createdAt = trade.createdAt.text(),
+        updatedAt = trade.updatedAt.text(),
+        revision = revision,
+        kind = trade.kind.name,
+        tradedOn = trade.tradedOn.toString(),
+        pricePerGram = trade.pricePerGram.toPlainString(),
+        grams = trade.grams.toPlainString(),
+        feePercent = trade.feePercent.toPlainString(),
+        fee = trade.fee.toPlainString(),
+        total = trade.total.toPlainString(),
+    )
+}
+
+/** Every value goes through the model, whose init rejects a fee or total that disagrees with the inputs. */
+private fun ThndrGoldTradePayload.toModel(): Stored<ThndrGoldTrade> {
+    val trade = ThndrGoldTrade(
+        id = ThndrGoldTradeId(id),
+        kind = enumByName<GoldTradeKind>(kind),
+        tradedOn = canonicalDate(tradedOn),
+        pricePerGram = decimal(pricePerGram),
+        grams = decimal(grams),
+        feePercent = decimal(feePercent),
+        fee = decimal(fee),
+        total = decimal(total),
+        createdAt = createdAt.instant(),
+        updatedAt = updatedAt.instant(),
+    )
+    return Stored(trade, revision)
 }
 
 private fun ZakatYear.toPayload(): ZakatYearPayload = ZakatYearPayload(

@@ -66,4 +66,5 @@ internal fun BackupRows.toSnapshot(settings: UserPreferences): BackupSnapshot = 
     zakatYears = zakatYears.map { it.toModel() },
     zakatTrackingStartYear = zakatTracking.trackingStartYear(),
     investmentAccounts = investmentAccounts.map { it.toStored() },
+    thndrGoldTrades = thndrGoldTrades.map { it.toStored() },
 )

@@ -154,6 +154,30 @@ data class InvestmentAccountEntity(
 )
 
 /*
+ * Schema version 5. One row per purchase or sale of Thndr gold. [kind] is BUY or SELL and [tradedOn] an ISO date. Every
+ * decimal is canonical text; [fee] and [total] are the exact values the model derives from the three inputs.
+ */
+@Entity(
+    tableName = "thndr_gold_trades",
+    indices = [Index(value = ["traded_on", "created_seconds", "created_nanos", "id"])],
+)
+data class ThndrGoldTradeEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: String,
+    @ColumnInfo(name = "created_seconds") val createdSeconds: Long,
+    @ColumnInfo(name = "created_nanos") val createdNanos: Int,
+    @ColumnInfo(name = "updated_seconds") val updatedSeconds: Long,
+    @ColumnInfo(name = "updated_nanos") val updatedNanos: Int,
+    @ColumnInfo(name = "revision") val revision: Long,
+    @ColumnInfo(name = "kind") val kind: String,
+    @ColumnInfo(name = "traded_on") val tradedOn: String,
+    @ColumnInfo(name = "price_per_gram") val pricePerGram: String,
+    @ColumnInfo(name = "grams") val grams: String,
+    @ColumnInfo(name = "fee_percent") val feePercent: String,
+    @ColumnInfo(name = "fee") val fee: String,
+    @ColumnInfo(name = "total") val total: String,
+)
+
+/*
  * Schema version 2. One row per Hijri year of Ramadan. [paid] is the declaration; [markedSeconds] and [markedNanos] are
  * both set exactly when it is paid. [overrideDays] is -1, 0 or +1; [userAdjusted] is true exactly when it is not 0.
  */

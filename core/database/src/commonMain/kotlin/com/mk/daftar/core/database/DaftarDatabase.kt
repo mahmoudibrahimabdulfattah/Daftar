@@ -14,6 +14,7 @@ import com.mk.daftar.core.database.dao.ManualQuoteDao
 import com.mk.daftar.core.database.dao.PersonalNoteDao
 import com.mk.daftar.core.database.dao.RemoteQuoteDao
 import com.mk.daftar.core.database.dao.RestoreWriteDao
+import com.mk.daftar.core.database.dao.ThndrGoldTradeDao
 import com.mk.daftar.core.database.dao.ZakatPaymentDao
 import com.mk.daftar.core.database.dao.ZakatYearDao
 import com.mk.daftar.core.database.entity.BankAccountEntity
@@ -24,11 +25,12 @@ import com.mk.daftar.core.database.entity.InvestmentAccountEntity
 import com.mk.daftar.core.database.entity.ManualQuoteEntity
 import com.mk.daftar.core.database.entity.PersonalNoteEntity
 import com.mk.daftar.core.database.entity.RemoteQuoteEntity
+import com.mk.daftar.core.database.entity.ThndrGoldTradeEntity
 import com.mk.daftar.core.database.entity.ZakatPaymentEntity
 import com.mk.daftar.core.database.entity.ZakatTrackingEntity
 import com.mk.daftar.core.database.entity.ZakatYearEntity
 
-/** The private notebook database. Schema version 4, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
+/** The private notebook database. Schema version 5, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
 @Database(
     entities = [
         GoldHoldingEntity::class,
@@ -42,8 +44,9 @@ import com.mk.daftar.core.database.entity.ZakatYearEntity
         ZakatYearEntity::class,
         ZakatTrackingEntity::class,
         InvestmentAccountEntity::class,
+        ThndrGoldTradeEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @ConstructedBy(DaftarDatabaseConstructor::class)
@@ -71,6 +74,8 @@ abstract class DaftarDatabase : RoomDatabase() {
     abstract fun zakatYearDao(): ZakatYearDao
 
     abstract fun investmentAccountDao(): InvestmentAccountDao
+
+    abstract fun thndrGoldTradeDao(): ThndrGoldTradeDao
 }
 
 /** Room generates the implementation for each platform. */

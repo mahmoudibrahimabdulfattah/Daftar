@@ -12,6 +12,7 @@ import com.mk.daftar.core.database.schema.ValidationTriggersV1
 import com.mk.daftar.core.database.schema.ValidationTriggersV2
 import com.mk.daftar.core.database.schema.ValidationTriggersV3
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
+import com.mk.daftar.core.database.schema.ValidationTriggersV5
 import com.mk.daftar.core.model.ZakatYear
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -87,6 +88,8 @@ class ZakatYearDatabaseTest {
             connection.execute(paymentSql("legacy", "NULL"))
             // Return the file to its version one shape: no declarations, no tracking row, no payment year column, and
             // none of the version two or three additions.
+            ValidationTriggersV5.triggerNames.forEach { connection.execute("DROP TRIGGER IF EXISTS $it") }
+            connection.execute("DROP TABLE IF EXISTS thndr_gold_trades")
             ValidationTriggersV4.triggerNames.forEach { connection.execute("DROP TRIGGER IF EXISTS $it") }
             connection.execute("DROP TABLE IF EXISTS investment_accounts")
             ValidationTriggersV3.triggerNames.forEach { connection.execute("DROP TRIGGER IF EXISTS $it") }
@@ -114,7 +117,8 @@ class ZakatYearDatabaseTest {
             assertEquals(
                 (
                     ValidationTriggersV1.triggerNames + ValidationTriggersV2.triggerNames +
-                        ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames
+                        ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames +
+                        ValidationTriggersV5.triggerNames
                     ).toSet(),
                 triggers.toSet(),
             )

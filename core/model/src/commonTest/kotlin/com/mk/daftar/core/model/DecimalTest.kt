@@ -22,6 +22,30 @@ class DecimalTest {
     }
 
     @Test
+    fun divisionExactQuotient() {
+        assertEquals("2.5", d("5").divide(d("2")).toPlainString())
+    }
+
+    @Test
+    fun divisionRepeatingQuotientRoundsAtTwentyDigits() {
+        assertEquals("0.33333333333333333333", d("1").divide(d("3")).toPlainString())
+        assertEquals("0.66666666666666666667", d("2").divide(d("3")).toPlainString())
+    }
+
+    @Test
+    fun divisionNegativeAndLongResultsStayUsable() {
+        val q = d("-1").divide(d("3"))
+        assertEquals("-0.33333333333333333333", q.toPlainString())
+        assertEquals("-0.33", q.roundToScale(2, DecimalRounding.HALF_UP).toPlainString())
+        assertEquals("0.00000000000000000001", (q * d("3") + d("1")).toPlainString())
+    }
+
+    @Test
+    fun divisionByZeroThrows() {
+        assertFailsWith<IllegalArgumentException> { d("1").divide(Decimal.ZERO) }
+    }
+
+    @Test
     fun subtractionKeepsSign() {
         assertEquals("-0.75", (d("0.25") - d("1")).toPlainString())
     }
