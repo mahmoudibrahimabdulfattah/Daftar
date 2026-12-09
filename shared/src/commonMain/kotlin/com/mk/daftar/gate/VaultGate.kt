@@ -44,6 +44,7 @@ import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudBackupRepository
 import com.mk.daftar.core.domain.cloud.CloudDownload
+import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSessionState
 import com.mk.daftar.core.navigation.BackupExportRoute
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
@@ -89,13 +90,14 @@ fun VaultGate(
     val auth: AuthViewModel = koinViewModel()
     val visibility: ValuesVisibility = koinInject()
     val authState by auth.state.collectAsStateWithLifecycle()
-    // The restore wizard is hosted here, outside the shell. It opens only from the forgotten-PIN screen.
+    // The restore wizard is hosted here, outside the shell. It opens from the source choice (empty device, forgotten PIN, or Settings).
     val restoreOpen = remember { mutableStateOf(false) }
     // A cloud recovery opens the cloud screen first; a verified download then opens the wizard with the file handed over.
     val cloudOpen = remember { mutableStateOf(false) }
     val restoreFromCloud = remember { mutableStateOf(false) }
     val cloud: CloudBackupRepository = koinInject()
     val handoff: RestoreHandoff = koinInject()
+    val pendingRestore: PendingRestoreRequest = koinInject()
     val onAuthIntent: (AuthIntent) -> Unit = remember(auth) {
         { intent ->
             when (intent) {
@@ -116,6 +118,8 @@ fun VaultGate(
             // Locking drops any temporary reveal: the next generation starts from the remembered choice.
             visibility.reset()
         }
+        // Settings asked to restore: the lock it caused lands on the source choice, not on a biometric prompt.
+        if (state == VaultSessionState.Locked && pendingRestore.consume()) onAuthIntent(AuthIntent.ShowRestoreSource)
         if (state == VaultSessionState.Locked || state == VaultSessionState.Unavailable) {
             onAuthIntent(AuthIntent.Recheck)
         }
@@ -133,6 +137,7 @@ fun VaultGate(
             covered = covered,
             restoreOpen = restoreOpen.value,
             restoreFromCloud = restoreFromCloud.value,
+            deviceEmpty = authState.deviceEmpty,
             onRestoreClose = {
                 restoreOpen.value = false
                 restoreFromCloud.value = false
@@ -194,6 +199,7 @@ private fun CloudRecoverySurface(
 private fun RecoverySurface(
     cloudOpen: Boolean,
     restoreFromCloud: Boolean,
+    deviceEmpty: Boolean,
     onCloudClose: () -> Unit,
     onCloudRestore: (CloudDownload) -> Unit,
     onRestoreClose: () -> Unit,
@@ -213,6 +219,7 @@ private fun RecoverySurface(
             RestoreScreen(
                 onClose = onRestoreClose,
                 autoChooseFile = restoreFromCloud,
+                deviceEmpty = deviceEmpty,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -231,6 +238,7 @@ private fun LockedSurface(
     covered: Boolean,
     restoreOpen: Boolean,
     restoreFromCloud: Boolean,
+    deviceEmpty: Boolean,
     onRestoreClose: () -> Unit,
     cloudOpen: Boolean,
     cloudRestoreOffered: Boolean,
@@ -252,6 +260,7 @@ private fun LockedSurface(
         RecoverySurface(
             cloudOpen = cloudOpen,
             restoreFromCloud = restoreFromCloud,
+            deviceEmpty = deviceEmpty,
             onCloudClose = onCloudClose,
             onCloudRestore = onCloudRestore,
             onRestoreClose = onRestoreClose,
@@ -307,6 +316,11 @@ private fun AuthSurface(
     cloudRestoreOffered: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    // System back leaves the source choice and the forgotten-PIN screen the way their own Back does.
+    PlatformBackHandler(
+        enabled = authState.phase == AuthPhase.RestoreSource || authState.phase == AuthPhase.Recovery,
+        onBack = { onAuthIntent(AuthIntent.Back) },
+    )
     Column(
         modifier = modifier
             .fillMaxSize()

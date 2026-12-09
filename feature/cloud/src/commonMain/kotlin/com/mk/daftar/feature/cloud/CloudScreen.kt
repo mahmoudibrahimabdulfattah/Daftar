@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +29,8 @@ import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
+import com.mk.daftar.core.designsystem.component.DaftarStatusTag
+import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
@@ -41,13 +45,21 @@ import com.mk.daftar.core.domain.cloud.CloudError
 import com.mk.daftar.core.domain.cloud.CloudProvider
 import com.mk.daftar.core.domain.cloud.CloudSignInHandoff
 import com.mk.daftar.core.ui.mvi.CollectEffects
+import com.mk.daftar.core.ui.resources.Res as UiRes
+import com.mk.daftar.core.ui.resources.freshness_date_year
+import com.mk.daftar.core.ui.resources.freshness_months
+import com.mk.daftar.core.ui.resources.freshness_stamp
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.pageScroll
 import com.mk.daftar.feature.cloud.resources.Res
+import com.mk.daftar.feature.cloud.resources.cloud_ago_days
+import com.mk.daftar.feature.cloud.resources.cloud_ago_today
+import com.mk.daftar.feature.cloud.resources.cloud_ago_yesterday
 import com.mk.daftar.feature.cloud.resources.cloud_back
 import com.mk.daftar.feature.cloud.resources.cloud_cancel
 import com.mk.daftar.feature.cloud.resources.cloud_changed
 import com.mk.daftar.feature.cloud.resources.cloud_create
+import com.mk.daftar.feature.cloud.resources.cloud_date_unknown
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account_confirm
 import com.mk.daftar.feature.cloud.resources.cloud_delete_version
@@ -60,6 +72,7 @@ import com.mk.daftar.feature.cloud.resources.cloud_empty_title
 import com.mk.daftar.feature.cloud.resources.cloud_failed
 import com.mk.daftar.feature.cloud.resources.cloud_finish_deletion
 import com.mk.daftar.feature.cloud.resources.cloud_intro
+import com.mk.daftar.feature.cloud.resources.cloud_latest
 import com.mk.daftar.feature.cloud.resources.cloud_loading
 import com.mk.daftar.feature.cloud.resources.cloud_manual_note
 import com.mk.daftar.feature.cloud.resources.cloud_offline
@@ -87,6 +100,11 @@ import com.mk.daftar.feature.cloud.resources.desktop_cloud_retry
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_timeout
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_wait_body
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_wait_title
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -249,8 +267,14 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
         if (state.canRestore) {
             IntroText(stringResource(Res.string.cloud_recovery_note))
         }
-        state.versions.forEach { version ->
-            VersionRow(version = version, state = state, onIntent = onIntent)
+        if (state.canRestore) {
+            recoveryVersionsOf(state.versions).forEach { row ->
+                RecoveryVersionRow(row = row, enabled = state.busy == null, onIntent = onIntent)
+            }
+        } else {
+            state.versions.forEach { version ->
+                VersionRow(version = version, state = state, onIntent = onIntent)
+            }
         }
         if (state.canUpload) {
             PrimaryButton(
@@ -268,22 +292,73 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
 @Composable
 private fun VersionRow(version: CloudBackupVersion, state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
     val kibibytes = ((version.size + KIBIBYTE - 1) / KIBIBYTE).toString()
-    val trailing = if (state.canRestore) {
-        DaftarSettingTrailing.Link(
-            text = stringResource(Res.string.cloud_download),
-            onClick = { onIntent(CloudIntent.Download(version)) },
-        )
-    } else {
-        DaftarSettingTrailing.Link(
-            text = stringResource(Res.string.cloud_delete_version),
-            onClick = { onIntent(CloudIntent.RequestDeleteVersion(version)) },
-        )
-    }
     DaftarSettingRow(
         title = stringResource(Res.string.cloud_version_title, version.slot + 1),
         subtitle = stringResource(Res.string.cloud_version_size, kibibytes),
-        trailing = trailing,
+        trailing = DaftarSettingTrailing.Link(
+            text = stringResource(Res.string.cloud_delete_version),
+            onClick = { onIntent(CloudIntent.RequestDeleteVersion(version)) },
+        ),
     )
+}
+
+/** A stored backup on the recovery list: its date and time, how long ago, and the one action that restores it. */
+@Composable
+private fun RecoveryVersionRow(row: RecoveryVersion, enabled: Boolean, onIntent: (CloudIntent) -> Unit) {
+    val colors = DaftarTheme.colors
+    val typography = DaftarTheme.typography
+    val created = row.version.createdAtMillis
+    val now = Clock.System.now().toEpochMilliseconds()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 65.dp).padding(vertical = DaftarSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
+                ) {
+                    Text(
+                        text = if (created != null) {
+                            stampText(created)
+                        } else {
+                            stringResource(Res.string.cloud_date_unknown)
+                        },
+                        style = typography.settingTitle,
+                        color = colors.ink,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (row.latest) DaftarStatusTag(label = stringResource(Res.string.cloud_latest))
+                }
+                if (created != null) {
+                    Text(text = agoText(daysAgo(created, now)), style = typography.rowSubtitle, color = colors.muted)
+                }
+            }
+            DaftarTextButton(onClick = { onIntent(CloudIntent.Download(row.version)) }, enabled = enabled) {
+                Text(stringResource(Res.string.cloud_download))
+            }
+        }
+        HorizontalDivider(color = colors.line, thickness = 1.dp)
+    }
+}
+
+@Composable
+private fun agoText(days: Int): String = when (days) {
+    0 -> stringResource(Res.string.cloud_ago_today)
+    1 -> stringResource(Res.string.cloud_ago_yesterday)
+    else -> pluralStringResource(Res.plurals.cloud_ago_days, days, days)
+}
+
+/** The Cairo date and time of a backup, written like the price timestamps: `9 Dec 2026, 14:05`. */
+@Composable
+private fun stampText(createdAtMillis: Long): String {
+    val local = Instant.fromEpochMilliseconds(createdAtMillis).toLocalDateTime(CAIRO)
+    val month = stringArrayResource(UiRes.array.freshness_months)[local.month.ordinal]
+    val time = "\u2066${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}\u2069"
+    val date = stringResource(UiRes.string.freshness_date_year, local.day, month, local.year)
+    return stringResource(UiRes.string.freshness_stamp, date, time)
 }
 
 @Composable

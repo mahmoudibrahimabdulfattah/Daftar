@@ -8,6 +8,7 @@ import com.mk.daftar.core.datastore.DaftarPreferencesDataSource
 import com.mk.daftar.core.domain.refresh.PriceRefreshController
 import com.mk.daftar.core.domain.repository.UserPreferencesRepository
 import com.mk.daftar.core.domain.security.RecoveryKeyStatus
+import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.security.BiometricPrompter
 import com.mk.daftar.core.security.RecoveryState
@@ -37,6 +38,7 @@ import org.koin.dsl.module
  */
 val platformServicesModule: Module = module {
     single<MonotonicTime> { SystemMonotonicTime }
+    single { PendingRestoreRequest() }
     single<RecoveryKeyStatus> {
         val security = get<VaultSecurity>()
         RecoveryKeyStatus {

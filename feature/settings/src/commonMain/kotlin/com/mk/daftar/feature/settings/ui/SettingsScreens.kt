@@ -11,6 +11,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,6 +28,7 @@ import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
+import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -31,6 +36,8 @@ import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudBackupRepository
 import com.mk.daftar.core.domain.repository.UserPreferences
+import com.mk.daftar.core.domain.session.PendingRestoreRequest
+import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.navigation.AboutRoute
 import com.mk.daftar.core.navigation.BackupExportRoute
 import com.mk.daftar.core.navigation.ChangePinRoute
@@ -82,6 +89,14 @@ import com.mk.daftar.feature.settings.resources.settings_recovery_body
 import com.mk.daftar.feature.settings.resources.settings_recovery_off
 import com.mk.daftar.feature.settings.resources.settings_recovery_on
 import com.mk.daftar.feature.settings.resources.settings_recovery_title
+import com.mk.daftar.feature.settings.resources.settings_restore_action
+import com.mk.daftar.feature.settings.resources.settings_restore_confirm_body
+import com.mk.daftar.feature.settings.resources.settings_restore_confirm_note
+import com.mk.daftar.feature.settings.resources.settings_restore_confirm_title
+import com.mk.daftar.feature.settings.resources.settings_restore_save_first
+import com.mk.daftar.feature.settings.resources.settings_restore_subtitle
+import com.mk.daftar.feature.settings.resources.settings_restore_title
+import com.mk.daftar.feature.settings.resources.settings_restore_without_saving
 import com.mk.daftar.feature.settings.resources.settings_section_about
 import com.mk.daftar.feature.settings.resources.settings_section_appearance
 import com.mk.daftar.feature.settings.resources.settings_section_security
@@ -90,6 +105,7 @@ import com.mk.daftar.feature.settings.resources.settings_theme_title
 import com.mk.daftar.feature.settings.resources.settings_timeout_body
 import com.mk.daftar.feature.settings.resources.settings_timeout_title
 import com.mk.daftar.feature.settings.resources.settings_title
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -106,6 +122,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val appInfo: AppBuildInfo = koinInject()
     val cloud: CloudBackupRepository = koinInject()
     val uriHandler = LocalUriHandler.current
+    val pendingRestore: PendingRestoreRequest = koinInject()
+    val session: VaultSession = koinInject()
+    val scope = rememberCoroutineScope()
     // Device settings may have changed biometric enrollment while the app was away: read the platform again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(SettingsIntent.Refresh) }
     SettingsContent(
@@ -118,6 +137,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         onOpenAbout = { navigator.goTo(AboutRoute) },
         onOpenPrivacy = { uriHandler.openUri(PRIVACY_POLICY_URL) },
         onOpenExport = { navigator.goTo(BackupExportRoute) },
+        // The lock opens the restore screen: the request is read by the gate once the session is locked.
+        onRestoreWithoutSaving = {
+            pendingRestore.request()
+            scope.launch { session.lock() }
+        },
         cloudOffered = cloud.availability == CloudAvailability.AVAILABLE,
         onOpenCloud = { navigator.goTo(CloudRoute) },
         modifier = modifier,
@@ -136,11 +160,13 @@ fun SettingsContent(
     onOpenAbout: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenExport: () -> Unit,
+    onRestoreWithoutSaving: () -> Unit = {},
     cloudOffered: Boolean = false,
     onOpenCloud: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val prefs = state.preferences ?: UserPreferences()
+    var confirmingRestore by remember { mutableStateOf(false) }
     SettingsPage(
         title = stringResource(Res.string.settings_title),
         modifier = modifier,
@@ -198,6 +224,14 @@ fun SettingsContent(
             subtitle = stringResource(Res.string.settings_backup_subtitle),
             trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_backup_action), onOpenExport),
         )
+        DaftarSettingRow(
+            title = stringResource(Res.string.settings_restore_title),
+            subtitle = stringResource(Res.string.settings_restore_subtitle),
+            trailing = DaftarSettingTrailing.Link(
+                stringResource(Res.string.settings_restore_action),
+                { confirmingRestore = true },
+            ),
+        )
         if (cloudOffered) {
             DaftarSettingRow(
                 title = stringResource(Res.string.settings_cloud_title),
@@ -226,6 +260,58 @@ fun SettingsContent(
         )
     }
     state.biometricSheet?.let { sheet -> BiometricPinSheetContent(sheet = sheet, onIntent = onIntent) }
+    if (confirmingRestore) {
+        RestoreConfirmationSheet(
+            onSaveFirst = {
+                confirmingRestore = false
+                onOpenExport()
+            },
+            onRestore = {
+                confirmingRestore = false
+                onRestoreWithoutSaving()
+            },
+            onDismiss = { confirmingRestore = false },
+        )
+    }
+}
+
+/** Restoring replaces everything, so it is confirmed first. Saving a backup is the primary, safe choice. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RestoreConfirmationSheet(onSaveFirst: () -> Unit, onRestore: () -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DaftarSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_restore_confirm_title),
+                style = DaftarTheme.typography.sectionHeading,
+                color = DaftarTheme.colors.ink,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
+            Text(
+                text = stringResource(Res.string.settings_restore_confirm_body),
+                style = DaftarTheme.typography.supportingBody,
+                color = DaftarTheme.colors.muted,
+            )
+            Text(
+                text = stringResource(Res.string.settings_restore_confirm_note),
+                style = DaftarTheme.typography.fineText,
+                color = DaftarTheme.colors.muted,
+            )
+            PrimaryButton(onClick = onSaveFirst, fullWidth = true, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.settings_restore_save_first))
+            }
+            OutlineButton(onClick = onRestore, fullWidth = true, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.settings_restore_without_saving))
+            }
+            DaftarTextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.settings_cancel))
+            }
+            Spacer(Modifier.height(DaftarSpacing.xxl))
+        }
+    }
 }
 
 /**

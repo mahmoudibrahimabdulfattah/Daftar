@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="backup_title">تصدير مشفّر</string>
+    <string name="backup_title">حفظ نسخة احتياطية</string>
     <string name="backup_intro_heading">نسخة تحتفظ بها</string>
     <string name="backup_intro_message">تحتوي على الأصول والسجل والإعدادات. لا تتضمن رمز دفتر أو مفاتيح البصمة.</string>
     <string name="backup_intro_continue">متابعة</string>
@@ -12,7 +12,7 @@
     <string name="backup_password_too_long">كلمة المرور طويلة جدًا. الحد 256 حرفًا.</string>
     <string name="backup_password_invalid">كلمة المرور تحتوي على رموز لا يمكن حفظها.</string>
     <string name="backup_confirm_mismatch">كلمتا المرور غير متطابقتين.</string>
-    <string name="backup_password_warning">فقدان كلمة المرور يعني تعذّر استعادة النسخة. احتفظ بها في مكان آمن منفصل.</string>
+    <string name="backup_password_warning">فقدان كلمة المرور يعني تعذّر استعادة النسخة، إلا بمفتاح الاسترداد إذا أعددته قبل إنشائها. احتفظ بها في مكان آمن منفصل.</string>
     <string name="backup_submit">إنشاء واختيار مكان الحفظ</string>
     <string name="backup_picker_note_android">سيظهر منتقي ملفات Android لاختيار مكان الحفظ. لا نطلب صلاحية الوصول إلى كل ملفاتك.</string>
     <string name="backup_picker_note_ios">سيفتح منتقي الملفات في iOS لاختيار مكان الحفظ. لا نطلب صلاحية الوصول إلى كل ملفاتك.</string>
@@ -31,21 +31,21 @@
     <string name="backup_choose_other">اختيار مكان آخر</string>
     <string name="backup_cancel">إلغاء</string>
     <string name="backup_back">رجوع</string>
-    <string name="restore_title">استيراد نسخة</string>
+    <string name="restore_title">استعادة البيانات</string>
     <string name="restore_choose_heading">افتح نسختك المشفّرة</string>
     <string name="restore_choose_action">اختيار ملف</string>
     <string name="restore_choose_note">نقبل ملفات دفتر المشفّرة فقط. لن تتغيّر البيانات الحالية قبل التحقق وتأكيد الاستبدال.</string>
     <string name="restore_forgot_note">إذا نسيت رمزك، ستنشئ رمزًا جديدًا قبل استبدال قاعدة البيانات.</string>
-    <string name="restore_password_heading">هذه كلمة مرور التصدير، وليست رمز دفتر.</string>
+    <string name="restore_password_heading">هذه كلمة مرور النسخة (⁦12⁩ حرفًا على الأقل) التي كتبتها عند رفعها أو تصديرها، وليست رمز الدخول. ستختار رمز دخول جديدًا بعد قليل.</string>
     <string name="restore_password_label">كلمة مرور النسخة</string>
-    <string name="restore_password_action">فك التشفير والتحقق</string>
+    <string name="restore_password_action">فتح النسخة</string>
     <string name="restore_decrypting_message">جارٍ التحقق من النسخة. لا يتغيّر شيء.</string>
     <string name="restore_review_heading">استبدال بيانات دفتر؟</string>
     <string name="restore_review_validated">تم التحقق من سلامة النسخة.</string>
     <string name="restore_review_date">تاريخ التصدير ⁦%1$s⁩</string>
     <string name="restore_review_no_merge">لا يوجد دمج تلقائي</string>
     <string name="restore_review_warning">ستُستبدل البيانات الحالية بالكامل. صدّر نسخة منها أولًا إذا أردت الاحتفاظ بها.</string>
-    <string name="restore_review_continue">تعيين رمز للاستعادة</string>
+    <string name="restore_review_continue">اختيار رمز دخول جديد</string>
     <string name="restore_cancel">إلغاء</string>
     <plurals name="restore_gold_count">
         <item quantity="zero">لا مقتنيات ذهب</item>
@@ -109,7 +109,7 @@
     <string name="restore_preparing_message">تُكتب قاعدة جديدة مشفّرة ثم يُتحقق منها قبل أي استبدال.</string>
     <string name="restore_committing_heading">جارٍ الاستعادة</string>
     <string name="restore_committing_message">تُستبدل قاعدة البيانات في خطوة واحدة. لا يمكن إيقاف هذه الخطوة.</string>
-    <string name="restore_complete_heading">دفترك جاهز</string>
+    <string name="restore_complete_heading">تمت استعادة النسخة الاحتياطية</string>
     <string name="restore_complete_message">تمت استعادة البيانات. افتح دفتر بالرمز الجديد.</string>
     <string name="restore_complete_biometrics">البصمة تحتاج التفعيل مجددًا. الأسعار المستعادة تحمل توقيتها الأصلي حتى تنجح محاولة تحديث.</string>
     <string name="restore_complete_action">فتح دفتر</string>
@@ -137,8 +137,8 @@
     <string name="cloud_upload_submit">تشفير النسخة ورفعها</string>
     <string name="cloud_sign_in_google">المتابعة باستخدام Google</string>
     <string name="cloud_sign_in_apple">المتابعة باستخدام Apple</string>
-    <string name="restore_use_recovery">نسيت كلمة السر؟ استخدم مفتاح الاسترداد</string>
-    <string name="restore_use_password">استخدام كلمة سر النسخة</string>
+    <string name="restore_use_recovery">نسيت كلمة مرور النسخة؟ استخدم مفتاح الاسترداد</string>
+    <string name="restore_use_password">استخدام كلمة مرور النسخة</string>
     <string name="restore_recovery_label">مفتاح الاسترداد</string>
     <string name="restore_recovery_note">يفتح المفتاح النسخ التي أُنشئت بعد إعداده فقط.</string>
     <string name="backup_memory_title">الذاكرة المتاحة غير كافية</string>
@@ -148,4 +148,7 @@
     <string name="backup_memory_restore_standard">تحتاج هذه النسخة الاحتياطية إلى ذاكرة أكبر. إذا فشلت إعادة المحاولة، فاستعدها على جهاز آخر تتوفر فيه ذاكرة كافية.</string>
     <string name="backup_memory_try_again">إعادة المحاولة</string>
     <string name="backup_memory_cancel">إلغاء</string>
+    <string name="restore_review_heading_empty">وجدنا بياناتك</string>
+    <string name="restore_empty_note">هذا الهاتف فارغ، فلن يُحذف أي شيء.</string>
+    <string name="restore_confirm_action_empty">استعادة البيانات</string>
 </resources>

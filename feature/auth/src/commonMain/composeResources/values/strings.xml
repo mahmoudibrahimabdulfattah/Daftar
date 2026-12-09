@@ -29,11 +29,11 @@
     <string name="auth_biometric_unavailable">Biometrics are unavailable now, or device enrollment changed. You can open your data with your PIN.</string>
     <string name="auth_biometric_not_enrolled">Continue with PIN and enable biometrics later.</string>
     <string name="auth_busy_enrolling">Enabling biometrics…</string>
-    <string name="auth_recovery_heading">Your PIN cannot be recovered</string>
-    <string name="auth_recovery_body">If biometrics are enabled, you can open Daftar with them. Changing your PIN requires the current PIN.</string>
-    <string name="auth_recovery_backup_warning">Restoring a backup requires its password. Without your PIN, biometrics or a valid backup, your data cannot be opened. Nothing is deleted automatically.</string>
-    <string name="auth_try_pin_again">Try PIN again</string>
-    <string name="auth_restore_backup">Restore encrypted backup</string>
+    <string name="auth_recovery_heading">Get back into your data</string>
+    <string name="auth_recovery_body">We can’t see your PIN, but you can get back to your data in one of these ways.</string>
+    <string name="auth_recovery_backup_warning">Without one of these the data can’t be opened. Nothing is deleted automatically.</string>
+    <string name="auth_try_pin_again">Try the PIN again</string>
+    <string name="auth_restore_backup">Restore from a backup</string>
     <string name="auth_unavailable_heading">Daftar cannot open</string>
     <string name="auth_unavailable_hardware">This device does not support the required protection.</string>
     <string name="auth_unavailable_key">The protection key on this device is unavailable.</string>
@@ -48,7 +48,6 @@
         <item quantity="one">%1$d digit entered</item>
         <item quantity="other">%1$d digits entered</item>
     </plurals>
-    <string name="auth_restore_cloud">Restore from cloud backup</string>
     <string name="p25_pin_mismatch">PINs do not match. Enter the PIN again.</string>
     <string name="p25_pin_backoff">Wait %1$s before trying again.</string>
     <plurals name="p25_pin_duration_seconds">
@@ -59,7 +58,7 @@
     <string name="p25_pin_biometric_unavailable">Biometrics are unavailable. Use your Daftar PIN.</string>
     <string name="p25_pin_biometric_locked">Biometrics are temporarily locked. Use your Daftar PIN.</string>
     <string name="p25_pin_biometric_disabled">Unlock with your PIN, then enable biometrics in Settings.</string>
-    <string name="auth_recovery_use_key">Use your recovery key</string>
+    <string name="auth_recovery_use_key">Recovery key</string>
     <string name="auth_recovery_key_heading">Enter your recovery key</string>
     <string name="auth_recovery_key_body">Type the 32-character key you saved. Dashes and capitals don’t matter.</string>
     <string name="auth_recovery_key_label">Recovery key</string>
@@ -70,12 +69,29 @@
     <string name="auth_recovery_confirm_heading">Confirm the new PIN</string>
     <string name="auth_recovery_new_body">Your recovery key opens your notebook; your data stays as it is.</string>
     <string name="auth_busy_recovering">Recovering your notebook…</string>
-    <string name="auth_recovery_key_offer_heading">Recover your notebook</string>
-    <string name="auth_recovery_key_offer_body">Use the recovery key you wrote down to choose a new PIN. Your data stays as it is.</string>
     <string name="auth_memory_title">Not enough memory</string>
     <string name="auth_memory_body">Daftar couldn’t allocate the memory needed to complete this operation. Close other apps or restart your phone, then try again.</string>
     <string name="auth_memory_create">Your vault has not been created.</string>
     <string name="auth_memory_unlock">Your vault remains locked. Your data is unchanged.</string>
     <string name="auth_memory_try_again">Try again</string>
     <string name="auth_memory_cancel">Cancel</string>
+    <string name="auth_recovery_use_key_body">Your data stays as it is and you choose a new PIN.</string>
+    <string name="auth_recovery_restore_body">From Google or a file, with the backup password. Your data returns as of the backup date.</string>
+    <string name="auth_recovery_biometric_note">Unlock with biometrics if they are on. Changing your PIN requires the current PIN.</string>
+    <string name="auth_welcome_heading">Welcome to Daftar</string>
+    <string name="auth_welcome_body">A private notebook for your wealth: gold, accounts and cash, encrypted on this device only.</string>
+    <string name="auth_welcome_question">Have you used Daftar before?</string>
+    <string name="auth_welcome_restore_title">Yes, restore my data</string>
+    <string name="auth_welcome_restore_body">New phone or reinstalled? Restore your backup from Google or a file.</string>
+    <string name="auth_welcome_new_title">No, start a new notebook</string>
+    <string name="auth_welcome_new_body">Choose a PIN, then add your assets whenever you like.</string>
+    <string name="auth_welcome_footnote">You can also restore later from Settings → Backup &amp; restore.</string>
+    <string name="auth_source_title">Restore data</string>
+    <string name="auth_source_heading">Where is your backup?</string>
+    <string name="auth_source_body">Choose where you saved your Daftar backup on your old phone.</string>
+    <string name="auth_source_google_title">On your Google account</string>
+    <string name="auth_source_google_body">If you uploaded one from Backups on Google. Sign in with the same account.</string>
+    <string name="auth_source_file_title">A saved file</string>
+    <string name="auth_source_file_body">A backup file whose name ends in .dftar, on the phone, Drive or email.</string>
+    <string name="auth_source_note">You’ll need the backup password you chose when you made it. It is not your app PIN.</string>
 </resources>

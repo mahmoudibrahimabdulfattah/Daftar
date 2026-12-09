@@ -9,6 +9,12 @@ sealed interface AuthPhase {
     /** Reading the vault's status. Shows neutral progress, no input. */
     data object Checking : AuthPhase
 
+    /** An empty device: the choice between restoring a backup and starting a new notebook. Nothing here creates a vault. */
+    data object Welcome : AuthPhase
+
+    /** Where the backup is: Google or a file. Reached from Welcome, the forgotten-PIN screen or the lock screen. */
+    data object RestoreSource : AuthPhase
+
     /** First run, step 1: choose the PIN. */
     data object Create : AuthPhase
 
@@ -142,6 +148,8 @@ data class AuthUiState(
     val recoveryKeyReady: Boolean = false,
     /** Create and Confirm are choosing a new PIN for a recovery, not for a new vault. */
     val recovering: Boolean = false,
+    /** The status read says this device has no vault at all. A restore here replaces nothing. */
+    val deviceEmpty: Boolean = false,
 ) : UiState {
     /** Input is accepted only when no operation is running and no penalty blocks the keypad. */
     val inputEnabled: Boolean
@@ -204,6 +212,15 @@ sealed interface AuthIntent : UiIntent {
 
     /** "Try PIN again" from Recovery: returns to an empty, status-rechecked Unlock screen. */
     data object LeaveRecovery : AuthIntent
+
+    /** "No, start a new notebook" on Welcome: continues to choosing the PIN. */
+    data object StartNew : AuthIntent
+
+    /** Opens the backup source choice (Google or a file) from Welcome, the forgotten-PIN screen or the lock screen. */
+    data object ShowRestoreSource : AuthIntent
+
+    /** Back from the source choice to the screen it was opened from. */
+    data object LeaveRestoreSource : AuthIntent
 
     /** Retry after an unavailable state, or a status read after a return to the screen. */
     data object Recheck : AuthIntent

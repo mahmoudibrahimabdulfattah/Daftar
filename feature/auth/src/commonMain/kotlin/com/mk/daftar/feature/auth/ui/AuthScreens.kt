@@ -1,13 +1,16 @@
 package com.mk.daftar.feature.auth.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.style.rememberUpdatedStyleState
+import androidx.compose.foundation.style.styleable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +48,7 @@ import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -69,11 +75,13 @@ import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.component.actionCursor
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.resources.pin_biometric
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
+import com.mk.daftar.core.designsystem.theme.DaftarStyles
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.security.PinEntryBuffer
 import com.mk.daftar.core.ui.shell.pageScroll
@@ -120,6 +128,7 @@ import com.mk.daftar.feature.auth.resources.auth_memory_try_again
 import com.mk.daftar.feature.auth.resources.auth_memory_unlock
 import com.mk.daftar.feature.auth.resources.auth_open_failed
 import com.mk.daftar.feature.auth.resources.auth_recovery_backup_warning
+import com.mk.daftar.feature.auth.resources.auth_recovery_biometric_note
 import com.mk.daftar.feature.auth.resources.auth_recovery_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_confirm_heading
 import com.mk.daftar.feature.auth.resources.auth_recovery_continue
@@ -128,17 +137,24 @@ import com.mk.daftar.feature.auth.resources.auth_recovery_key_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_heading
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_incomplete
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_label
-import com.mk.daftar.feature.auth.resources.auth_recovery_key_offer_body
-import com.mk.daftar.feature.auth.resources.auth_recovery_key_offer_heading
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_rejected
 import com.mk.daftar.feature.auth.resources.auth_recovery_new_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_new_heading
+import com.mk.daftar.feature.auth.resources.auth_recovery_restore_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_use_key
+import com.mk.daftar.feature.auth.resources.auth_recovery_use_key_body
 import com.mk.daftar.feature.auth.resources.auth_restart_creation
 import com.mk.daftar.feature.auth.resources.auth_restore_backup
-import com.mk.daftar.feature.auth.resources.auth_restore_cloud
 import com.mk.daftar.feature.auth.resources.auth_retry
 import com.mk.daftar.feature.auth.resources.auth_security_footnote
+import com.mk.daftar.feature.auth.resources.auth_source_body
+import com.mk.daftar.feature.auth.resources.auth_source_file_body
+import com.mk.daftar.feature.auth.resources.auth_source_file_title
+import com.mk.daftar.feature.auth.resources.auth_source_google_body
+import com.mk.daftar.feature.auth.resources.auth_source_google_title
+import com.mk.daftar.feature.auth.resources.auth_source_heading
+import com.mk.daftar.feature.auth.resources.auth_source_note
+import com.mk.daftar.feature.auth.resources.auth_source_title
 import com.mk.daftar.feature.auth.resources.auth_step_1
 import com.mk.daftar.feature.auth.resources.auth_step_2
 import com.mk.daftar.feature.auth.resources.auth_step_3
@@ -152,6 +168,14 @@ import com.mk.daftar.feature.auth.resources.auth_unavailable_transient
 import com.mk.daftar.feature.auth.resources.auth_unlock_action
 import com.mk.daftar.feature.auth.resources.auth_unlock_body
 import com.mk.daftar.feature.auth.resources.auth_unlock_heading
+import com.mk.daftar.feature.auth.resources.auth_welcome_body
+import com.mk.daftar.feature.auth.resources.auth_welcome_footnote
+import com.mk.daftar.feature.auth.resources.auth_welcome_heading
+import com.mk.daftar.feature.auth.resources.auth_welcome_new_body
+import com.mk.daftar.feature.auth.resources.auth_welcome_new_title
+import com.mk.daftar.feature.auth.resources.auth_welcome_question
+import com.mk.daftar.feature.auth.resources.auth_welcome_restore_body
+import com.mk.daftar.feature.auth.resources.auth_welcome_restore_title
 import com.mk.daftar.feature.auth.resources.p25_pin_backoff
 import com.mk.daftar.feature.auth.resources.p25_pin_biometric_disabled
 import com.mk.daftar.feature.auth.resources.p25_pin_biometric_locked
@@ -220,6 +244,11 @@ fun AuthContent(
                     onBack = { onIntent(AuthIntent.Back) },
                 )
 
+                AuthPhase.RestoreSource -> AuthTopBar(
+                    title = stringResource(Res.string.auth_source_title),
+                    onBack = { onIntent(AuthIntent.LeaveRestoreSource) },
+                )
+
                 else -> Unit
             }
             Column(
@@ -247,9 +276,13 @@ private fun AuthPhaseContent(state: AuthUiState, onIntent: (AuthIntent) -> Unit,
     when (val phase = state.phase) {
         AuthPhase.Checking -> CheckingBody()
 
+        AuthPhase.Welcome -> WelcomeBody(state, onIntent)
+
+        AuthPhase.RestoreSource -> RestoreSourceBody(state, onIntent, cloudRestoreOffered)
+
         AuthPhase.Biometric -> BiometricBody(state, onIntent)
 
-        AuthPhase.Recovery -> RecoveryBody(state, onIntent, cloudRestoreOffered)
+        AuthPhase.Recovery -> RecoveryBody(state, onIntent)
 
         AuthPhase.RecoveryKey -> RecoveryKeyBody(state, onIntent)
 
@@ -377,44 +410,44 @@ private fun BiometricBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
 }
 
 @Composable
-private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit, cloudRestoreOffered: Boolean) {
+private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
     PhaseLayout {
         val colors = DaftarTheme.colors
         val typography = DaftarTheme.typography
         Text(
-            text = stringResource(
-                if (state.recoveryOffered) {
-                    Res.string.auth_recovery_key_offer_heading
-                } else {
-                    Res.string.auth_recovery_heading
-                },
-            ),
+            text = stringResource(Res.string.auth_recovery_heading),
             style = typography.screenHeading,
             color = colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().semantics { heading() },
         )
         Text(
-            text = stringResource(
-                if (state.recoveryOffered) Res.string.auth_recovery_key_offer_body else Res.string.auth_recovery_body,
-            ),
+            text = stringResource(Res.string.auth_recovery_body),
             style = typography.supportingBody,
             color = colors.muted,
             textAlign = TextAlign.Center,
         )
         if (state.recoveryOffered) {
-            PrimaryButton(
-                onClick = { onIntent(AuthIntent.UseRecoveryKey) },
+            OptionCard(
+                icon = DaftarIcons.Lock,
+                title = stringResource(Res.string.auth_recovery_use_key),
+                body = stringResource(Res.string.auth_recovery_use_key_body),
                 enabled = state.busy == null,
-                fullWidth = true,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(Res.string.auth_recovery_use_key))
-            }
-        } else {
-            DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Warning) {
-                Text(stringResource(Res.string.auth_recovery_backup_warning), style = typography.noteBody)
-            }
+                onClick = { onIntent(AuthIntent.UseRecoveryKey) },
+            )
+        }
+        OptionCard(
+            icon = DaftarIcons.CloudRestore,
+            title = stringResource(Res.string.auth_restore_backup),
+            body = stringResource(Res.string.auth_recovery_restore_body),
+            enabled = state.busy == null,
+            onClick = { onIntent(AuthIntent.ShowRestoreSource) },
+        )
+        DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Context) {
+            Text(stringResource(Res.string.auth_recovery_biometric_note), style = typography.noteBody)
+        }
+        DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Warning) {
+            Text(stringResource(Res.string.auth_recovery_backup_warning), style = typography.noteBody)
         }
         OutlineButton(
             onClick = { onIntent(AuthIntent.LeaveRecovery) },
@@ -424,22 +457,147 @@ private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit, clo
         ) {
             Text(stringResource(Res.string.auth_try_pin_again))
         }
-        DaftarTextButton(
-            onClick = { onIntent(AuthIntent.OpenRestore) },
+    }
+}
+
+/** The first screen of an empty device: restore a backup, or start a new notebook. */
+@Composable
+private fun WelcomeBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
+    PhaseLayout {
+        val colors = DaftarTheme.colors
+        val typography = DaftarTheme.typography
+        DaftarMark(Modifier.size(DaftarSpacing.emblemSize), contentDescription = null)
+        Text(
+            text = stringResource(Res.string.auth_welcome_heading),
+            style = typography.screenHeading,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+        )
+        Text(
+            text = stringResource(Res.string.auth_welcome_body),
+            style = typography.supportingBody,
+            color = colors.muted,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(Res.string.auth_welcome_question),
+            style = typography.sectionHeading,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = DaftarSpacing.xs),
+        )
+        OptionCard(
+            icon = DaftarIcons.CloudRestore,
+            title = stringResource(Res.string.auth_welcome_restore_title),
+            body = stringResource(Res.string.auth_welcome_restore_body),
             enabled = state.busy == null,
+            onClick = { onIntent(AuthIntent.ShowRestoreSource) },
+        )
+        OptionCard(
+            icon = DaftarIcons.NewNotebook,
+            title = stringResource(Res.string.auth_welcome_new_title),
+            body = stringResource(Res.string.auth_welcome_new_body),
+            enabled = state.busy == null,
+            onClick = { onIntent(AuthIntent.StartNew) },
+        )
+        Text(
+            text = stringResource(Res.string.auth_welcome_footnote),
+            style = typography.fineText,
+            color = colors.muted,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(Res.string.auth_restore_backup))
-        }
+        )
+    }
+}
+
+/** Where the backup is: Google (when cloud backups exist) or a file. Both lead to the existing restore flows. */
+@Composable
+private fun RestoreSourceBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit, cloudRestoreOffered: Boolean) {
+    PhaseLayout {
+        val colors = DaftarTheme.colors
+        val typography = DaftarTheme.typography
+        Text(
+            text = stringResource(Res.string.auth_source_heading),
+            style = typography.screenHeading,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+        )
+        Text(
+            text = stringResource(Res.string.auth_source_body),
+            style = typography.supportingBody,
+            color = colors.muted,
+            textAlign = TextAlign.Center,
+        )
         if (cloudRestoreOffered) {
-            DaftarTextButton(
-                onClick = { onIntent(AuthIntent.OpenCloudRestore) },
+            OptionCard(
+                icon = DaftarIcons.CloudRestore,
+                title = stringResource(Res.string.auth_source_google_title),
+                body = stringResource(Res.string.auth_source_google_body),
                 enabled = state.busy == null,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(Res.string.auth_restore_cloud))
-            }
+                onClick = { onIntent(AuthIntent.OpenCloudRestore) },
+            )
         }
+        OptionCard(
+            icon = DaftarIcons.FileRestore,
+            title = stringResource(Res.string.auth_source_file_title),
+            body = stringResource(Res.string.auth_source_file_body),
+            enabled = state.busy == null,
+            onClick = { onIntent(AuthIntent.OpenRestore) },
+        )
+        DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Context) {
+            Text(stringResource(Res.string.auth_source_note), style = typography.noteBody)
+        }
+    }
+}
+
+/** A full-width tappable choice: an icon tile, a title and a one-line explanation. At least 64dp tall. */
+@Composable
+private fun OptionCard(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val colors = DaftarTheme.colors
+    val typography = DaftarTheme.typography
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = OPTION_CARD_MIN_HEIGHT)
+            .actionCursor(enabled)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .styleable(rememberUpdatedStyleState(null), DaftarStyles.notebookCard),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(DaftarSpacing.tileSize)
+                .styleable(rememberUpdatedStyleState(null), DaftarStyles.tileIcon),
+            contentAlignment = Alignment.Center,
+        ) {
+            DaftarIcon(
+                icon = icon,
+                contentDescription = null,
+                tint = colors.primary,
+                size = DaftarSpacing.tileIconSize,
+            )
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = title, style = typography.settingTitle, color = colors.ink)
+            Text(text = body, style = typography.rowSubtitle, color = colors.muted)
+        }
+        DaftarIcon(
+            icon = DaftarIcons.Chevron,
+            contentDescription = null,
+            tint = colors.muted,
+            size = DaftarSpacing.smallIconSize,
+            mirrorInRtl = true,
+        )
     }
 }
 
@@ -1089,6 +1247,7 @@ private fun KeyEvent.toIntent(): AuthIntent? {
 }
 
 private val MAX_CONTENT_WIDTH = 400.dp
+private val OPTION_CARD_MIN_HEIGHT = 64.dp
 private val PIN_MARK_SIZE = 44.dp
 private val PIN_KEYPAD_MIN_HEIGHT = 256.dp
 private val STEP_LANE_MIN = 20.dp

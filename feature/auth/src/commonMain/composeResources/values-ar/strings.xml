@@ -14,7 +14,7 @@
     <string name="auth_unlock_heading">افتح دفتر</string>
     <string name="auth_unlock_body">أدخل رمز دفتر للمتابعة.</string>
     <string name="auth_unlock_action">فتح</string>
-    <string name="auth_field_label">رمز دفتر</string>
+    <string name="auth_field_label">رمز دخول «دفتر»</string>
     <string name="auth_field_state">%1$s، %2$s</string>
     <string name="auth_forgot_pin">نسيت الرمز؟</string>
     <string name="auth_incorrect_pin">الرمز غير صحيح. حاول مرة أخرى.</string>
@@ -29,11 +29,11 @@
     <string name="auth_biometric_unavailable">البصمة غير متاحة الآن، أو تغيّرت بصمات الجهاز. يمكنك فتح بياناتك بالرمز.</string>
     <string name="auth_biometric_not_enrolled">أكمل بالرمز وفعّلها لاحقًا.</string>
     <string name="auth_busy_enrolling">جارٍ تفعيل البصمة…</string>
-    <string name="auth_recovery_heading">لا يمكن استعادة الرمز</string>
-    <string name="auth_recovery_body">إذا كانت البصمة مفعّلة، يمكنك فتح دفتر بها. تغيير الرمز يحتاج الرمز الحالي.</string>
-    <string name="auth_recovery_backup_warning">استعادة نسخة احتياطية تحتاج كلمة مرور النسخة. بدون الرمز أو البصمة أو نسخة صالحة، لن تتمكن من فتح بياناتك. لا نحذف شيئًا تلقائيًا.</string>
-    <string name="auth_try_pin_again">المحاولة بالرمز</string>
-    <string name="auth_restore_backup">استعادة نسخة مشفّرة</string>
+    <string name="auth_recovery_heading">افتح بياناتك من جديد</string>
+    <string name="auth_recovery_body">لا نستطيع معرفة رمزك، لكن يمكنك الرجوع إلى بياناتك بإحدى هذه الطرق.</string>
+    <string name="auth_recovery_backup_warning">بدون أيٍّ منها لا يمكن فتح البيانات. لا نحذف شيئًا تلقائيًا.</string>
+    <string name="auth_try_pin_again">المحاولة بالرمز مرة أخرى</string>
+    <string name="auth_restore_backup">استعادة من نسخة احتياطية</string>
     <string name="auth_unavailable_heading">تعذّر فتح دفتر</string>
     <string name="auth_unavailable_hardware">هذا الجهاز لا يدعم الحماية المطلوبة.</string>
     <string name="auth_unavailable_key">مفتاح الحماية على هذا الجهاز غير متاح.</string>
@@ -51,7 +51,6 @@
         <item quantity="many">%1$d رقمًا مُدخلًا</item>
         <item quantity="other">%1$d رقم مُدخل</item>
     </plurals>
-    <string name="auth_restore_cloud">الاستعادة من النسخ السحابية</string>
     <string name="p25_pin_mismatch">الرمزان غير متطابقين. أعد إدخال الرمز.</string>
     <string name="p25_pin_backoff">انتظر %1$s قبل المحاولة.</string>
     <plurals name="p25_pin_duration_seconds">
@@ -66,7 +65,7 @@
     <string name="p25_pin_biometric_unavailable">البصمة غير متاحة الآن. استخدم رمز دفتر.</string>
     <string name="p25_pin_biometric_locked">البصمة متوقفة مؤقتًا. استخدم رمز دفتر.</string>
     <string name="p25_pin_biometric_disabled">افتح دفتر بالرمز، ثم فعّل البصمة من الإعدادات.</string>
-    <string name="auth_recovery_use_key">استخدام مفتاح الاسترداد</string>
+    <string name="auth_recovery_use_key">مفتاح الاسترداد</string>
     <string name="auth_recovery_key_heading">أدخل مفتاح الاسترداد</string>
     <string name="auth_recovery_key_body">اكتب المفتاح المكوّن من ⁦32⁩ حرفًا ورقمًا كما حفظته. لا تهم الشُرَط ولا حالة الحروف.</string>
     <string name="auth_recovery_key_label">مفتاح الاسترداد</string>
@@ -77,12 +76,29 @@
     <string name="auth_recovery_confirm_heading">أكّد الرمز الجديد</string>
     <string name="auth_recovery_new_body">مفتاح الاسترداد يفتح دفترك، وتبقى بياناتك كما هي.</string>
     <string name="auth_busy_recovering">جارٍ استرداد دفترك…</string>
-    <string name="auth_recovery_key_offer_heading">استرد دفترك</string>
-    <string name="auth_recovery_key_offer_body">استخدم مفتاح الاسترداد الذي كتبته لتختار رمزًا جديدًا، وتبقى بياناتك كما هي.</string>
     <string name="auth_memory_title">الذاكرة المتاحة غير كافية</string>
     <string name="auth_memory_body">تعذّر على دفتر توفير الذاكرة اللازمة لإكمال هذه العملية. أغلق التطبيقات الأخرى أو أعد تشغيل هاتفك، ثم حاول مرة أخرى.</string>
     <string name="auth_memory_create">لم يتم إنشاء خزنتك.</string>
     <string name="auth_memory_unlock">ما زالت خزنتك مقفلة. لم تتغير بياناتك.</string>
     <string name="auth_memory_try_again">إعادة المحاولة</string>
     <string name="auth_memory_cancel">إلغاء</string>
+    <string name="auth_recovery_use_key_body">تبقى بياناتك كما هي وتختار رمزًا جديدًا.</string>
+    <string name="auth_recovery_restore_body">من Google أو ملف، بكلمة مرور النسخة. تعود بياناتك حتى تاريخ النسخة.</string>
+    <string name="auth_recovery_biometric_note">يمكنك الفتح بالبصمة إذا كانت مفعّلة. تغيير رمز الدخول يتطلب الرمز الحالي.</string>
+    <string name="auth_welcome_heading">أهلًا بك في «دفتر»</string>
+    <string name="auth_welcome_body">دفتر خاص لثروتك: الذهب والحسابات والنقد، مشفّر على هذا الجهاز وحده.</string>
+    <string name="auth_welcome_question">هل استخدمت «دفتر» من قبل؟</string>
+    <string name="auth_welcome_restore_title">نعم، استعادة بياناتي</string>
+    <string name="auth_welcome_restore_body">هاتف جديد أو أعدت تثبيت التطبيق؟ استعِد نسختك من Google أو من ملف.</string>
+    <string name="auth_welcome_new_title">لا، أبدأ دفترًا جديدًا</string>
+    <string name="auth_welcome_new_body">اختر رمزًا، ثم أضف أصولك وقتما تحب.</string>
+    <string name="auth_welcome_footnote">يمكنك الاستعادة لاحقًا من الإعدادات ← النسخ الاحتياطي والاستعادة.</string>
+    <string name="auth_source_title">استعادة البيانات</string>
+    <string name="auth_source_heading">أين نسختك الاحتياطية؟</string>
+    <string name="auth_source_body">اختر المكان الذي حفظت فيه نسخة «دفتر» على هاتفك القديم.</string>
+    <string name="auth_source_google_title">على حساب Google</string>
+    <string name="auth_source_google_body">إذا رفعت نسخة من «النسخ الاحتياطية على Google». سجّل الدخول بالحساب نفسه.</string>
+    <string name="auth_source_file_title">ملف محفوظ</string>
+    <string name="auth_source_file_body">ملف نسخة احتياطية ينتهي اسمه بـ ⁦.dftar⁩، على الهاتف أو Drive أو البريد.</string>
+    <string name="auth_source_note">ستحتاج كلمة مرور النسخة التي اخترتها عند إنشائها. هي ليست رمز فتح التطبيق.</string>
 </resources>

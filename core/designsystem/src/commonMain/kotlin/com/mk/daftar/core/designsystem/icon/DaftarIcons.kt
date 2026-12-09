@@ -220,6 +220,27 @@ object DaftarIcons {
                 "3V7M3 11H21",
         )
     }
+
+    val CloudRestore: ImageVector by lazy {
+        lineIcon(
+            "CloudRestore",
+            "M8 7.5A6 6 0 0 0 6 11a4 4 0 0 0 0 8h12a4 4 0 0 0 .8-7.9A6 6 0 0 0 16 7.5M12 3v11m-3-3 3 3 3-3",
+        )
+    }
+
+    val NewNotebook: ImageVector by lazy {
+        lineIcon(
+            "NewNotebook",
+            "M12 7C9 5 6 5 3 5v14c3 0 6 0 9 2 3-2 6-2 9-2V5c-3 0-6 0-9 2Zm0 0v14m5-11v5m-2.5-2.5h5",
+        )
+    }
+
+    val FileRestore: ImageVector by lazy {
+        lineIcon(
+            "FileRestore",
+            "M5 3h9l5 5v13H5ZM14 3v5h5M15 13a3.5 3.5 0 1 0 0 3m0-6v3h-3",
+        )
+    }
 }
 
 private fun lineIcon(name: String, pathData: String): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)

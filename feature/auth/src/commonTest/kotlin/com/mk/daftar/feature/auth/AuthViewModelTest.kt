@@ -140,6 +140,9 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        assertEquals(AuthPhase.Welcome, vm.state.value.phase)
+        assertTrue(vm.state.value.deviceEmpty)
+        vm.onIntent(AuthIntent.StartNew)
         assertEquals(AuthPhase.Create, vm.state.value.phase)
 
         vm.type("123456")
@@ -165,6 +168,7 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("000001")
         vm.onIntent(AuthIntent.Submit)
         vm.type("000001")
@@ -179,6 +183,7 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("654321")
@@ -305,6 +310,7 @@ class AuthViewModelTest {
         gateway.onCreate = { AuthResult.Storage(StorageError.Conflict) }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("123456")
@@ -374,6 +380,7 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, drafts) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("123456")
@@ -421,6 +428,7 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.onIntent(AuthIntent.Recheck)
@@ -445,6 +453,7 @@ class AuthViewModelTest {
         val gateway = FakeGateway()
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("123456")
@@ -466,6 +475,7 @@ class AuthViewModelTest {
         gateway.capability = BiometricCapability.NotEnrolled
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("123456")
@@ -488,6 +498,7 @@ class AuthViewModelTest {
         }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         vm.type("123456")
@@ -640,6 +651,7 @@ class AuthViewModelTest {
         gateway.onCreate = { AuthResult.Security(SecurityError.UnsupportedHardware) }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.reachBiometricOffer()
 
         vm.onIntent(AuthIntent.SkipBiometrics)
@@ -667,6 +679,7 @@ class AuthViewModelTest {
             gateway.onCreate = { AuthResult.Security(error) }
             val (vm, _) = rig(gateway)
             advanceUntilIdle()
+            vm.onIntent(AuthIntent.StartNew)
             vm.reachBiometricOffer()
             vm.onIntent(AuthIntent.SkipBiometrics)
             advanceUntilIdle()
@@ -683,6 +696,7 @@ class AuthViewModelTest {
         gateway.onCreate = { AuthResult.Security(SecurityError.ResourceUnavailable) }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.reachBiometricOffer()
         vm.onIntent(AuthIntent.SkipBiometrics)
         advanceUntilIdle()
@@ -698,6 +712,7 @@ class AuthViewModelTest {
         gateway.onCreate = { AuthResult.Storage(StorageError.Conflict) }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.reachBiometricOffer()
         vm.onIntent(AuthIntent.SkipBiometrics)
         advanceUntilIdle()
@@ -1000,6 +1015,7 @@ class AuthViewModelTest {
             }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         advanceUntilIdle()
@@ -1028,6 +1044,7 @@ class AuthViewModelTest {
         gateway.onCreate = { AuthResult.Security(SecurityError.InsufficientMemory) }
         val (vm, _) = rig(gateway)
         advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
         vm.type("123456")
         vm.onIntent(AuthIntent.Submit)
         advanceUntilIdle()
@@ -1112,5 +1129,141 @@ class AuthViewModelTest {
         assertEquals(0, gateway.unlockCalls)
         assertEquals(1, gateway.biometricUnlockCalls)
         assertNull(vm.state.value.retrySeconds)
+    }
+
+    @Test
+    fun anEmptyDeviceStartsAtWelcomeAndStartNewContinuesToCreate() = runTest(dispatcher) {
+        val (vm, _) = rig(FakeGateway())
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Welcome, vm.state.value.phase)
+        assertTrue(vm.state.value.deviceEmpty)
+        vm.onIntent(AuthIntent.StartNew)
+        assertEquals(AuthPhase.Create, vm.state.value.phase)
+        vm.onIntent(AuthIntent.StartNew)
+        assertEquals(AuthPhase.Create, vm.state.value.phase, "StartNew only applies on Welcome")
+    }
+
+    @Test
+    fun aLockedVaultIsNeverWelcomeAndIsNotEmpty() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        gateway.status = SecurityStatus.Locked(null)
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
+        assertFalse(vm.state.value.deviceEmpty)
+    }
+
+    @Test
+    fun theSourceChoiceReturnsToWhereItWasOpened() = runTest(dispatcher) {
+        // From Welcome.
+        val empty = FakeGateway()
+        val (fresh, _) = rig(empty)
+        advanceUntilIdle()
+        fresh.onIntent(AuthIntent.ShowRestoreSource)
+        assertEquals(AuthPhase.RestoreSource, fresh.state.value.phase)
+        fresh.onIntent(AuthIntent.LeaveRestoreSource)
+        assertEquals(AuthPhase.Welcome, fresh.state.value.phase)
+
+        // From the forgotten-PIN screen.
+        val locked = FakeGateway()
+        locked.status = SecurityStatus.Locked(null)
+        val (vm, _) = rig(locked)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.ShowRecovery)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        vm.onIntent(AuthIntent.LeaveRestoreSource)
+        assertEquals(AuthPhase.Recovery, vm.state.value.phase)
+        vm.onIntent(AuthIntent.LeaveRecovery)
+        advanceUntilIdle()
+
+        // From the lock screen, as Settings asks for it; system back leaves as well.
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        vm.onIntent(AuthIntent.Back)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
+    }
+
+    @Test
+    fun aRecheckKeepsWelcomeAndTheSourceChoice() = runTest(dispatcher) {
+        val (vm, _) = rig(FakeGateway())
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.Recheck)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Welcome, vm.state.value.phase)
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        vm.onIntent(AuthIntent.Recheck)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        assertTrue(vm.state.value.deviceEmpty)
+    }
+
+    @Test
+    fun showingTheSourceChoiceDismissesTheQueuedBiometricRequest() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        val vm = lockedWithBiometrics(gateway)
+        assertTrue(vm.state.value.biometricAutoPending)
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.biometricAutoPending)
+        assertEquals(1, gateway.consumeCalls)
+        vm.onIntent(AuthIntent.AutomaticBiometric)
+        advanceUntilIdle()
+        assertEquals(0, gateway.biometricUnlockCalls)
+    }
+
+    @Test
+    fun aLockRequestedBySettingsShowsTheSourceChoiceWithoutAnAutomaticPrompt() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        gateway.status = SecurityStatus.Unlocked
+        gateway.ready = true
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        // The session locks: the gate asks for the source choice, then rechecks the status.
+        gateway.status = SecurityStatus.Locked(null)
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        vm.onIntent(AuthIntent.Recheck)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        assertFalse(vm.state.value.deviceEmpty)
+        assertFalse(vm.state.value.biometricAutoPending)
+        vm.onIntent(AuthIntent.AutomaticBiometric)
+        advanceUntilIdle()
+        assertEquals(0, gateway.biometricUnlockCalls)
+
+        vm.onIntent(AuthIntent.LeaveRestoreSource)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
+        assertFalse(vm.state.value.biometricAutoPending, "backing out never prompts either")
+    }
+
+    @Test
+    fun aLockRequestedBySettingsAfterAFirstRunShowsTheSourceChoice() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.StartNew)
+        // The vault was created and opened; the auth state still holds the first-run phase when Settings locks it.
+        gateway.status = SecurityStatus.Locked(null)
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        vm.onIntent(AuthIntent.Recheck)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        vm.onIntent(AuthIntent.LeaveRestoreSource)
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
+    }
+
+    @Test
+    fun theRecoveryKeyFlowStillUsesCreateWithoutWelcome() = runTest(dispatcher) {
+        val vm = lockedForRecovery(FakeGateway())
+        vm.onIntent(AuthIntent.UseRecoveryKey)
+        vm.onIntent(AuthIntent.RecoveryKeyChanged(validKey))
+        vm.onIntent(AuthIntent.SubmitRecoveryKey)
+        assertEquals(AuthPhase.Create, vm.state.value.phase)
+        assertTrue(vm.state.value.recovering)
+        assertFalse(vm.state.value.deviceEmpty)
     }
 }

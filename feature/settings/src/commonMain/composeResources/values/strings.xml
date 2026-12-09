@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_backup_heading">Backup</string>
-    <string name="settings_backup_title">Encrypted export</string>
+    <string name="settings_backup_heading">Backup &amp; restore</string>
+    <string name="settings_backup_title">Save a backup file</string>
     <string name="settings_backup_subtitle">Separate password</string>
-    <string name="settings_backup_action">Export</string>
+    <string name="settings_backup_action">Save</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_section_security">Security</string>
     <string name="settings_section_appearance">Appearance</string>
@@ -104,7 +104,7 @@
     <string name="about_local">Records on device · no auto-sync · encrypted backup upload by choice</string>
     <string name="about_delete_title">Cloud account deletion information</string>
     <string name="about_delete_body">Ways to delete your account and cloud backups</string>
-    <string name="settings_cloud_title">Cloud backups</string>
+    <string name="settings_cloud_title">Backups on Google</string>
     <string name="settings_cloud_subtitle">Google, optional, encrypted</string>
     <string name="settings_cloud_action">Open</string>
     <string name="rk_title">Recovery key</string>
@@ -127,7 +127,7 @@
     <string name="rk_check_mismatch">That doesn’t match the key’s last characters. Check what you wrote.</string>
     <string name="rk_show_again">Show the key again</string>
     <string name="rk_done_heading">Your recovery key is ready</string>
-    <string name="rk_done_body">Keep the paper safe. You only need it if you forget your Daftar PIN.</string>
+    <string name="rk_done_body">Keep the paper safe. You need it if you forget your Daftar PIN, or the password of a backup made after you set up the key.</string>
     <string name="rk_done">Done</string>
     <string name="settings_recovery_title">Recovery key</string>
     <string name="settings_recovery_body">To recover your notebook if you forget your PIN.</string>
@@ -140,4 +140,12 @@
     <string name="pin_memory_context">Your PIN has not been changed.</string>
     <string name="pin_memory_try_again">Try again</string>
     <string name="pin_memory_cancel">Cancel</string>
+    <string name="settings_restore_title">Restore data</string>
+    <string name="settings_restore_subtitle">From Google or a file</string>
+    <string name="settings_restore_action">Restore</string>
+    <string name="settings_restore_confirm_title">Restoring replaces your current data</string>
+    <string name="settings_restore_confirm_body">The restored backup replaces every record in your current notebook, with no merge. We recommend saving a backup of your data first.</string>
+    <string name="settings_restore_confirm_note">Daftar will lock, then open the restore screen.</string>
+    <string name="settings_restore_save_first">Save a backup first</string>
+    <string name="settings_restore_without_saving">Restore without saving</string>
 </resources>

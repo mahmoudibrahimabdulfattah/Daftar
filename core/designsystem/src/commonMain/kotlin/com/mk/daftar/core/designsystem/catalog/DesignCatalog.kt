@@ -435,6 +435,14 @@ private fun BrandSection() {
             DaftarIcon(DaftarIcons.Close, contentDescription = null)
             DaftarIcon(DaftarIcons.Backspace, contentDescription = null)
         }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DaftarIcon(DaftarIcons.CloudRestore, contentDescription = null)
+            DaftarIcon(DaftarIcons.NewNotebook, contentDescription = null)
+            DaftarIcon(DaftarIcons.FileRestore, contentDescription = null)
+        }
     }
 }
 
