@@ -46,11 +46,16 @@ private fun BackupSnapshot.investmentsAreConsistent(): Boolean {
     return sources.none { it in cashIds }
 }
 
-/** Thndr gold trades: unique portable IDs, and a ledger that never sells more grams than it holds. */
+/**
+ * Thndr gold trades: unique portable IDs, a portable comparison buy ID (it may name a buy that no longer exists),
+ * and a ledger that never sells more grams than it holds. A buy with a comparison buy never reaches here: the model
+ * refuses it.
+ */
 private fun BackupSnapshot.thndrGoldIsConsistent(): Boolean {
     val trades = thndrGoldTrades.map { it.value }
     if (trades.map { it.id }.hasDuplicates()) return false
     if (trades.any { !it.id.value.isPortableIdentifier() }) return false
+    if (trades.any { it.compareBuyId?.value?.isPortableIdentifier() == false }) return false
     return ledgerHoldsAfterEverySale(trades)
 }
 

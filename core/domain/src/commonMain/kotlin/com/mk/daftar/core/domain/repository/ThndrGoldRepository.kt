@@ -16,6 +16,8 @@ data class ThndrGoldTradeInput(
     val pricePerGram: Decimal,
     val grams: Decimal,
     val feePercent: Decimal,
+    /** The buy a sale is compared with; null for a buy and for a sale with no stored choice. */
+    val compareBuyId: ThndrGoldTradeId? = null,
 )
 
 /**

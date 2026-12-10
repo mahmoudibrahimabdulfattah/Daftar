@@ -12,6 +12,7 @@ import com.mk.daftar.core.domain.repository.ThndrGoldTradeInput
 import com.mk.daftar.core.domain.storage.StorageError
 import com.mk.daftar.core.domain.storage.Stored
 import com.mk.daftar.core.domain.storage.VaultRead
+import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ThndrGoldTradeId
 import kotlin.time.Instant
@@ -80,12 +81,15 @@ internal class ThndrGoldRecordRepository(private val host: VaultHost) : ThndrGol
 }
 
 private fun ThndrGoldTradeInput.toTrade(id: ThndrGoldTradeId, createdAt: Instant, updatedAt: Instant) =
-    ThndrGoldTrade.create(id, kind, tradedOn, pricePerGram, grams, feePercent, createdAt, updatedAt)
+    ThndrGoldTrade.create(
+        id, kind, tradedOn, pricePerGram, grams, feePercent, createdAt, updatedAt, compareBuyId,
+    )
 
 /** The model's bounds, plus a trade date no later than today in Cairo when the date is new or changed. */
 private fun ThndrGoldTradeInput.isAcceptable(now: Instant, dateIsNew: Boolean): Boolean {
     if (tradedOn.year !in ThndrGoldTrade.MIN_YEAR..ThndrGoldTrade.MAX_YEAR) return false
     if (!ThndrGoldTrade.isValidPricePerGram(pricePerGram) || !ThndrGoldTrade.isValidGrams(grams)) return false
     if (!ThndrGoldTrade.isValidFeePercent(feePercent)) return false
+    if (kind == GoldTradeKind.BUY && compareBuyId != null) return false
     return !dateIsNew || tradedOn <= now.toLocalDateTime(CAIRO).date
 }

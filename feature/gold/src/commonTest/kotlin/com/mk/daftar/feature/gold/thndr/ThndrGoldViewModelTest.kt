@@ -2,6 +2,7 @@ package com.mk.daftar.feature.gold.thndr
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mk.daftar.core.domain.thndr.SaleComparison
 import com.mk.daftar.core.model.GoldTradeKind.BUY
 import com.mk.daftar.core.model.GoldTradeKind.SELL
 import com.mk.daftar.core.model.ThndrGoldTradeId
@@ -22,6 +23,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -94,6 +96,34 @@ class ThndrGoldViewModelTest {
         assertEquals("17,470.33", state.remainingCost.thndrMoney())
         assertEquals("17,700.00", state.value?.thndrMoney())
         assertEquals("7,080.00", state.quotePrice?.thndrMoney())
+    }
+
+    @Test
+    fun eachSaleRowCarriesItsAverageCostResultAndItsComparisonWithoutChangingTheTotals() = runVmTest {
+        val withSales = ledger + listOf(
+            thndrTrade("s2", SELL, "2026-10-06", "7000", "0.5", compareBuyId = "gone"),
+            thndrTrade("s3", SELL, "2026-10-07", "7100", "0.5", compareBuyId = "b1"),
+        )
+        val vm = ThndrGoldViewModel(
+            overviewOf(FakeThndrRepository(withSales), FakePriceRepository(k24Quote("7080")), TestClock()),
+            ValuesVisibility(),
+        ).tracked()
+        runCurrent()
+        val rows = vm.state.value.trades.associateBy { it.id.value }
+        // s1 was saved before the feature: it compares with the latest buy on or before 5 Oct, b2 (7,054.25 a gram).
+        val legacy = assertIs<SaleComparison.Result>(rows.getValue("s1").comparison)
+        assertEquals("b2", legacy.buy.id.value)
+        assertEquals("−54.25", legacy.amount.thndrSignedMoney())
+        assertEquals("+11.87", rows.getValue("s1").profit?.thndrSignedMoney())
+        assertEquals(SaleComparison.Unavailable, rows.getValue("s2").comparison)
+        // b1 costs 6,938.54 a gram: 7,100 x 0.5 - 0.5 x 6,938.54 = 80.73.
+        val picked = assertIs<SaleComparison.Result>(rows.getValue("s3").comparison)
+        assertEquals("b1", picked.buy.id.value)
+        assertEquals("+80.73", picked.amount.thndrSignedMoney())
+        assertNull(rows.getValue("b1").comparison)
+        // The summary stays average-only: the realized profit is the sum of the three average-cost results.
+        val averageSum = vm.state.value.trades.mapNotNull { it.profit }.reduce { a, b -> a + b }
+        assertEquals(averageSum, vm.state.value.realizedProfit)
     }
 
     @Test

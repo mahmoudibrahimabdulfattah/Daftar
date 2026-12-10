@@ -9,8 +9,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
 /**
- * Version-five payloads: the Thndr gold ledger round-trips with its exact fee and total, a version-four payload
- * restores with no trades, and an oversold ledger, a tampered fee or a duplicate ID is rejected whole. The invalid
+ * Version-six payloads: the Thndr gold ledger round-trips with its exact fee, total and comparison buy, a version-four
+ * payload restores with no trades, a version-five payload restores with no comparison buys, and an oversold ledger, a tampered fee or a duplicate ID is rejected whole. The invalid
  * cases are sealed by hand, with the primitives the codec uses, so each one is an authentic file with wrong content.
  */
 class BackupThndrGoldTest {
@@ -113,6 +113,81 @@ class BackupThndrGoldTest {
     @Test
     fun aDuplicateIdIsRejected() = runTest {
         val text = canonicalText(BackupFixtures.snapshot()).replace("\"trade-2\"", "\"trade-1\"")
+        assertEquals(Outcome.Failure(BackupError.CorruptPayload), decodeText(text))
+    }
+
+    @Test
+    fun theComparisonBuyRoundTrips() = runTest {
+        val decoded = assertIs<Outcome.Success<DecodedBackup>>(
+            decodeText(canonicalText(BackupFixtures.snapshot())),
+        ).data
+        assertEquals(
+            listOf(null, com.mk.daftar.core.model.ThndrGoldTradeId("trade-1")),
+            decoded.snapshot.thndrGoldTrades.map { it.value.compareBuyId },
+        )
+    }
+
+    @Test
+    fun aVersionFivePayloadRestoresWithNoComparisonBuy() = runTest {
+        val snapshot = BackupFixtures.snapshot()
+        val document = snapshot.toDocument(BackupFixtures.exportedAt, "1.0")
+        val v5 = PayloadDocumentV5(
+            schemaVersion = 5,
+            exportedAt = document.exportedAt,
+            appVersion = document.appVersion,
+            preferences = document.preferences,
+            goldHoldings = document.goldHoldings,
+            banks = document.banks,
+            bankAccounts = document.bankAccounts,
+            cashBalances = document.cashBalances,
+            zakatPayments = document.zakatPayments,
+            personalNotes = document.personalNotes,
+            remoteQuotes = document.remoteQuotes,
+            manualQuotes = document.manualQuotes,
+            zakatTrackingStartYear = document.zakatTrackingStartYear,
+            zakatYears = document.zakatYears,
+            investmentAccounts = document.investmentAccounts,
+            thndrGoldTrades = document.thndrGoldTrades.map {
+                ThndrGoldTradePayloadV5(
+                    it.id, it.createdAt, it.updatedAt, it.revision, it.kind, it.tradedOn, it.pricePerGram, it.grams,
+                    it.feePercent, it.fee, it.total,
+                )
+            },
+        )
+        val text = BackupJson.encodeToString(PayloadDocumentV5.serializer(), v5)
+        assertTrue("compareBuyId" !in text)
+        val decoded = assertIs<Outcome.Success<DecodedBackup>>(decodeText(text)).data
+        assertEquals(2, decoded.snapshot.thndrGoldTrades.size)
+        assertTrue(decoded.snapshot.thndrGoldTrades.all { it.value.compareBuyId == null })
+        assertEquals(
+            snapshot.thndrGoldTrades.map { it.value.copy(compareBuyId = null) },
+            decoded.snapshot.thndrGoldTrades.map { it.value },
+        )
+    }
+
+    @Test
+    fun aComparisonBuyThatNoLongerExistsIsAllowed() = runTest {
+        val text = canonicalText(
+            BackupFixtures.snapshot(),
+        ).replace("\"compareBuyId\":\"trade-1\"", "\"compareBuyId\":\"deleted-buy\"")
+        val decoded = assertIs<Outcome.Success<DecodedBackup>>(decodeText(text)).data
+        assertEquals("deleted-buy", decoded.snapshot.thndrGoldTrades.last().value.compareBuyId?.value)
+    }
+
+    @Test
+    fun aBuyWithAComparisonBuyIsRejected() = runTest {
+        // The buy's own entry gets an id: "compareBuyId":null follows its total in the canonical text.
+        val text = canonicalText(
+            BackupFixtures.snapshot(),
+        ).replaceFirst("\"compareBuyId\":null", "\"compareBuyId\":\"trade-2\"")
+        assertEquals(Outcome.Failure(BackupError.CorruptPayload), decodeText(text))
+    }
+
+    @Test
+    fun aMalformedComparisonBuyIdIsRejected() = runTest {
+        val text = canonicalText(
+            BackupFixtures.snapshot(),
+        ).replace("\"compareBuyId\":\"trade-1\"", "\"compareBuyId\":\"not portable!\"")
         assertEquals(Outcome.Failure(BackupError.CorruptPayload), decodeText(text))
     }
 }

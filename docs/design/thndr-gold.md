@@ -58,3 +58,44 @@ executed bid 6,745.54 → 90.46 per gram ≈ 1.3233%). It is not an official fig
 | Estimate warning | سعر الشراء المعروض المتوقع تقديري، نظرًا لأن فرق سعر الشراء والبيع قد يتغير، كما أن السعر النهائي يعتمد على وقت تنفيذ الأمر. | The expected displayed buy price is an estimate: the gap between buy and sell prices can change, and the final price depends on when your order executes. |
 
 The remaining strings follow the frames.
+
+## Compare a sale with a chosen buy (owner approved, 10 Dec 2026)
+
+Owner chose option B: each sale stores the buy it is compared with (default the latest buy on or before the sale date, changeable). Sales saved before this change have no stored buy: they compare with the latest eligible buy automatically until edited (null = legacy default); a stored id whose buy was deleted shows 'comparison unavailable' and is never silently replaced.
+
+Read `ThndrTradeScreens.kt`, `ThndrGoldScreens.kt`, `ThndrParts.kt`, formatters, strings and `docs/design/thndr-gold.md`. No files changed.
+
+1. **Sell editor:** Add a full-width `DaftarSelectField` immediately below fee/date, before the proceeds breakdown. Label: **«مقارنة بشراء»**. Open a scrollable, single-choice bottom sheet; selecting an option closes it.
+
+   List buys newest-first, dated **on or before** the sale’s Cairo date, including buys with different quantities. Each option: full date first; `⁦3.6358 جم⁩ × ⁦6,600.84 ج.م/جم⁩` beneath; then fee-inclusive cost `⁦6,699.85 ج.م/جم⁩`.
+
+   Default new sales to the latest eligible buy. Until manually changed, follow sale-date changes; afterward preserve the choice while eligible. Persist the buy ID with the sale.
+
+   No eligible buy: disable the selector, show the empty message, and preserve chronological inventory validation. Deleted reference: show “comparison unavailable”; never silently substitute. Edited reference: recalculate using its current fee-inclusive cost. If either date changes so the buy becomes ineligible, invalidate the comparison and require another eligible choice before saving. Existing saved sales remain readable.
+
+   Calculate `netProceeds − soldGrams × buy.effectiveCostPerGram`, using unrounded values; round only for display.
+
+2. **Operations row:** Keep the sale badge, quantity × price and sale date. Beneath that identity, use a full-width, start-aligned two-line result stack, separated by `DaftarSpacing.xxs`:
+   
+   - **«بمتوسط التكلفة: ⁦−1,125.53 ج.م⁩»** — `ledgerValue`; signed amount red/green, zero muted.
+   - «مقابل شراء ⁦19⁩ نوفمبر: ⁦+166.11 ج.م⁩» — `fineText`, neutral muted throughout; signed amount supplies direction.
+
+   Include the year when different from the sale year. Allow wrapping, never truncate amounts. Mask both results and remove sign-dependent colour when hidden.
+
+   The existing detail/edit screen retains its primary `ResultBlock`, explicitly labelled average-cost; place the neutral comparison directly below it. Update both previews live.
+
+3. **Summary:** «ربح محقق من البيع» stays **average-only**. Selected-buy comparisons never contribute to totals or alter remaining cost.
+
+4. **Strings:** Keys below use prefix `thndr_`. `{date}` uses existing localized formatting with isolated day/year; wrap every numeric-plus-unit run in LRI/PDI (`⁦…⁩`).
+
+| Key | AR | EN |
+|---|---|---|
+| compare_buy | مقارنة بشراء | Compare with a buy |
+| compare_choose | اختر عملية شراء | Choose a buy |
+| compare_option | {date} · ⁦{grams} جم⁩ × ⁦{price} ج.م/جم⁩ | {date} · ⁦{grams} g⁩ × ⁦{price} EGP/g⁩ |
+| compare_cost | شامل العمولة: ⁦{cost} ج.م/جم⁩ | Including fee: ⁦{cost} EGP/g⁩ |
+| compare_empty | لا يوجد شراء في تاريخ البيع أو قبله | No buy on or before the sale date |
+| compare_invalid | الشراء المختار غير متاح للمقارنة. اختر شراءً آخر. | Selected buy unavailable for comparison. Choose another. |
+| compare_unavailable | المقارنة غير متاحة | Comparison unavailable |
+| result_average | بمتوسط التكلفة: ⁦{amount} ج.م⁩ | At average cost: ⁦{amount} EGP⁩ |
+| result_comparison | مقابل شراء {date}: ⁦{amount} ج.م⁩ | Versus buy on {date}: ⁦{amount} EGP⁩ |

@@ -40,9 +40,9 @@ object BackupFormat {
 
     /**
      * The payload schema. Version 2 added the annual declarations, the tracking start and the payment year links;
-     * version 3 the bank identity and FX basis; version 4 the investment accounts; version 5 the Thndr gold ledger. Versions 1 to 4 still decode.
+     * version 3 the bank identity and FX basis; version 4 the investment accounts; version 5 the Thndr gold ledger; version 6 a sale's comparison buy. Versions 1 to 5 still decode.
      */
-    const val PAYLOAD_SCHEMA_VERSION: Int = 5
+    const val PAYLOAD_SCHEMA_VERSION: Int = 6
 
     /** Largest plaintext payload, before encryption, in bytes. Larger exports fail explicitly. */
     const val MAX_PLAINTEXT_BYTES: Int = 16 * 1024 * 1024

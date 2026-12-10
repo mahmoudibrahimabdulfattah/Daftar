@@ -70,6 +70,7 @@ internal fun thndrTrade(
     price: String,
     grams: String,
     feePercent: String = "0",
+    compareBuyId: String? = null,
 ): ThndrGoldTrade = ThndrGoldTrade.create(
     id = ThndrGoldTradeId(id),
     kind = kind,
@@ -79,6 +80,7 @@ internal fun thndrTrade(
     feePercent = dec(feePercent),
     createdAt = NOW,
     updatedAt = NOW,
+    compareBuyId = compareBuyId?.let { ThndrGoldTradeId(it) },
 )
 
 /** An in-memory ledger with the data layer's contract: revisions, and the whole-ledger check on every write. */
@@ -154,6 +156,7 @@ internal class FakeThndrRepository(initial: List<ThndrGoldTrade> = emptyList()) 
                             s.value.feePercent,
                             s.value.createdAt,
                             s.value.updatedAt,
+                            s.value.compareBuyId,
                         ),
                         s.revision + 1,
                     )
@@ -173,6 +176,7 @@ internal class FakeThndrRepository(initial: List<ThndrGoldTrade> = emptyList()) 
         feePercent = feePercent,
         createdAt = createdAt,
         updatedAt = createdAt,
+        compareBuyId = compareBuyId,
     )
 }
 

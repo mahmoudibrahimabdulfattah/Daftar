@@ -1,7 +1,9 @@
 package com.mk.daftar.feature.gold.thndr
 
 import com.mk.daftar.core.domain.storage.VaultRead
+import com.mk.daftar.core.domain.thndr.SaleComparison
 import com.mk.daftar.core.domain.thndr.ThndrGold
+import com.mk.daftar.core.domain.thndr.saleComparison
 import com.mk.daftar.core.domain.thndr.unrealized
 import com.mk.daftar.core.domain.usecase.ThndrGoldOverview
 import com.mk.daftar.core.model.Decimal
@@ -47,7 +49,10 @@ internal fun ThndrGoldOverview.toCard(): ThndrGoldCard {
     )
 }
 
-/** One purchase or sale as the ledger shows it. [profit] is a sale's realized net profit. */
+/**
+ * One purchase or sale as the ledger shows it. [profit] is a sale's realized net profit at average cost, and
+ * [comparison] the same sale against its chosen buy; both are null for a purchase.
+ */
 data class ThndrTradeRow(
     val id: ThndrGoldTradeId,
     val kind: GoldTradeKind,
@@ -57,6 +62,7 @@ data class ThndrTradeRow(
     /** A purchase's total paid, fee included. A sale's net proceeds. */
     val total: Decimal,
     val profit: Decimal?,
+    val comparison: SaleComparison? = null,
 )
 
 /** The Thndr gold screen. Without a usable quote the value is null and the position still shows its cost. */
@@ -79,10 +85,21 @@ internal fun ThndrGoldOverview.toScreenState(hidden: Boolean): ThndrGoldUiState 
     val card = toCard()
     // Sale results follow ledger order, which is the reverse of the newest-first list.
     var saleIndex = position.saleResults.size
-    val rows = trades.map { stored ->
-        val trade = stored.value
-        val profit = if (trade.kind == GoldTradeKind.SELL) position.saleResults[--saleIndex].netProfit else null
-        ThndrTradeRow(trade.id, trade.kind, trade.tradedOn, trade.pricePerGram, trade.grams, trade.total, profit)
+    val ledger = trades.map { it.value }
+    val rows = ledger.map { trade ->
+        val sell = trade.kind == GoldTradeKind.SELL
+        val profit = if (sell) position.saleResults[--saleIndex].netProfit else null
+        val comparison = if (sell) saleComparison(trade, ledger) else null
+        ThndrTradeRow(
+            trade.id,
+            trade.kind,
+            trade.tradedOn,
+            trade.pricePerGram,
+            trade.grams,
+            trade.total,
+            profit,
+            comparison,
+        )
     }
     return ThndrGoldUiState(
         phase = GoldPhase.Ready,

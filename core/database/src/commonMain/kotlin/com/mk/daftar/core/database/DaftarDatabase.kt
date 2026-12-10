@@ -30,7 +30,7 @@ import com.mk.daftar.core.database.entity.ZakatPaymentEntity
 import com.mk.daftar.core.database.entity.ZakatTrackingEntity
 import com.mk.daftar.core.database.entity.ZakatYearEntity
 
-/** The private notebook database. Schema version 5, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
+/** The private notebook database. Schema version 6, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
 @Database(
     entities = [
         GoldHoldingEntity::class,
@@ -46,7 +46,7 @@ import com.mk.daftar.core.database.entity.ZakatYearEntity
         InvestmentAccountEntity::class,
         ThndrGoldTradeEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @ConstructedBy(DaftarDatabaseConstructor::class)

@@ -49,16 +49,16 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 /*
- * The portable payload, schema version 5. It is plain UTF-8 JSON with the property order below, so one snapshot always
+ * The portable payload, schema version 6. It is plain UTF-8 JSON with the property order below, so one snapshot always
  * serializes to the same bytes. Decimals are canonical plain strings, timestamps are Instant.toString() text, dates are
  * ISO text, and enums are their constant names. Nothing here is a database column or a device key.
  *
- * Version 5 adds the Thndr gold ledger: one purchase or sale per entry, with its exact fee and total. Version 4 added
+ * Version 6 adds the buy a Thndr gold sale is compared with. Version 5 adds the Thndr gold ledger: one purchase or sale per entry, with its exact fee and total. Version 4 added
  * the simple investment accounts: one EGP value per broker account, with its provider, value date and conversion
- * provenance. Versions 1 to 4 are kept as their own frozen documents, so old backups still decode and
+ * provenance. Versions 1 to 5 are kept as their own frozen documents, so old backups still decode and
  * re-encode to their own bytes. A version 1 payload has no declarations and no tracking start, and its payments have no
  * year. A version 2 payload has no identity and no FX basis. A version 3 payload has no investment accounts. A version 4
- * payload has no Thndr gold trades.
+ * payload has no Thndr gold trades. A version 5 trade has no comparison buy.
  */
 
 @Serializable
@@ -79,6 +79,27 @@ internal class PayloadDocument(
     val zakatYears: List<ZakatYearPayload>,
     val investmentAccounts: List<InvestmentPayload>,
     val thndrGoldTrades: List<ThndrGoldTradePayload>,
+)
+
+/** The frozen version-five document: the shape before a sale's comparison buy. */
+@Serializable
+internal class PayloadDocumentV5(
+    val schemaVersion: Int,
+    val exportedAt: String,
+    val appVersion: String,
+    val preferences: PreferencesPayload,
+    val goldHoldings: List<GoldPayload>,
+    val banks: List<BankPayload>,
+    val bankAccounts: List<BankAccountPayload>,
+    val cashBalances: List<CashPayload>,
+    val zakatPayments: List<ZakatPayload>,
+    val personalNotes: List<NotePayload>,
+    val remoteQuotes: List<RemoteQuotePayload>,
+    val manualQuotes: List<ManualQuotePayload>,
+    val zakatTrackingStartYear: Int?,
+    val zakatYears: List<ZakatYearPayload>,
+    val investmentAccounts: List<InvestmentPayload>,
+    val thndrGoldTrades: List<ThndrGoldTradePayloadV5>,
 )
 
 /** The frozen version-four document: the current shape before the Thndr gold ledger. */
@@ -306,10 +327,27 @@ internal class InvestmentPayload(
 
 /**
  * One Thndr gold trade. [revision] is the storage revision. Decimals are canonical text, [kind] is BUY or SELL and
- * [tradedOn] is ISO text. [fee] and [total] must equal what the model derives from the three inputs.
+ * [tradedOn] is ISO text. [compareBuyId] is set only on a sale. [fee] and [total] must equal what the model derives from the three inputs.
  */
 @Serializable
 internal class ThndrGoldTradePayload(
+    val id: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val revision: Long,
+    val kind: String,
+    val tradedOn: String,
+    val pricePerGram: String,
+    val grams: String,
+    val feePercent: String,
+    val fee: String,
+    val total: String,
+    val compareBuyId: String?,
+)
+
+/** The version-five trade shape, which has no comparison buy. */
+@Serializable
+internal class ThndrGoldTradePayloadV5(
     val id: String,
     val createdAt: String,
     val updatedAt: String,
@@ -435,9 +473,9 @@ internal fun PayloadDocumentV3.toV4(): PayloadDocumentV4 = PayloadDocumentV4(
     investmentAccounts = emptyList(),
 )
 
-/** A version-four document as the current shape. A version-four payload has no Thndr gold trades. */
-internal fun PayloadDocumentV4.toCurrent(): PayloadDocument = PayloadDocument(
-    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+/** A version-four document as version five. A version-four payload has no Thndr gold trades. */
+internal fun PayloadDocumentV4.toV5(): PayloadDocumentV5 = PayloadDocumentV5(
+    schemaVersion = 5,
     exportedAt = exportedAt,
     appVersion = appVersion,
     preferences = preferences,
@@ -453,6 +491,31 @@ internal fun PayloadDocumentV4.toCurrent(): PayloadDocument = PayloadDocument(
     zakatYears = zakatYears,
     investmentAccounts = investmentAccounts,
     thndrGoldTrades = emptyList(),
+)
+
+/** A version-five document as the current shape. A version-five trade has no comparison buy. */
+internal fun PayloadDocumentV5.toCurrent(): PayloadDocument = PayloadDocument(
+    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+    exportedAt = exportedAt,
+    appVersion = appVersion,
+    preferences = preferences,
+    goldHoldings = goldHoldings,
+    banks = banks,
+    bankAccounts = bankAccounts,
+    cashBalances = cashBalances,
+    zakatPayments = zakatPayments,
+    personalNotes = personalNotes,
+    remoteQuotes = remoteQuotes,
+    manualQuotes = manualQuotes,
+    zakatTrackingStartYear = zakatTrackingStartYear,
+    zakatYears = zakatYears,
+    investmentAccounts = investmentAccounts,
+    thndrGoldTrades = thndrGoldTrades.map {
+        ThndrGoldTradePayload(
+            it.id, it.createdAt, it.updatedAt, it.revision, it.kind, it.tradedOn, it.pricePerGram, it.grams,
+            it.feePercent, it.fee, it.total, compareBuyId = null,
+        )
+    },
 )
 
 private fun RemoteQuotePayloadV2.toV3(): RemoteQuotePayload {
@@ -659,6 +722,7 @@ private fun Stored<ThndrGoldTrade>.toPayload(): ThndrGoldTradePayload {
         feePercent = trade.feePercent.toPlainString(),
         fee = trade.fee.toPlainString(),
         total = trade.total.toPlainString(),
+        compareBuyId = trade.compareBuyId?.value,
     )
 }
 
@@ -675,6 +739,7 @@ private fun ThndrGoldTradePayload.toModel(): Stored<ThndrGoldTrade> {
         total = decimal(total),
         createdAt = createdAt.instant(),
         updatedAt = updatedAt.instant(),
+        compareBuyId = compareBuyId?.let { ThndrGoldTradeId(it) },
     )
     return Stored(trade, revision)
 }

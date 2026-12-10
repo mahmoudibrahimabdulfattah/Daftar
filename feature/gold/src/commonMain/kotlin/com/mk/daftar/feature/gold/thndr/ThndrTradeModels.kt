@@ -3,12 +3,16 @@ package com.mk.daftar.feature.gold.thndr
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.thndr.GoldPosition
 import com.mk.daftar.core.domain.thndr.PurchaseCost
+import com.mk.daftar.core.domain.thndr.SaleComparison
 import com.mk.daftar.core.domain.thndr.SaleResult
 import com.mk.daftar.core.domain.thndr.ThndrGold
+import com.mk.daftar.core.domain.thndr.compareWithBuy
+import com.mk.daftar.core.domain.thndr.eligibleCompareBuys
 import com.mk.daftar.core.domain.thndr.previewSale
 import com.mk.daftar.core.model.Decimal
 import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
 import com.mk.daftar.feature.gold.GoldBusy
@@ -24,26 +28,43 @@ sealed interface ThndrTradeTarget {
     data class Existing(val tradeId: String) : ThndrTradeTarget
 }
 
-/** The text the user typed and the chosen date. Nothing here is a number until it is parsed. */
-data class ThndrTradeDraft(val priceText: String, val gramsText: String, val feeText: String, val date: LocalDate)
+/**
+ * The text the user typed and the chosen date. Nothing here is a number until it is parsed. [pickedBuyId] is the buy the
+ * user chose to compare a sale with; null means none was chosen, so the latest eligible buy applies.
+ */
+data class ThndrTradeDraft(
+    val priceText: String,
+    val gramsText: String,
+    val feeText: String,
+    val date: LocalDate,
+    val pickedBuyId: String? = null,
+)
 
 /** A draft in its normalized meaning, so dirtiness is a value comparison and a reformatted number is not a change. */
-data class ThndrTradeValues(val price: String, val grams: String, val fee: String, val date: LocalDate)
+data class ThndrTradeValues(
+    val price: String,
+    val grams: String,
+    val fee: String,
+    val date: LocalDate,
+    val pickedBuyId: String? = null,
+)
 
 internal fun ThndrTradeDraft.values(): ThndrTradeValues = ThndrTradeValues(
     price = canonicalThndrText(priceText) ?: priceText.trim(),
     grams = canonicalThndrText(gramsText) ?: gramsText.trim(),
     fee = canonicalThndrText(feeText) ?: feeText.trim(),
     date = date,
+    pickedBuyId = pickedBuyId,
 )
 
-internal fun ThndrTradeValues.toDraft(): ThndrTradeDraft = ThndrTradeDraft(price, grams, fee, date)
+internal fun ThndrTradeValues.toDraft(): ThndrTradeDraft = ThndrTradeDraft(price, grams, fee, date, pickedBuyId)
 
 internal fun ThndrGoldTrade.toDraft(): ThndrTradeDraft = ThndrTradeDraft(
     priceText = pricePerGram.toPlainString(),
     gramsText = grams.toPlainString(),
     feeText = feePercent.toPlainString(),
     date = tradedOn,
+    pickedBuyId = compareBuyId?.value,
 )
 
 internal fun defaultFeeText(kind: GoldTradeKind): String =
@@ -61,6 +82,8 @@ data class ThndrTradeUiState(
     val draft: ThndrTradeDraft,
     val baseline: ThndrTradeValues,
     val others: GoldPosition? = null,
+    /** Every buy in the ledger, for a sale's comparison. */
+    val buys: List<ThndrGoldTrade> = emptyList(),
     val dateInvalid: Boolean = false,
     val conflict: Boolean = false,
     val busy: GoldBusy? = null,
@@ -103,9 +126,35 @@ data class ThndrTradeUiState(
             return (ThndrGold.previewSale(position, price, grams, fee) as? Outcome.Success)?.data
         }
 
+    /** The buys this sale may be compared with on its current date, newest first. */
+    val eligibleBuys: List<ThndrGoldTrade>
+        get() = if (kind == GoldTradeKind.SELL) eligibleCompareBuys(buys, draft.date) else emptyList()
+
+    /** The picked buy while it is eligible, else (when nothing was picked) the latest eligible buy. */
+    val compareBuy: ThndrGoldTrade?
+        get() = draft.pickedBuyId.let { picked ->
+            if (picked == null) eligibleBuys.firstOrNull() else eligibleBuys.firstOrNull { it.id.value == picked }
+        }
+
+    /** No buy is dated on or before the sale: nothing to choose, and the sale saves without one. */
+    val compareEmpty: Boolean get() = kind == GoldTradeKind.SELL && eligibleBuys.isEmpty()
+
+    /** A choice was made and is no longer eligible while others are: another must be chosen before saving. */
+    val compareInvalid: Boolean
+        get() = kind == GoldTradeKind.SELL && draft.pickedBuyId != null && !compareEmpty && compareBuy == null
+
+    /** The sale against [compareBuy], exact; null until the sale previews. Never part of the average-cost result. */
+    val comparison: SaleComparison?
+        get() {
+            val sale = sale ?: return null
+            val grams = grams ?: return null
+            return compareBuy?.let { SaleComparison.Result(it, compareWithBuy(sale.proceeds, grams, it)) }
+                ?: SaleComparison.Unavailable
+        }
+
     val canSave: Boolean
         get() = price != null && grams != null && feePercent != null && !oversold && !dateInvalid &&
-            (kind == GoldTradeKind.BUY || others != null)
+            !compareInvalid && (kind == GoldTradeKind.BUY || others != null)
 
     val dirty: Boolean get() = draft.values() != baseline
 }
@@ -119,6 +168,9 @@ sealed interface ThndrTradeIntent : UiIntent {
 
     /** The day picked in the Cairo calendar. A future day is refused. */
     data class DateChosen(val date: LocalDate) : ThndrTradeIntent
+
+    /** The buy a sale is compared with. Ignored unless it is eligible on the sale's date. */
+    data class CompareBuyChosen(val id: ThndrGoldTradeId) : ThndrTradeIntent
 
     data object Save : ThndrTradeIntent
 

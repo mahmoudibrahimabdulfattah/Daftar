@@ -19,6 +19,9 @@ enum class GoldTradeKind {
  * [pricePerGram] is EGP per gram of 24K. [fee] is stored exactly as `pricePerGram x grams x feePercent x 0.01` with no
  * rounding, and [total] is that value plus the fee for a buy or minus the fee for a sale, so a corrupt row or backup
  * cannot disagree with its inputs. Use [create] to build a trade from the user's entry.
+ *
+ * [compareBuyId] is the buy a sale is compared with, and only a sale has one. Null means the sale was saved before the
+ * comparison existed. It is not a foreign key: the buy it names may have been deleted.
  */
 data class ThndrGoldTrade(
     val id: ThndrGoldTradeId,
@@ -31,8 +34,10 @@ data class ThndrGoldTrade(
     val total: Decimal,
     val createdAt: Instant,
     val updatedAt: Instant,
+    val compareBuyId: ThndrGoldTradeId? = null,
 ) {
     init {
+        require(kind == GoldTradeKind.SELL || compareBuyId == null) { "only a sale compares with a buy" }
         requireOrdered(createdAt, updatedAt)
         require(tradedOn.year in MIN_YEAR..MAX_YEAR) { "trade date is outside the supported years" }
         require(isValidPricePerGram(pricePerGram)) { "price per gram is outside the allowed range" }
@@ -99,6 +104,7 @@ data class ThndrGoldTrade(
             feePercent: Decimal,
             createdAt: Instant,
             updatedAt: Instant,
+            compareBuyId: ThndrGoldTradeId? = null,
         ): ThndrGoldTrade {
             val fee = feeOf(pricePerGram, grams, feePercent)
             return ThndrGoldTrade(
@@ -112,6 +118,7 @@ data class ThndrGoldTrade(
                 total = totalOf(kind, pricePerGram, grams, fee),
                 createdAt = createdAt,
                 updatedAt = updatedAt,
+                compareBuyId = compareBuyId,
             )
         }
     }

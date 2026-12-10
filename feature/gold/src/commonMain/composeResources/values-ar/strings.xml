@@ -204,4 +204,15 @@
     <string name="thndr_if_sold_even">لو بعت دلوقتي: بلا ربح أو خسارة</string>
     <string name="thndr_info_unrealized_body">هذا هو الفرق بين قيمة جراماتك المتبقية بسعر عيار ⁦24⁩ الحالي في دفتر وتكلفتها شاملة عمولة الشراء. لم يتحقق بعد؛ يتحقق فقط عند البيع، وسعر البيع في ثاندر قد يختلف عن سعر دفتر.</string>
     <string name="thndr_unrealized_info">عن هذا الرقم</string>
+    <string name="thndr_date_short">%1$s %2$s</string>
+    <string name="thndr_compare_buy">مقارنة بشراء</string>
+    <string name="thndr_compare_choose">اختر عملية شراء</string>
+    <string name="thndr_compare_option">%1$s · ⁦%2$s جم⁩ × ⁦%3$s ج.م/جم⁩</string>
+    <string name="thndr_compare_cost">شامل العمولة: ⁦%1$s ج.م/جم⁩</string>
+    <string name="thndr_compare_empty">لا يوجد شراء في تاريخ البيع أو قبله</string>
+    <string name="thndr_compare_invalid">الشراء المختار غير متاح للمقارنة. اختر شراءً آخر.</string>
+    <string name="thndr_compare_unavailable">المقارنة غير متاحة</string>
+    <string name="thndr_result_average">بمتوسط التكلفة: ⁦%1$s ج.م⁩</string>
+    <string name="thndr_result_average_note">محسوب بمتوسط التكلفة</string>
+    <string name="thndr_result_comparison">مقابل شراء %1$s: ⁦%2$s ج.م⁩</string>
 </resources>

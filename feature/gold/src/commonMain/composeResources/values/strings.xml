@@ -204,4 +204,15 @@
     <string name="thndr_if_sold_even">If you sold now: no profit or loss</string>
     <string name="thndr_info_unrealized_body">The difference between your remaining grams at Daftar\'s current 24K price and what they cost you, including the purchase fee. It is not realized until you sell, and Thndr\'s sell price may differ from Daftar\'s.</string>
     <string name="thndr_unrealized_info">About this figure</string>
+    <string name="thndr_date_short">%1$s %2$s</string>
+    <string name="thndr_compare_buy">Compare with a buy</string>
+    <string name="thndr_compare_choose">Choose a buy</string>
+    <string name="thndr_compare_option">%1$s · ⁦%2$s g⁩ × ⁦%3$s EGP/g⁩</string>
+    <string name="thndr_compare_cost">Including fee: ⁦%1$s EGP/g⁩</string>
+    <string name="thndr_compare_empty">No buy on or before the sale date</string>
+    <string name="thndr_compare_invalid">Selected buy unavailable for comparison. Choose another.</string>
+    <string name="thndr_compare_unavailable">Comparison unavailable</string>
+    <string name="thndr_result_average">At average cost: ⁦%1$s EGP⁩</string>
+    <string name="thndr_result_average_note">Calculated at your average cost</string>
+    <string name="thndr_result_comparison">Versus buy on %1$s: ⁦%2$s EGP⁩</string>
 </resources>

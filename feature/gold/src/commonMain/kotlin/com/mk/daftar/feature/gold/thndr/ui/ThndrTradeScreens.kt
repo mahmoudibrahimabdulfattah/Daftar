@@ -27,6 +27,7 @@ import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarResultState
 import com.mk.daftar.core.designsystem.component.DaftarResultTone
+import com.mk.daftar.core.designsystem.component.DaftarSelectField
 import com.mk.daftar.core.designsystem.component.DaftarSkeleton
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
@@ -74,6 +75,10 @@ import com.mk.daftar.feature.gold.resources.thndr_common_missing_message
 import com.mk.daftar.feature.gold.resources.thndr_common_missing_title
 import com.mk.daftar.feature.gold.resources.thndr_common_reload_action
 import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_compare_buy
+import com.mk.daftar.feature.gold.resources.thndr_compare_choose
+import com.mk.daftar.feature.gold.resources.thndr_compare_empty
+import com.mk.daftar.feature.gold.resources.thndr_compare_invalid
 import com.mk.daftar.feature.gold.resources.thndr_cost_sold
 import com.mk.daftar.feature.gold.resources.thndr_delete_keep
 import com.mk.daftar.feature.gold.resources.thndr_delete_message
@@ -92,6 +97,7 @@ import com.mk.daftar.feature.gold.resources.thndr_net_even
 import com.mk.daftar.feature.gold.resources.thndr_net_loss
 import com.mk.daftar.feature.gold.resources.thndr_net_proceeds
 import com.mk.daftar.feature.gold.resources.thndr_net_profit
+import com.mk.daftar.feature.gold.resources.thndr_result_average_note
 import com.mk.daftar.feature.gold.resources.thndr_save_buy
 import com.mk.daftar.feature.gold.resources.thndr_save_sell
 import com.mk.daftar.feature.gold.resources.thndr_sell_context
@@ -295,6 +301,7 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
     val buy = state.kind == GoldTradeKind.BUY
     val held = state.heldGrams
     var pickingDate by remember { mutableStateOf(false) }
+    var choosingBuy by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         if (state.conflict) {
@@ -415,6 +422,23 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                 enabled = editable,
             )
         }
+        if (!buy) {
+            val chosen = state.compareBuy
+            DaftarSelectField(
+                label = stringResource(Res.string.thndr_compare_buy),
+                selectedText = chosen?.let { compareOptionText(it) },
+                onClick = { choosingBuy = true },
+                placeholder = stringResource(Res.string.thndr_compare_choose),
+                helper = when {
+                    state.compareInvalid -> stringResource(Res.string.thndr_compare_invalid)
+                    state.compareEmpty -> stringResource(Res.string.thndr_compare_empty)
+                    else -> null
+                },
+                invalid = state.compareInvalid,
+                enabled = editable && !state.compareEmpty,
+                expanded = choosingBuy,
+            )
+        }
         if (buy) {
             val cost = state.purchase
             ThndrFigureGroup {
@@ -467,12 +491,20 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                         ResultSign.Neutral -> Res.string.thndr_net_even
                     },
                 ),
+                fine = stringResource(Res.string.thndr_result_average_note),
             ) {
                 DaftarAmount(
                     amount = sale?.netProfit?.thndrSignedMoney(),
                     unit = if (sale == null) egp else "$egp · ${sale.profitPercent?.thndrSignedPercent() ?: "—"}%",
                     style = typography.heroAmount,
                     color = sign.color(),
+                )
+            }
+            state.comparison?.let { comparison ->
+                Text(
+                    text = comparisonText(comparison, state.draft.date, hidden = false, hiddenText = ""),
+                    style = typography.fineText,
+                    color = colors.muted,
                 )
             }
         }
@@ -493,6 +525,17 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                 onIntent(ThndrTradeIntent.DateChosen(picked))
             },
             onDismiss = { pickingDate = false },
+        )
+    }
+    if (choosingBuy) {
+        ThndrCompareSheet(
+            buys = state.eligibleBuys,
+            selectedId = state.compareBuy?.id,
+            onPick = { picked ->
+                choosingBuy = false
+                onIntent(ThndrTradeIntent.CompareBuyChosen(picked))
+            },
+            onDismiss = { choosingBuy = false },
         )
     }
     if (showInfo) ThndrInfoSheet(onDismiss = { showInfo = false })

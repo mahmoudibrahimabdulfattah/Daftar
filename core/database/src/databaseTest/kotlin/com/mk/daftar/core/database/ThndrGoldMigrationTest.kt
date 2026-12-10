@@ -87,7 +87,7 @@ class ThndrGoldMigrationTest {
         db.close()
 
         withRawConnection(path) { connection ->
-            assertEquals(5L, connection.scalarLong("PRAGMA user_version"))
+            assertEquals(6L, connection.scalarLong("PRAGMA user_version"))
             assertEquals(before, existingRows(connection), "existing rows are byte-identical")
             val triggers = connection.names("SELECT name FROM sqlite_master WHERE type = 'trigger'").toSet()
             assertEquals(true, triggers.containsAll(ValidationTriggersV5.triggerNames))
