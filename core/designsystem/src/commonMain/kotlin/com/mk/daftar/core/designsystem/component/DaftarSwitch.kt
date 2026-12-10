@@ -33,12 +33,7 @@ fun DaftarSwitch(
     style: Style = Style,
     enabled: Boolean = true,
 ) {
-    val colors = DaftarTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
-    val styleState = rememberUpdatedStyleState(interactionSource) {
-        it.isSelected = checked
-        it.isEnabled = enabled
-    }
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
@@ -53,18 +48,34 @@ fun DaftarSwitch(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        DaftarSwitchVisual(checked, enabled, interactionSource, style)
+    }
+}
+
+/** The track and thumb alone, for rows that own the tap. It carries no semantics of its own. */
+@Composable
+internal fun DaftarSwitchVisual(
+    checked: Boolean,
+    enabled: Boolean,
+    interactionSource: MutableInteractionSource,
+    style: Style = Style,
+) {
+    val colors = DaftarTheme.colors
+    val styleState = rememberUpdatedStyleState(interactionSource) {
+        it.isSelected = checked
+        it.isEnabled = enabled
+    }
+    Box(
+        modifier = Modifier
+            .size(width = 47.dp, height = 28.dp)
+            .styleable(styleState, DaftarStyles.switchTrack, style)
+            .focusRing(styleState.isFocused, DaftarTheme.shapes.pill, colors.gold),
+        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
         Box(
-            modifier = Modifier
-                .size(width = 47.dp, height = 28.dp)
-                .styleable(styleState, DaftarStyles.switchTrack, style)
-                .focusRing(styleState.isFocused, DaftarTheme.shapes.pill, colors.gold),
-            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-        ) {
-            Box(
-                Modifier
-                    .size(20.dp)
-                    .background(if (checked) colors.onPrimary else colors.surface, DaftarTheme.shapes.round),
-            )
-        }
+            Modifier
+                .size(20.dp)
+                .background(if (checked) colors.onPrimary else colors.surface, DaftarTheme.shapes.round),
+        )
     }
 }

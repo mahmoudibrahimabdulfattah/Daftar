@@ -172,3 +172,7 @@ mapping (`androidApp/build/outputs/mapping/release`), not a package-wide keep.
 - Arabic text: isolate numbers and units with LTR isolates (`⁦…⁩`), use plurals, write the brand «دفتر».
 - Follow Google's Android skills for edge-to-edge, adaptive layouts, Navigation 3 and security.
 - UI and UX decisions belong to the design lead. The approved design is `docs/design/daftar.html`; follow it exactly.
+- The owner-approved redesign (`docs/design/redesign-2027.html`) overrides it where they differ: little text, an icon
+  on every row and card, whole rows and cards as touch targets, 2–4 option choices as inline segments, and every screen
+  responsive from 320dp to desktop and readable at 200% font (no fixed text heights; trailing parts drop below titles).
+  New icons and illustrations come from the icon designer, never drawn ad hoc.

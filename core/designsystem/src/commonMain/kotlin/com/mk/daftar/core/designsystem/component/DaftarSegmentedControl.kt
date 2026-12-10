@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.style.Style
 import androidx.compose.foundation.style.rememberUpdatedStyleState
 import androidx.compose.foundation.style.styleable
@@ -21,7 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.theme.DaftarStyles
@@ -39,6 +43,7 @@ fun DaftarSegmentedControl(
     modifier: Modifier = Modifier,
     style: Style = Style,
     enabled: Boolean = true,
+    icons: List<ImageVector>? = null,
 ) {
     val colors = DaftarTheme.colors
     val styleState = rememberUpdatedStyleState(null) { it.isEnabled = enabled }
@@ -46,6 +51,7 @@ fun DaftarSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
+            .selectableGroup()
             .styleable(styleState, DaftarStyles.segmentedControl, style),
     ) {
         options.forEachIndexed { index, option ->
@@ -54,6 +60,7 @@ fun DaftarSegmentedControl(
             }
             DaftarSegment(
                 label = option,
+                icon = icons?.getOrNull(index),
                 selected = index == selectedIndex,
                 enabled = enabled,
                 onClick = { onSelect(index) },
@@ -63,7 +70,13 @@ fun DaftarSegmentedControl(
 }
 
 @Composable
-private fun RowScope.DaftarSegment(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun RowScope.DaftarSegment(
+    label: String,
+    icon: ImageVector?,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = DaftarTheme.colors
     val typography = DaftarTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
@@ -83,16 +96,26 @@ private fun RowScope.DaftarSegment(label: String, selected: Boolean, enabled: Bo
                 role = Role.RadioButton,
                 onClick = onClick,
             )
+            .semantics { if (icon != null) contentDescription = label }
             .styleable(styleState, DaftarStyles.segment)
             .focusRing(styleState.isFocused, RectangleShape, colors.gold),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = typography.segmentLabel.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            ),
-            color = if (selected) colors.primary else colors.ink,
-        )
+        if (icon != null) {
+            DaftarIcon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) colors.primary else colors.ink,
+                size = 18.dp,
+            )
+        } else {
+            Text(
+                text = label,
+                style = typography.segmentLabel.copy(
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                ),
+                color = if (selected) colors.primary else colors.ink,
+            )
+        }
     }
 }

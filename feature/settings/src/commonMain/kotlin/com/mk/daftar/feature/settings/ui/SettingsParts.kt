@@ -122,6 +122,20 @@ internal fun SectionTitle(text: String) {
     )
 }
 
+/** A small muted group label above a settings card, as in the design. It is still a heading for screen readers. */
+@Composable
+internal fun GroupLabel(text: String) {
+    Text(
+        text = text,
+        style = DaftarTheme.typography.fieldLabel,
+        color = DaftarTheme.colors.muted,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, end = 6.dp, top = DaftarSpacing.sm)
+            .semantics { heading() },
+    )
+}
+
 /** An inline note. Errors are announced as they appear; the text always carries the message, never the icon alone. */
 @Composable
 internal fun SettingsNote(
@@ -274,6 +288,12 @@ internal fun languageLabel(language: AppLanguage): String = stringResource(
         AppLanguage.EN -> Res.string.prefs_language_english
     },
 )
+
+/** The short segment label: the language written in its own script, as the design shows it. */
+internal fun languageShortLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> "\u0639"
+    AppLanguage.EN -> "EN"
+}
 
 @Composable
 internal fun timeoutLabel(timeout: InactivityTimeout): String = stringResource(

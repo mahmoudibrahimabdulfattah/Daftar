@@ -249,6 +249,132 @@ object DaftarIcons {
             "M5 3h9l5 5v13H5ZM14 3v5h5M15 13a3.5 3.5 0 1 0 0 3m0-6v3h-3",
         )
     }
+
+    val Globe: ImageVector by lazy {
+        lineIcon(
+            "Globe",
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z M8 12a4 9 0 1 0 8 0a4 9 0 1 0 -8 0Z M3 12h18",
+        )
+    }
+
+    val Sun: ImageVector by lazy {
+        lineIcon(
+            "Sun",
+            "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+        )
+    }
+
+    val Moon: ImageVector by lazy {
+        lineIcon(
+            "Moon",
+            "M20.5 13.5A9 9 0 0 1 10.5 3a9 9 0 1 0 10 10.5Z",
+        )
+    }
+
+    val ThemeAuto: ImageVector by lazy {
+        lineIcon(
+            "ThemeAuto",
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z M12 3v18m3-15v12m3-9v6",
+        )
+    }
+
+    val Key: ImageVector by lazy {
+        lineIcon(
+            "Key",
+            "M3 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z m10 11 10 10m-4-4 3-3m-6 0 3-3",
+        )
+    }
+
+    val Shield: ImageVector by lazy {
+        lineIcon(
+            "Shield",
+            "m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6Z",
+        )
+    }
+
+    val CloudUp: ImageVector by lazy {
+        lineIcon(
+            "CloudUp",
+            "M7 18H6a4 4 0 0 1-.5-8A6.5 6.5 0 0 1 18 8a5 5 0 0 1 0 10h-1M12 21V11m-3 3 3-3 3 3",
+        )
+    }
+
+    val Hourglass: ImageVector by lazy {
+        lineIcon(
+            "Hourglass",
+            "M5 3h14M5 21h14M7 3v3c0 3 3 4 5 6-2 2-5 3-5 6v3M17 3v3c0 3-3 4-5 6 2 2 5 3 5 6v3M9 6h6m-6 12h6",
+        )
+    }
+
+    val DoorLock: ImageVector by lazy {
+        lineIcon(
+            "DoorLock",
+            "M9 21H4V3h11v6M7 12h1 M13.5 15h6a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-6a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5Z M14 15v-2a2.5 2.5 0 0 1 5 0v2",
+        )
+    }
+
+    val TrendUp: ImageVector by lazy {
+        lineIcon(
+            "TrendUp",
+            "m4 17 6-6 4 3 6-7m-6 0h6v6",
+        )
+    }
+
+    val TrendDown: ImageVector by lazy {
+        lineIcon(
+            "TrendDown",
+            "m4 7 6 6 4-3 6 7m-6 0h6v-6",
+        )
+    }
+
+    val Chart: ImageVector by lazy {
+        lineIcon(
+            "Chart",
+            "M4 4v16h17M7 15l4-5 4 3 5-7",
+        )
+    }
+
+    val Pin: ImageVector by lazy {
+        lineIcon(
+            "Pin",
+            "M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z M5.35 12a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z M9.35 12a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z M13.35 12a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z M17.35 12a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        )
+    }
+
+    val Grid4: ImageVector by lazy {
+        lineIcon(
+            "Grid4",
+            "M4.5 3h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5Z M15.5 3h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5Z M4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5Z M15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5Z",
+        )
+    }
+
+    val ArrowForward: ImageVector by lazy {
+        lineIcon(
+            "ArrowForward",
+            "M4 12h16m-7-7 7 7-7 7",
+        )
+    }
+
+    val Zakat: ImageVector by lazy {
+        lineIcon(
+            "Zakat",
+            "M11.5 6a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z M3 12h3v8H3M6 13l3-3h3a2 2 0 0 1 0 4h-2m2 0h4l3-2a1.4 1.4 0 0 1 2 2l-5 5H6",
+        )
+    }
+
+    val Calculator: ImageVector by lazy {
+        lineIcon(
+            "Calculator",
+            "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z M8 7h8M8 12h1m6 0h1M8 16h1m6 0h1",
+        )
+    }
+
+    val Compare: ImageVector by lazy {
+        lineIcon(
+            "Compare",
+            "M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4",
+        )
+    }
 }
 
 private fun lineIcon(name: String, pathData: String): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)

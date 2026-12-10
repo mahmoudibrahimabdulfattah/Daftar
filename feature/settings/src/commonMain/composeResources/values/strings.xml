@@ -1,41 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_backup_heading">Backup &amp; restore</string>
-    <string name="settings_backup_title">Save a backup file</string>
-    <string name="settings_backup_subtitle">Separate password</string>
-    <string name="settings_backup_action">Save</string>
+    <string name="settings_backup_heading">Backup</string>
+    <string name="settings_backup_title">Save to a file</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_section_security">Security</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_pin_title">Daftar PIN</string>
-    <string name="settings_pin_body">Current PIN required to change</string>
+    <string name="settings_pin_title">PIN</string>
     <string name="settings_pin_change">Change</string>
-    <string name="settings_biometrics_title">Biometrics</string>
-    <string name="settings_biometrics_body">Unlock with device biometrics</string>
-    <string name="settings_biometrics_not_enrolled">No biometric is enrolled on this device. Add one in device settings, then come back.</string>
-    <string name="settings_biometrics_unavailable">Biometrics are unavailable right now. You can open your data with your PIN.</string>
-    <string name="settings_biometrics_invalidated">Device enrollment changed. Enter your Daftar PIN and enable biometrics again.</string>
-    <string name="settings_lock_title">Lock on background</string>
-    <string name="settings_lock_body">Always immediate</string>
-    <string name="settings_lock_value">On</string>
-    <string name="settings_timeout_title">Inactivity timeout</string>
-    <string name="settings_timeout_body">While app is foregrounded</string>
+    <string name="settings_biometrics_title">Fingerprint</string>
+    <string name="settings_biometrics_not_enrolled">Enrol a fingerprint on the device first</string>
+    <string name="settings_biometrics_unavailable">Fingerprint isn\'t available now, use your PIN</string>
+    <string name="settings_biometrics_invalidated">Fingerprints changed, turn it on again with your PIN</string>
+    <string name="settings_timeout_title">Auto-lock</string>
     <string name="settings_theme_title">Theme</string>
-    <string name="settings_theme_body">System by default</string>
     <string name="settings_language_title">Language</string>
-    <string name="settings_language_body">Digits 0–9</string>
     <string name="settings_about_open">Open</string>
-    <string name="settings_about_title">About Daftar</string>
-    <string name="settings_about_body">Version ⁦%1$s⁩</string>
-    <string name="settings_footer">Records encrypted on device · optional encrypted cloud backups</string>
-    <string name="settings_privacy_title">Privacy policy</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_footer">Everything is encrypted on your device</string>
+    <string name="settings_privacy_title">Privacy</string>
     <string name="settings_privacy_body">How we use data</string>
-    <string name="settings_unavailable">Security settings are unavailable right now.</string>
 
     <string name="prefs_title">Preferences</string>
-    <string name="prefs_theme_system">System</string>
+    <string name="prefs_theme_system">Auto</string>
     <string name="prefs_theme_light">Light</string>
     <string name="prefs_theme_dark">Dark</string>
     <string name="prefs_language_arabic">العربية</string>
@@ -104,9 +92,7 @@
     <string name="about_local">Records encrypted on device · optional encrypted cloud backups</string>
     <string name="about_delete_title">Cloud account deletion information</string>
     <string name="about_delete_body">Ways to delete your account and cloud backups</string>
-    <string name="settings_cloud_title">Backups on Google</string>
-    <string name="settings_cloud_subtitle">Google, optional, encrypted</string>
-    <string name="settings_cloud_action">Open</string>
+    <string name="settings_cloud_title">Google auto backup</string>
     <string name="rk_title">Recovery key</string>
     <string name="rk_intro_heading">Protect your notebook from a forgotten PIN</string>
     <string name="rk_intro_body">A recovery key is a 32-character code. If you forget your Daftar PIN, enter it on this phone and choose a new PIN; your data stays as it is.</string>
@@ -130,9 +116,8 @@
     <string name="rk_done_body">Keep the paper safe. You need it if you forget your Daftar PIN, or the password of a backup made after you set up the key.</string>
     <string name="rk_done">Done</string>
     <string name="settings_recovery_title">Recovery key</string>
-    <string name="settings_recovery_body">To recover your notebook if you forget your PIN.</string>
-    <string name="settings_recovery_on">Set up</string>
-    <string name="settings_recovery_off">Not set up</string>
+    <string name="settings_recovery_on">Set</string>
+    <string name="settings_recovery_off">Not set</string>
     <string name="rk_copy">Copy the key</string>
     <string name="rk_copied">Copied. Paste it where you keep it safe; it is cleared from the clipboard in a minute.</string>
     <string name="pin_memory_title">Not enough memory</string>
@@ -140,9 +125,7 @@
     <string name="pin_memory_context">Your PIN has not been changed.</string>
     <string name="pin_memory_try_again">Try again</string>
     <string name="pin_memory_cancel">Cancel</string>
-    <string name="settings_restore_title">Restore data</string>
-    <string name="settings_restore_subtitle">From Google or a file</string>
-    <string name="settings_restore_action">Restore</string>
+    <string name="settings_restore_title">Restore</string>
     <string name="settings_restore_confirm_title">Restoring replaces your current data</string>
     <string name="settings_restore_confirm_body">The restored backup replaces every record in your current notebook, with no merge. We recommend saving a backup of your data first.</string>
     <string name="settings_restore_confirm_note">Daftar will lock, then open the restore screen.</string>
@@ -178,4 +161,7 @@
     <string name="autosetup_error_memory">There is not enough memory to set this up. Close other apps and try again.</string>
     <string name="autosetup_error_locked">The vault locked. Unlock it and try again.</string>
     <string name="autosetup_error_failed">Automatic backup could not be set up. Nothing was changed.</string>
+    <string name="settings_auto_uploading">Uploading</string>
+    <string name="settings_auto_waiting">Waiting</string>
+    <string name="settings_auto_attention">Needs attention</string>
 </resources>
