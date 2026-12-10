@@ -69,17 +69,13 @@ import com.mk.daftar.feature.banks.resources.Res
 import com.mk.daftar.feature.banks.resources.bank_add_title
 import com.mk.daftar.feature.banks.resources.bank_blocked_message
 import com.mk.daftar.feature.banks.resources.bank_blocked_title
-import com.mk.daftar.feature.banks.resources.bank_change_identity
 import com.mk.daftar.feature.banks.resources.bank_delete
 import com.mk.daftar.feature.banks.resources.bank_display_name
 import com.mk.daftar.feature.banks.resources.bank_edit_title
-import com.mk.daftar.feature.banks.resources.bank_form_heading
-import com.mk.daftar.feature.banks.resources.bank_form_message
 import com.mk.daftar.feature.banks.resources.bank_identity_custom
 import com.mk.daftar.feature.banks.resources.bank_name_empty_preview
 import com.mk.daftar.feature.banks.resources.bank_name_label
 import com.mk.daftar.feature.banks.resources.bank_name_long
-import com.mk.daftar.feature.banks.resources.bank_name_preview
 import com.mk.daftar.feature.banks.resources.bank_name_required
 import com.mk.daftar.feature.banks.resources.bank_no_numbers
 import com.mk.daftar.feature.banks.resources.bank_review_accounts
@@ -100,6 +96,7 @@ import com.mk.daftar.feature.banks.resources.confirm_discard_title
 import com.mk.daftar.feature.banks.resources.confirm_keep
 import com.mk.daftar.feature.banks.resources.conflict_message
 import com.mk.daftar.feature.banks.resources.conflict_reload
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -269,19 +266,6 @@ private fun BankForm(state: BankEditorUiState, editable: Boolean, onIntent: (Ban
                 onBackToEditing = { onIntent(BankEditorIntent.DismissFailure) },
             )
         }
-        if (state.isNew) {
-            Text(
-                text = stringResource(Res.string.bank_form_heading),
-                style = DaftarTheme.typography.screenHeading,
-                color = DaftarTheme.colors.ink,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
-            Text(
-                text = stringResource(Res.string.bank_form_message),
-                style = DaftarTheme.typography.fineText,
-                color = DaftarTheme.colors.muted,
-            )
-        }
         BankIdentityRow(state = state, editable = editable, onIntent = onIntent)
         val error = state.nameError.takeIf { state.attempted }
         DaftarTextField(
@@ -297,10 +281,9 @@ private fun BankForm(state: BankEditorUiState, editable: Boolean, onIntent: (Ban
         val preview = state.draft.nameText.trim()
         DaftarLedgerRow(
             title = preview.ifEmpty { stringResource(Res.string.bank_name_empty_preview) },
-            subtitle = stringResource(Res.string.bank_name_preview),
             leading = { DaftarBankTile(mark = bankMarkFor(state.institutionId)) },
         )
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Shield) {
             Text(stringResource(Res.string.bank_no_numbers))
         }
         if (!state.isNew) {
@@ -329,14 +312,12 @@ private fun BankIdentityRow(state: BankEditorUiState, editable: Boolean, onInten
         title = institution?.let { BankDirectory.localizedName(it, language) }
             ?: stringResource(Res.string.bank_identity_custom),
         leading = { DaftarBankTile(mark = bankMarkFor(state.institutionId)) },
+        onClick = if (editable) {
+            { onIntent(BankEditorIntent.OpenPicker) }
+        } else {
+            null
+        },
     )
-    DaftarTextButton(
-        onClick = { onIntent(BankEditorIntent.OpenPicker) },
-        fullWidth = true,
-        enabled = editable,
-    ) {
-        Text(stringResource(Res.string.bank_change_identity))
-    }
     if (state.institutionId != null) {
         DaftarTextButton(
             onClick = { onIntent(BankEditorIntent.PickOther) },

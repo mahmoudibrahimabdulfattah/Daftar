@@ -49,6 +49,10 @@ sealed interface DaftarSettingTrailing {
     /** A value that opens another screen or action, such as "Change"; the whole row is the target. */
     data class Link(val text: String, val onClick: () -> Unit) : DaftarSettingTrailing
 
+    /** A separate 48dp icon button for an action on the row itself (such as delete); the row is not a target. */
+    data class Action(val icon: ImageVector, val contentDescription: String, val onClick: () -> Unit) :
+        DaftarSettingTrailing
+
     /** Only a chevron: the row opens another screen. */
     data class Chevron(val onClick: () -> Unit) : DaftarSettingTrailing
 
@@ -73,6 +77,8 @@ sealed interface DaftarSettingTrailing {
         val selectedIndex: Int,
         val onSelect: (Int) -> Unit,
         val icons: List<ImageVector>? = null,
+        /** Labels that are long words: the choice takes the full row width, under the title, instead of icon width. */
+        val fullWidth: Boolean = false,
     ) : DaftarSettingTrailing
 }
 
@@ -186,6 +192,12 @@ private fun SettingTrailingContent(
 
         is DaftarSettingTrailing.Chevron -> RowChevron()
 
+        is DaftarSettingTrailing.Action -> DaftarIconButton(
+            onClick = trailing.onClick,
+            icon = trailing.icon,
+            contentDescription = trailing.contentDescription,
+        )
+
         is DaftarSettingTrailing.Tag -> Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -201,7 +213,11 @@ private fun SettingTrailingContent(
             selectedIndex = trailing.selectedIndex,
             onSelect = trailing.onSelect,
             icons = trailing.icons,
-            modifier = Modifier.width((trailing.options.size * 52 * max(1f, fontScale)).dp),
+            modifier = if (trailing.fullWidth) {
+                Modifier.fillMaxWidth()
+            } else {
+                Modifier.width((trailing.options.size * 52 * max(1f, fontScale)).dp)
+            },
         )
     }
 }

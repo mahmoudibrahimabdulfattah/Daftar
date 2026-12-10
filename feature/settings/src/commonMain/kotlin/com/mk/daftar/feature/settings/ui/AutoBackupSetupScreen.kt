@@ -45,7 +45,6 @@ import com.mk.daftar.feature.settings.resources.autosetup_error_throttled
 import com.mk.daftar.feature.settings.resources.autosetup_existing
 import com.mk.daftar.feature.settings.resources.autosetup_existing_auto
 import com.mk.daftar.feature.settings.resources.autosetup_intro
-import com.mk.daftar.feature.settings.resources.autosetup_intro_delay
 import com.mk.daftar.feature.settings.resources.autosetup_password_hint
 import com.mk.daftar.feature.settings.resources.autosetup_password_invalid
 import com.mk.daftar.feature.settings.resources.autosetup_password_label
@@ -114,16 +113,19 @@ private fun FormStep(state: AutoBackupSetupUiState, onIntent: (AutoBackupSetupIn
             style = DaftarTheme.typography.supportingBody,
             color = colors.ink,
         )
-        Text(
-            text = stringResource(Res.string.autosetup_intro_delay),
-            style = DaftarTheme.typography.supportingBody,
-            color = colors.muted,
-        )
         if (state.hasOtherBackups) {
-            SettingsNote(message = stringResource(Res.string.autosetup_existing), tone = DaftarNoteTone.Warning)
+            SettingsNote(
+                message = stringResource(Res.string.autosetup_existing),
+                tone = DaftarNoteTone.Warning,
+                icon = DaftarIcons.Alert,
+            )
         }
         if (state.replaced != null) {
-            SettingsNote(message = stringResource(Res.string.autosetup_existing_auto), tone = DaftarNoteTone.Warning)
+            SettingsNote(
+                message = stringResource(Res.string.autosetup_existing_auto),
+                tone = DaftarNoteTone.Warning,
+                icon = DaftarIcons.Alert,
+            )
         }
         setupErrorMessage(state.error)?.let {
             SettingsNote(message = it, tone = DaftarNoteTone.Error, icon = DaftarIcons.Alert)
@@ -144,7 +146,11 @@ private fun FormStep(state: AutoBackupSetupUiState, onIntent: (AutoBackupSetupIn
             helper = if (state.confirmMismatch) stringResource(Res.string.autosetup_confirm_mismatch) else null,
             invalid = state.confirmMismatch,
         )
-        SettingsNote(message = stringResource(Res.string.autosetup_password_warning), tone = DaftarNoteTone.Warning)
+        SettingsNote(
+            message = stringResource(Res.string.autosetup_password_warning),
+            tone = DaftarNoteTone.Warning,
+            icon = DaftarIcons.Alert,
+        )
         PrimaryButton(
             onClick = { onIntent(AutoBackupSetupIntent.Continue) },
             enabled = state.existing != null,

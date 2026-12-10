@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prices_title">Prices</string>
-    <string name="prices_heading">Merchant quotes</string>
-    <string name="prices_unit">EGP per gram · sources below</string>
+    <string name="prices_unit">EGP per gram</string>
     <string name="prices_col_karat">Karat</string>
     <string name="prices_col_sell">Sells to you</string>
     <string name="prices_col_buy">Buys from you</string>
-    <string name="prices_sell_note">“Sells to you” is used in your asset value. It is not a liquidation price.</string>
+    <string name="prices_sell_note">“Sells to you” values your assets. It is not a liquidation price.</string>
     <string name="prices_refresh">Refresh</string>
     <string name="prices_refreshing">Refreshing prices</string>
     <string name="prices_manual_entry">Enter manual quote</string>
@@ -45,15 +44,15 @@
     <string name="prices_month_11">November</string>
     <string name="prices_month_12">December</string>
     <string name="prices_notice_partial">Some prices updated. The rest kept their last saved value.</string>
-    <string name="prices_notice_rate_limited">The price source is limiting requests for now. Try again later. The last success time is unchanged.</string>
-    <string name="prices_notice_invalid">The price source returned data Daftar could not verify. Prices were not updated.</string>
+    <string name="prices_notice_rate_limited">The price source is limiting requests. Try again later.</string>
+    <string name="prices_notice_invalid">The source returned data Daftar could not verify. Prices were not updated.</string>
     <string name="prices_notice_offline">Could not reach the price sources. Showing the last saved prices.</string>
     <string name="prices_notice_missing">The source did not include some prices. They kept their previous values.</string>
     <string name="prices_notice_failed">Could not refresh prices. The last success time is unchanged.</string>
     <string name="prices_stale_title">Last available quote</string>
-    <string name="prices_stale_message">The last successful timestamp is unchanged; a refresh attempt does not make it fresh.</string>
+    <string name="prices_stale_message">A refresh attempt does not make the last price fresh.</string>
     <string name="prices_missing_title">Valuation incomplete</string>
-    <string name="prices_missing_message">Your holdings are still here; we do not value them at zero.</string>
+    <string name="prices_missing_message">Your holdings are kept, never valued at zero.</string>
     <string name="prices_missing_karat">%1$s quote unavailable</string>
     <string name="prices_missing_usd">USD quote unavailable</string>
     <string name="prices_missing_available">Available subtotal</string>
@@ -72,12 +71,11 @@
     <string name="prices_xau_formula">XAU USD/troy oz × EGP/USD × karat/24 ÷ 31.1034768. It excludes the local market premium.</string>
     <string name="prices_xau_rule">No number appears without a sourced, timestamped global quote.</string>
     <string name="manual_title">Manual override</string>
-    <string name="manual_intro">A manual value takes priority until you switch back to the source.</string>
+    <string name="manual_intro">A manual value overrides the source until you switch back.</string>
     <string name="manual_quote">Quote</string>
     <string name="manual_value">Value · EGP</string>
     <string name="manual_value_helper">Greater than zero</string>
     <string name="manual_note">Source or note</string>
-    <string name="manual_timestamp">Entry time is saved with the quote.</string>
     <string name="manual_save">Use manual quote</string>
     <string name="manual_saving">Saving…</string>
     <string name="manual_unpin">Return to source price</string>
@@ -91,7 +89,7 @@
     <string name="manual_discard">Discard</string>
     <string name="manual_keep_editing">Keep editing</string>
     <string name="manual_source_price">Source price %1$s</string>
-    <string name="manual_source_none">No source price right now. The manual value stays as the last resort.</string>
+    <string name="manual_source_none">No source price now. The manual value stays as a fallback.</string>
     <string name="manual_unpinned_note">This value is a fallback. The source price comes first.</string>
     <string name="manual_conflict">This quote changed elsewhere. Review the value, then reload.</string>
     <string name="manual_reload">Reload</string>

@@ -37,7 +37,6 @@ import com.mk.daftar.feature.journal.JournalPhase
 import com.mk.daftar.feature.journal.JournalUiState
 import com.mk.daftar.feature.journal.JournalViewModel
 import com.mk.daftar.feature.journal.resources.Res
-import com.mk.daftar.feature.journal.resources.journal_heading
 import com.mk.daftar.feature.journal.resources.journal_ledger
 import com.mk.daftar.feature.journal.resources.journal_load_failed_message
 import com.mk.daftar.feature.journal.resources.journal_load_failed_title
@@ -45,7 +44,6 @@ import com.mk.daftar.feature.journal.resources.journal_notes
 import com.mk.daftar.feature.journal.resources.journal_notes_count
 import com.mk.daftar.feature.journal.resources.journal_title
 import com.mk.daftar.feature.journal.resources.journal_zakat_calculator
-import com.mk.daftar.feature.journal.resources.journal_zakat_calculator_help
 import com.mk.daftar.feature.journal.resources.journal_zakat_review
 import com.mk.daftar.feature.journal.resources.zakat_due_count
 import com.mk.daftar.feature.journal.resources.zakat_reminder
@@ -85,12 +83,6 @@ fun JournalContent(state: JournalUiState, onIntent: (JournalIntent) -> Unit, mod
                 )
             },
         ) {
-            Text(
-                text = stringResource(Res.string.journal_heading),
-                style = typography.screenHeading,
-                color = colors.ink,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
             when (state.phase) {
                 JournalPhase.Loading -> DaftarSkeleton(size = DaftarSkeletonSize.Big)
 
@@ -109,14 +101,13 @@ fun JournalContent(state: JournalUiState, onIntent: (JournalIntent) -> Unit, mod
                         DaftarLedgerRow(
                             title = stringResource(Res.string.journal_zakat_review),
                             subtitle = reviewSubtitle(state.dueYears),
-                            icon = DaftarIcons.Heart,
+                            icon = DaftarIcons.Zakat,
                             onClick = { onIntent(JournalIntent.OpenReview) },
                         )
                     }
                     DaftarLedgerRow(
                         title = stringResource(Res.string.journal_zakat_calculator),
-                        subtitle = stringResource(Res.string.journal_zakat_calculator_help),
-                        icon = DaftarIcons.Heart,
+                        icon = DaftarIcons.Calculator,
                         onClick = { onIntent(JournalIntent.OpenCalculator) },
                     )
                     DaftarLedgerRow(
@@ -129,7 +120,7 @@ fun JournalContent(state: JournalUiState, onIntent: (JournalIntent) -> Unit, mod
                         icon = DaftarIcons.Note,
                         onClick = { onIntent(JournalIntent.OpenNotes) },
                     )
-                    DaftarNotePanel(modifier = Modifier.padding(top = DaftarSpacing.xs)) {
+                    DaftarNotePanel(modifier = Modifier.padding(top = DaftarSpacing.xs), icon = DaftarIcons.Info) {
                         Text(stringResource(Res.string.journal_ledger))
                     }
                 }

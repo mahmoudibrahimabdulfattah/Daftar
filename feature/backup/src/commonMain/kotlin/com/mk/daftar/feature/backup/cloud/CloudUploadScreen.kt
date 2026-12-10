@@ -30,6 +30,7 @@ import com.mk.daftar.core.designsystem.component.DaftarResultTone
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -189,11 +190,7 @@ private fun PasswordBody(state: CloudUploadUiState, onIntent: (CloudUploadIntent
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         val colors = DaftarTheme.colors
         Spacer(Modifier.height(DaftarSpacing.sm))
-        Text(
-            text = stringResource(Res.string.cloud_upload_retention),
-            style = DaftarTheme.typography.supportingBody,
-            color = colors.ink,
-        )
+        DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.cloud_upload_retention)) }
         DaftarTextField(
             value = state.password,
             onValueChange = { onIntent(CloudUploadIntent.PasswordChanged(it)) },
@@ -210,7 +207,7 @@ private fun PasswordBody(state: CloudUploadUiState, onIntent: (CloudUploadIntent
             helper = if (state.confirmMismatch) stringResource(Res.string.backup_confirm_mismatch) else null,
             invalid = state.confirmMismatch,
         )
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
             Text(
                 text = stringResource(Res.string.backup_password_warning),
                 style = DaftarTheme.typography.supportingBody,

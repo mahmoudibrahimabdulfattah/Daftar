@@ -33,6 +33,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -77,7 +78,6 @@ import com.mk.daftar.feature.prices.resources.manual_save
 import com.mk.daftar.feature.prices.resources.manual_saving
 import com.mk.daftar.feature.prices.resources.manual_source_none
 import com.mk.daftar.feature.prices.resources.manual_source_price
-import com.mk.daftar.feature.prices.resources.manual_timestamp
 import com.mk.daftar.feature.prices.resources.manual_title
 import com.mk.daftar.feature.prices.resources.manual_unknown
 import com.mk.daftar.feature.prices.resources.manual_unpin
@@ -173,7 +173,7 @@ fun ManualQuoteContent(
 @Composable
 private fun EditorBody(state: ManualQuoteUiState, onIntent: (ManualQuoteIntent) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
             Text(stringResource(Res.string.manual_intro))
         }
         Spacer(Modifier.height(DaftarSpacing.md))
@@ -236,11 +236,6 @@ private fun EditorBody(state: ManualQuoteUiState, onIntent: (ManualQuoteIntent) 
             enabled = !state.busy && key != null,
         )
         Spacer(Modifier.height(DaftarSpacing.xs))
-        Text(
-            stringResource(Res.string.manual_timestamp),
-            style = DaftarTheme.typography.fineText,
-            color = DaftarTheme.colors.muted,
-        )
         Spacer(Modifier.height(DaftarSpacing.md))
         if (state.conflict) {
             DaftarNotePanel(tone = DaftarNoteTone.Warning) {

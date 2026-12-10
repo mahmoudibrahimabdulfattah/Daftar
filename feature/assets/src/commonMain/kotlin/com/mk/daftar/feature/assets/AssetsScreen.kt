@@ -62,7 +62,6 @@ import com.mk.daftar.feature.assets.resources.assets_refreshing
 import com.mk.daftar.feature.assets.resources.assets_show_values
 import com.mk.daftar.feature.assets.resources.assets_state_hidden
 import com.mk.daftar.feature.assets.resources.assets_state_visible
-import com.mk.daftar.feature.assets.resources.assets_subtitle
 import com.mk.daftar.feature.assets.resources.assets_title
 import com.mk.daftar.feature.assets.resources.unit_egp_short
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +84,6 @@ fun AssetsScreen(modifier: Modifier = Modifier) {
 /** The approved overview layout. It renders [state] only, so the screenshot host can show every state. */
 @Composable
 fun AssetsContent(state: AssetsUiState, onIntent: (AssetsIntent) -> Unit, modifier: Modifier = Modifier) {
-    val colors = DaftarTheme.colors
     val hidden = state.valuesHidden
     val label = stringResource(if (hidden) Res.string.assets_show_values else Res.string.assets_hide_values)
     val stateLabel = stringResource(if (hidden) Res.string.assets_state_hidden else Res.string.assets_state_visible)
@@ -124,11 +122,6 @@ fun AssetsContent(state: AssetsUiState, onIntent: (AssetsIntent) -> Unit, modifi
                     .padding(bottom = DaftarSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
-                Text(
-                    text = stringResource(Res.string.assets_subtitle),
-                    style = DaftarTheme.typography.supportingBody,
-                    color = colors.muted,
-                )
                 when (val load = state.load) {
                     AssetsLoad.Loading -> DaftarSkeleton()
 
@@ -144,11 +137,11 @@ fun AssetsContent(state: AssetsUiState, onIntent: (AssetsIntent) -> Unit, modifi
                     )
                 }
                 if (hidden) {
-                    DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                    DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.EyeOff) {
                         Text(stringResource(Res.string.assets_hidden_note))
                     }
                 }
-                DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
                     Text(stringResource(Res.string.assets_note_manual))
                 }
             }
@@ -167,7 +160,7 @@ private fun AssetsRows(
     val noRecords = stringResource(Res.string.assets_no_records)
     val unit = stringResource(Res.string.unit_egp_short)
     if (figures.incomplete) {
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
             Text(stringResource(Res.string.assets_incomplete))
         }
     }

@@ -55,7 +55,6 @@ import com.mk.daftar.feature.settings.resources.pin_memory_try_again
 import com.mk.daftar.feature.settings.resources.pin_mismatch
 import com.mk.daftar.feature.settings.resources.pin_new_heading
 import com.mk.daftar.feature.settings.resources.pin_new_label
-import com.mk.daftar.feature.settings.resources.pin_new_note
 import com.mk.daftar.feature.settings.resources.pin_new_note_biometrics
 import com.mk.daftar.feature.settings.resources.pin_saving
 import com.mk.daftar.feature.settings.resources.pin_title
@@ -166,8 +165,7 @@ private fun NewPinStep(state: ChangePinUiState, onIntent: (ChangePinIntent) -> U
             enabled = state.inputEnabled,
             invalid = false,
         )
-        SettingsNote(message = stringResource(Res.string.pin_new_note))
-        SettingsNote(message = stringResource(Res.string.pin_new_note_biometrics))
+        SettingsNote(message = stringResource(Res.string.pin_new_note_biometrics), icon = DaftarIcons.Info)
         KeypadAndContinue(state = state, onIntent = onIntent, label = stringResource(Res.string.pin_continue))
     }
 }

@@ -192,7 +192,7 @@ fun BankDetailContent(
                                 )
                             }
                             if (state.accounts.any { it.currency == Currency.USD }) {
-                                DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                                DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
                                     Text(stringResource(Res.string.banks_conversion_note))
                                 }
                             }

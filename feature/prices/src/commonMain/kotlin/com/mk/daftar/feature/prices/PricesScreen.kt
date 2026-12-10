@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarAmount
 import com.mk.daftar.core.designsystem.component.DaftarIconButton
+import com.mk.daftar.core.designsystem.component.DaftarLedgerRow
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarSkeleton
@@ -80,7 +81,6 @@ import com.mk.daftar.feature.prices.resources.prices_enter_karat
 import com.mk.daftar.feature.prices.resources.prices_enter_usd
 import com.mk.daftar.feature.prices.resources.prices_form_bar
 import com.mk.daftar.feature.prices.resources.prices_form_jewelry
-import com.mk.daftar.feature.prices.resources.prices_heading
 import com.mk.daftar.feature.prices.resources.prices_hidden
 import com.mk.daftar.feature.prices.resources.prices_load_failed
 import com.mk.daftar.feature.prices.resources.prices_manual_entry
@@ -132,10 +132,6 @@ import com.mk.daftar.feature.prices.resources.prices_unit
 import com.mk.daftar.feature.prices.resources.prices_unit_short
 import com.mk.daftar.feature.prices.resources.prices_usd_heading
 import com.mk.daftar.feature.prices.resources.prices_usd_unit
-import com.mk.daftar.feature.prices.resources.prices_xau_formula
-import com.mk.daftar.feature.prices.resources.prices_xau_rule
-import com.mk.daftar.feature.prices.resources.prices_xau_tag
-import com.mk.daftar.feature.prices.resources.prices_xau_title
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -232,12 +228,6 @@ private fun PricesBody(board: PricesBoard, state: PricesUiState, onIntent: (Pric
     Column(modifier = Modifier.fillMaxWidth()) {
         val colors = DaftarTheme.colors
         Spacer(Modifier.height(DaftarSpacing.sm))
-        Text(
-            stringResource(Res.string.prices_heading),
-            style = DaftarTheme.typography.screenHeading,
-            color = colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
         Text(stringResource(Res.string.prices_unit), style = DaftarTheme.typography.fineText, color = colors.muted)
         Spacer(Modifier.height(DaftarSpacing.sm))
         RefreshStatus(refreshing = state.refreshing, notice = state.notice)
@@ -252,7 +242,7 @@ private fun PricesBody(board: PricesBoard, state: PricesUiState, onIntent: (Pric
         Spacer(Modifier.height(DaftarSpacing.md))
         MerchantTable(rows = board.karats)
         Spacer(Modifier.height(DaftarSpacing.sm))
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
             Text(stringResource(Res.string.prices_sell_note))
         }
         Spacer(Modifier.height(DaftarSpacing.lg))
@@ -260,12 +250,11 @@ private fun PricesBody(board: PricesBoard, state: PricesUiState, onIntent: (Pric
         Spacer(Modifier.height(DaftarSpacing.lg))
         UsdSection(usd = board.usd, source = board.usdSource)
         Spacer(Modifier.height(DaftarSpacing.lg))
-        OutlineButton(
+        DaftarLedgerRow(
+            title = stringResource(Res.string.prices_manual_entry),
+            icon = DaftarIcons.Edit,
             onClick = { onIntent(PricesIntent.OpenManual(ManualQuoteRoute(null))) },
-            fullWidth = true,
-        ) {
-            Text(stringResource(Res.string.prices_manual_entry))
-        }
+        )
     }
 }
 
@@ -298,7 +287,7 @@ private fun MissingPanel(board: PricesBoard, valuesHidden: Boolean, onIntent: (P
     val colors = DaftarTheme.colors
     val details = board.details
     val first = board.missing.first()
-    DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+    DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
         Text(
             stringResource(Res.string.prices_missing_title),
             style = DaftarTheme.typography.smallHeading,
@@ -366,7 +355,7 @@ private fun MissingPanel(board: PricesBoard, valuesHidden: Boolean, onIntent: (P
 @Composable
 private fun StalePanel(staleKey: QuoteKey, onIntent: (PricesIntent) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Clock) {
             Text(
                 stringResource(Res.string.prices_stale_title),
                 style = DaftarTheme.typography.smallHeading,

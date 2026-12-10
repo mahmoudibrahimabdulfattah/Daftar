@@ -60,9 +60,7 @@ import com.mk.daftar.feature.gold.editor.GoldWeightError
 import com.mk.daftar.feature.gold.resources.Res
 import com.mk.daftar.feature.gold.resources.gold_add_holding
 import com.mk.daftar.feature.gold.resources.gold_add_title
-import com.mk.daftar.feature.gold.resources.gold_back_to_editing
 import com.mk.daftar.feature.gold.resources.gold_bars
-import com.mk.daftar.feature.gold.resources.gold_cancel
 import com.mk.daftar.feature.gold.resources.gold_confirm_delete_action
 import com.mk.daftar.feature.gold.resources.gold_confirm_delete_cancel
 import com.mk.daftar.feature.gold.resources.gold_confirm_delete_message
@@ -77,7 +75,6 @@ import com.mk.daftar.feature.gold.resources.gold_edit_bar_title
 import com.mk.daftar.feature.gold.resources.gold_edit_title
 import com.mk.daftar.feature.gold.resources.gold_fees_notice
 import com.mk.daftar.feature.gold.resources.gold_form_field
-import com.mk.daftar.feature.gold.resources.gold_intro
 import com.mk.daftar.feature.gold.resources.gold_jewelry
 import com.mk.daftar.feature.gold.resources.gold_karat_field
 import com.mk.daftar.feature.gold.resources.gold_karat_label
@@ -312,7 +309,6 @@ private fun GoldEditorForm(state: GoldEditorUiState, editable: Boolean, onIntent
                 color = colors.muted,
             )
         }
-        Text(text = stringResource(Res.string.gold_intro), style = typography.fineText, color = colors.muted)
         Text(text = stringResource(Res.string.gold_karat_field), style = typography.fineText, color = colors.muted)
         val karats = GoldKarat.entries
         DaftarSegmentedControl(

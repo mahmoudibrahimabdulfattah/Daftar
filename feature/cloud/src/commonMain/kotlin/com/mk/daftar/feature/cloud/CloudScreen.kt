@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarConfirmationContent
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
 import com.mk.daftar.core.designsystem.component.DaftarStatusTag
@@ -34,6 +36,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -71,7 +74,6 @@ import com.mk.daftar.feature.cloud.resources.cloud_auto_preparing
 import com.mk.daftar.feature.cloud.resources.cloud_auto_quota
 import com.mk.daftar.feature.cloud.resources.cloud_auto_setup
 import com.mk.daftar.feature.cloud.resources.cloud_auto_sign_in
-import com.mk.daftar.feature.cloud.resources.cloud_auto_stop_note
 import com.mk.daftar.feature.cloud.resources.cloud_auto_tag
 import com.mk.daftar.feature.cloud.resources.cloud_auto_take_over
 import com.mk.daftar.feature.cloud.resources.cloud_auto_title
@@ -85,6 +87,7 @@ import com.mk.daftar.feature.cloud.resources.cloud_date_unknown
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account_confirm
 import com.mk.daftar.feature.cloud.resources.cloud_delete_auto_confirm
+import com.mk.daftar.feature.cloud.resources.cloud_delete_short
 import com.mk.daftar.feature.cloud.resources.cloud_delete_version
 import com.mk.daftar.feature.cloud.resources.cloud_delete_version_confirm
 import com.mk.daftar.feature.cloud.resources.cloud_deleted_partial
@@ -97,7 +100,6 @@ import com.mk.daftar.feature.cloud.resources.cloud_finish_deletion
 import com.mk.daftar.feature.cloud.resources.cloud_intro
 import com.mk.daftar.feature.cloud.resources.cloud_latest
 import com.mk.daftar.feature.cloud.resources.cloud_loading
-import com.mk.daftar.feature.cloud.resources.cloud_manual_note
 import com.mk.daftar.feature.cloud.resources.cloud_manual_title
 import com.mk.daftar.feature.cloud.resources.cloud_offline
 import com.mk.daftar.feature.cloud.resources.cloud_quota
@@ -206,7 +208,7 @@ fun CloudContent(
 @Composable
 private fun CloudBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
     when (state.view) {
-        CloudView.Unavailable -> DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        CloudView.Unavailable -> DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
             Text(
                 text = stringResource(Res.string.cloud_unavailable),
                 style = DaftarTheme.typography.supportingBody,
@@ -272,8 +274,7 @@ private fun EmptyBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
         if (state.confirmAccountDelete) AccountConfirmation(onIntent)
         if (state.canUpload) {
             AutoBackupSection(state, onIntent)
-            IntroText(stringResource(Res.string.cloud_retention))
-            IntroText(stringResource(Res.string.cloud_manual_note))
+            RetentionNote()
             PrimaryButton(
                 onClick = { onIntent(CloudIntent.OpenUpload) },
                 fullWidth = true,
@@ -293,8 +294,7 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
         if (state.confirmAccountDelete) AccountConfirmation(onIntent)
         if (state.canUpload) {
             AutoBackupSection(state, onIntent)
-            IntroText(stringResource(Res.string.cloud_retention))
-            IntroText(stringResource(Res.string.cloud_manual_note))
+            RetentionNote()
         }
         if (state.canRestore) {
             IntroText(stringResource(Res.string.cloud_recovery_note))
@@ -324,57 +324,47 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
 @Composable
 private fun VersionRow(version: CloudBackupVersion, state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
     val kibibytes = ((version.size + KIBIBYTE - 1) / KIBIBYTE).toString()
+    val title = versionTitle(version)
     DaftarSettingRow(
-        title = versionTitle(version),
+        title = title,
         subtitle = stringResource(Res.string.cloud_version_size, kibibytes),
-        trailing = DaftarSettingTrailing.Link(
-            text = stringResource(Res.string.cloud_delete_version),
+        leadingIcon = DaftarIcons.CloudUp,
+        trailing = DaftarSettingTrailing.Action(
+            icon = DaftarIcons.Trash,
+            contentDescription = stringResource(Res.string.cloud_delete_short) + ": " + title,
             onClick = { onIntent(CloudIntent.RequestDeleteVersion(version)) },
         ),
     )
 }
 
-/** A stored backup on the recovery list: its date and time, how long ago, and the one action that restores it. */
+/** A stored backup on the recovery list: its date and time, how long ago, and the whole row restores it. */
 @Composable
 private fun RecoveryVersionRow(row: RecoveryVersion, enabled: Boolean, onIntent: (CloudIntent) -> Unit) {
-    val colors = DaftarTheme.colors
-    val typography = DaftarTheme.typography
     val created = row.version.createdAtMillis
     val now = Clock.System.now().toEpochMilliseconds()
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 65.dp).padding(vertical = DaftarSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
-                ) {
-                    Text(
-                        text = if (created != null) {
-                            stampText(created)
-                        } else {
-                            stringResource(Res.string.cloud_date_unknown)
-                        },
-                        style = typography.settingTitle,
-                        color = colors.ink,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (row.latest) DaftarStatusTag(label = stringResource(Res.string.cloud_latest))
-                    if (row.version.isAutomatic) DaftarStatusTag(label = stringResource(Res.string.cloud_auto_tag))
-                }
-                if (created != null) {
-                    Text(text = agoText(daysAgo(created, now)), style = typography.rowSubtitle, color = colors.muted)
-                }
-            }
-            DaftarTextButton(onClick = { onIntent(CloudIntent.Download(row.version)) }, enabled = enabled) {
-                Text(stringResource(Res.string.cloud_download))
-            }
-        }
-        HorizontalDivider(color = colors.line, thickness = 1.dp)
+    val title = if (created != null) stampText(created) else stringResource(Res.string.cloud_date_unknown)
+    val ago = if (created != null) agoText(daysAgo(created, now)) else null
+    val subtitle = listOfNotNull(
+        if (row.version.isAutomatic) stringResource(Res.string.cloud_auto_tag) else null,
+        ago,
+    ).joinToString(" · ").ifEmpty { null }
+    val onClick = if (enabled) {
+        { onIntent(CloudIntent.Download(row.version)) }
+    } else {
+        {}
     }
+    val description = stringResource(Res.string.cloud_download) + ": " + title
+    DaftarSettingRow(
+        title = title,
+        subtitle = subtitle,
+        leadingIcon = DaftarIcons.CloudRestore,
+        trailing = if (row.latest) {
+            DaftarSettingTrailing.Tag(stringResource(Res.string.cloud_latest), onClick = onClick)
+        } else {
+            DaftarSettingTrailing.Chevron(onClick)
+        },
+        modifier = Modifier.semantics { contentDescription = description },
+    )
 }
 
 @Composable
@@ -395,7 +385,7 @@ private fun AutoBackupSection(state: CloudUiState, onIntent: (CloudIntent) -> Un
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         when (auto.setup) {
             AutomaticBackupSetup.NEEDS_SETUP -> {
-                DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.CloudUp) {
                     Text(
                         text = stringResource(Res.string.cloud_auto_needs_setup),
                         style = DaftarTheme.typography.supportingBody,
@@ -412,30 +402,33 @@ private fun AutoBackupSection(state: CloudUiState, onIntent: (CloudIntent) -> Un
             }
 
             AutomaticBackupSetup.ENROLLED -> {
-                Text(
-                    text = stringResource(Res.string.cloud_auto_on),
-                    style = DaftarTheme.typography.sectionHeading,
-                    color = DaftarTheme.colors.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
-                autoStatusLine(auto)?.let { IntroText(it) }
-                if (auto.activity == AutomaticBackupActivity.OTHER_WRITER) {
-                    OutlineButton(
-                        onClick = { onIntent(CloudIntent.TakeOver) },
-                        fullWidth = true,
-                        enabled = state.busy == null,
-                    ) {
-                        Text(stringResource(Res.string.cloud_auto_take_over))
+                val idle = state.busy == null
+                val takeOver = auto.activity == AutomaticBackupActivity.OTHER_WRITER
+                DaftarSettingGroup {
+                    DaftarSettingRow(
+                        title = stringResource(Res.string.cloud_auto_title),
+                        subtitle = autoStatusLine(auto),
+                        leadingIcon = DaftarIcons.CloudUp,
+                        trailing = DaftarSettingTrailing.Tag(stringResource(Res.string.cloud_auto_on)),
+                    )
+                    if (takeOver) {
+                        DaftarSettingRow(
+                            title = stringResource(Res.string.cloud_auto_take_over),
+                            leadingIcon = DaftarIcons.Phone,
+                            trailing = DaftarSettingTrailing.Chevron(
+                                if (idle) ({ onIntent(CloudIntent.TakeOver) }) else ({}),
+                            ),
+                        )
                     }
+                    DaftarSettingRow(
+                        title = stringResource(Res.string.cloud_auto_change_password),
+                        leadingIcon = DaftarIcons.Key,
+                        trailing = DaftarSettingTrailing.Chevron(
+                            if (idle) ({ onIntent(CloudIntent.OpenAutoSetup(changePassword = true)) }) else ({}),
+                        ),
+                        showDivider = false,
+                    )
                 }
-                OutlineButton(
-                    onClick = { onIntent(CloudIntent.OpenAutoSetup(changePassword = true)) },
-                    fullWidth = true,
-                    enabled = state.busy == null,
-                ) {
-                    Text(stringResource(Res.string.cloud_auto_change_password))
-                }
-                IntroText(stringResource(Res.string.cloud_auto_stop_note))
             }
 
             AutomaticBackupSetup.SIGNED_OUT, AutomaticBackupSetup.UNSUPPORTED -> Unit
@@ -486,7 +479,7 @@ private fun stampText(createdAtMillis: Long): String {
 
 @Composable
 private fun VersionConfirmation(version: CloudBackupVersion, onIntent: (CloudIntent) -> Unit) {
-    DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+    DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
         Text(
             text = stringResource(Res.string.cloud_delete_version_confirm),
             style = DaftarTheme.typography.supportingBody,
@@ -558,23 +551,27 @@ private fun AccountFooter(state: CloudUiState, onIntent: (CloudIntent) -> Unit) 
             return
         }
         Spacer(Modifier.height(DaftarSpacing.sm))
-        OutlineButton(
-            onClick = { onIntent(CloudIntent.SignOut) },
-            fullWidth = true,
-            enabled = state.busy == null,
-        ) {
-            Text(stringResource(Res.string.cloud_sign_out))
-        }
-        IntroText(stringResource(Res.string.cloud_signed_out_note))
-        if (state.canUpload && state.accountState == CloudAccountState.ACTIVE) {
-            OutlineButton(
-                onClick = { onIntent(CloudIntent.RequestDeleteAccount) },
-                fullWidth = true,
-                enabled = state.busy == null,
-            ) {
-                Text(stringResource(Res.string.cloud_delete_account))
+        val idle = state.busy == null
+        DaftarSettingGroup {
+            val canDelete = state.canUpload && state.accountState == CloudAccountState.ACTIVE
+            DaftarSettingRow(
+                title = stringResource(Res.string.cloud_sign_out),
+                leadingIcon = DaftarIcons.DoorLock,
+                trailing = DaftarSettingTrailing.Chevron(if (idle) ({ onIntent(CloudIntent.SignOut) }) else ({})),
+                showDivider = canDelete,
+            )
+            if (canDelete) {
+                DaftarSettingRow(
+                    title = stringResource(Res.string.cloud_delete_account),
+                    leadingIcon = DaftarIcons.Trash,
+                    trailing = DaftarSettingTrailing.Chevron(
+                        if (idle) ({ onIntent(CloudIntent.RequestDeleteAccount) }) else ({}),
+                    ),
+                    showDivider = false,
+                )
             }
         }
+        DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.cloud_signed_out_note)) }
     }
 }
 
@@ -674,7 +671,7 @@ private fun ProblemPanel(error: CloudError, onIntent: (CloudIntent) -> Unit) {
         }
 
         CloudError.BROWSER_UNAVAILABLE -> {
-            DaftarNotePanel(tone = DaftarNoteTone.Error) {
+            DaftarNotePanel(tone = DaftarNoteTone.Error, icon = DaftarIcons.Alert) {
                 Text(
                     text = stringResource(Res.string.desktop_cloud_browser_failed),
                     style = DaftarTheme.typography.supportingBody,
@@ -693,7 +690,7 @@ private fun ProblemPanel(error: CloudError, onIntent: (CloudIntent) -> Unit) {
         else -> Unit
     }
     val message = problemMessage(error) ?: return
-    DaftarNotePanel(tone = DaftarNoteTone.Error) {
+    DaftarNotePanel(tone = DaftarNoteTone.Error, icon = DaftarIcons.Alert) {
         Text(
             text = stringResource(message),
             style = DaftarTheme.typography.supportingBody,
@@ -720,6 +717,11 @@ private fun problemMessage(error: CloudError): org.jetbrains.compose.resources.S
     CloudError.TIMED_OUT -> Res.string.desktop_cloud_timeout
     CloudError.BROWSER_UNAVAILABLE -> Res.string.desktop_cloud_browser_failed
     CloudError.DECLINED -> Res.string.desktop_cloud_declined
+}
+
+@Composable
+private fun RetentionNote() {
+    DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.cloud_retention)) }
 }
 
 @Composable

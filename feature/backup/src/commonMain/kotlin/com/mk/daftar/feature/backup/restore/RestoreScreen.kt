@@ -35,6 +35,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -53,7 +54,6 @@ import com.mk.daftar.feature.backup.resources.restore_bank_count
 import com.mk.daftar.feature.backup.resources.restore_cancel
 import com.mk.daftar.feature.backup.resources.restore_cash_count
 import com.mk.daftar.feature.backup.resources.restore_choose_action
-import com.mk.daftar.feature.backup.resources.restore_choose_heading
 import com.mk.daftar.feature.backup.resources.restore_choose_note
 import com.mk.daftar.feature.backup.resources.restore_close
 import com.mk.daftar.feature.backup.resources.restore_committing_heading
@@ -256,13 +256,7 @@ fun RestoreContent(
 private fun ChooseBody(deviceEmpty: Boolean, onIntent: (RestoreIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
-        Text(
-            text = stringResource(Res.string.restore_choose_heading),
-            style = DaftarTheme.typography.sectionHeading,
-            color = DaftarTheme.colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Shield) {
             Text(
                 stringResource(if (deviceEmpty) Res.string.restore_empty_note else Res.string.restore_choose_note),
                 style = DaftarTheme.typography.noteBody,
@@ -286,7 +280,7 @@ private fun ChooseBody(deviceEmpty: Boolean, onIntent: (RestoreIntent) -> Unit) 
 private fun PasswordBody(state: RestoreUiState, onIntent: (RestoreIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Key) {
             Text(stringResource(Res.string.restore_password_heading), style = DaftarTheme.typography.noteBody)
         }
         DaftarTextField(
@@ -379,7 +373,7 @@ private fun ReviewBody(state: RestoreUiState, deviceEmpty: Boolean, onIntent: (R
                 style = DaftarTheme.typography.fineText,
                 color = colors.muted,
             )
-            DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+            DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
                 Text(stringResource(Res.string.restore_review_warning), style = DaftarTheme.typography.noteBody)
             }
         }

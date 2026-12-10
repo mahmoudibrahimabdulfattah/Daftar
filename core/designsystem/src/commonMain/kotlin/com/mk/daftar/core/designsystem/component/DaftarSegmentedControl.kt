@@ -3,6 +3,8 @@ package com.mk.daftar.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.theme.DaftarStyles
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
@@ -47,27 +51,52 @@ fun DaftarSegmentedControl(
 ) {
     val colors = DaftarTheme.colors
     val styleState = rememberUpdatedStyleState(null) { it.isEnabled = enabled }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .selectableGroup()
-            .styleable(styleState, DaftarStyles.segmentedControl, style),
-    ) {
-        options.forEachIndexed { index, option ->
-            if (index > 0) {
-                Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = DaftarTheme.typography.segmentLabel.copy(fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        // Labels are never broken mid-word: one row if every label fits on one line, else rows of two, else one each.
+        val perRow = if (icons != null || options.size < 2) {
+            options.size.coerceAtLeast(1)
+        } else {
+            val widths = options.map {
+                measurer.measure(it, labelStyle, softWrap = false, maxLines = 1).size.width / density.density
             }
-            DaftarSegment(
-                label = option,
-                icon = icons?.getOrNull(index),
-                selected = index == selectedIndex,
-                enabled = enabled,
-                onClick = { onSelect(index) },
-            )
+            val available = maxWidth.value - SEGMENT_STRIP_SLACK
+            val padding = SEGMENT_HORIZONTAL_PADDING
+            when {
+                widths.all { it + padding <= available / options.size } -> options.size
+                widths.all { it + padding <= available / 2 } -> 2
+                else -> 1
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup()
+                .styleable(styleState, DaftarStyles.segmentedControl, style),
+        ) {
+            options.indices.chunked(perRow).forEachIndexed { rowIndex, rowIndices ->
+                if (rowIndex > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    rowIndices.forEachIndexed { column, index ->
+                        if (column > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))
+                        DaftarSegment(
+                            label = options[index],
+                            icon = icons?.getOrNull(index),
+                            selected = index == selectedIndex,
+                            enabled = enabled,
+                            onClick = { onSelect(index) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
+
+private const val SEGMENT_HORIZONTAL_PADDING = 12f
+private const val SEGMENT_STRIP_SLACK = 6f
 
 @Composable
 private fun RowScope.DaftarSegment(

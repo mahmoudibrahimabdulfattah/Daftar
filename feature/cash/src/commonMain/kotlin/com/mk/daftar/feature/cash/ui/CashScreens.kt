@@ -124,7 +124,6 @@ import com.mk.daftar.feature.cash.resources.cash_total
 import com.mk.daftar.feature.cash.resources.cash_type
 import com.mk.daftar.feature.cash.resources.cash_unit_egp
 import com.mk.daftar.feature.cash.resources.cash_valuation_incomplete
-import com.mk.daftar.feature.cash.resources.cash_wallet_subtitle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -295,7 +294,7 @@ private fun CashBalanceRow(row: CashRow, hidden: Boolean, hiddenText: String, on
 @Composable
 private fun rowSubtitle(row: CashRow, hidden: Boolean): String {
     val base = when {
-        row.kind == CashKind.WALLET -> stringResource(Res.string.cash_wallet_subtitle)
+        row.kind == CashKind.WALLET -> stringResource(Res.string.cash_kind_wallet)
         row.currency == Currency.USD -> stringResource(Res.string.cash_currency_usd_name)
         else -> stringResource(Res.string.cash_currency_egp_name)
     }
@@ -572,13 +571,16 @@ private fun CashForm(state: CashEditorUiState, editable: Boolean, onIntent: (Cas
         if (!state.isNew) {
             // A saved, clean entry can be reclassified as an investment; unsaved edits must be saved or discarded first.
             if (!state.dirty) {
-                DaftarTextButton(
-                    onClick = { onIntent(CashEditorIntent.ConvertToInvestment) },
-                    fullWidth = true,
-                    enabled = editable,
-                ) {
-                    Text(stringResource(Res.string.cash_convert_investment))
-                }
+                DaftarLedgerRow(
+                    title = stringResource(Res.string.cash_convert_investment),
+                    icon = DaftarIcons.Investments,
+                    tone = DaftarTileTone.Investments,
+                    onClick = if (editable) {
+                        { onIntent(CashEditorIntent.ConvertToInvestment) }
+                    } else {
+                        null
+                    },
+                )
             }
             DaftarTextButton(
                 onClick = { onIntent(CashEditorIntent.RequestDelete) },
