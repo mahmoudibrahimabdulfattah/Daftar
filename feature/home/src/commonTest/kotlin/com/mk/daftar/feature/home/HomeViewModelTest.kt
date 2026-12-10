@@ -11,9 +11,15 @@ import com.mk.daftar.core.domain.usecase.CompleteFirstRunGuideUseCase
 import com.mk.daftar.core.domain.usecase.FirstRunGuideState
 import com.mk.daftar.core.domain.usecase.ObserveBanksUseCase
 import com.mk.daftar.core.domain.usecase.ObserveFirstRunGuideUseCase
+import com.mk.daftar.core.domain.usecase.ObserveNetWorthHistoryUseCase
 import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
 import com.mk.daftar.core.domain.usecase.ObserveSelectedQuotesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatTrackingUseCase
+import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthTrend
+import com.mk.daftar.core.model.Decimal
+import com.mk.daftar.core.model.NetWorthBucket
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.ZakatYear
 import com.mk.daftar.core.navigation.BankAddRoute
 import com.mk.daftar.core.navigation.CashAddRoute
@@ -42,6 +48,7 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 class HomeViewModelTest {
 
@@ -78,6 +85,7 @@ class HomeViewModelTest {
         val visibility: ValuesVisibility,
         val model: HomeViewModel,
         val guide: FakeFirstRunGuide,
+        val history: FakeNetWorthHistory,
     )
 
     private fun rig(
@@ -87,6 +95,7 @@ class HomeViewModelTest {
         val visibility = ValuesVisibility()
         val guide = FakeFirstRunGuide()
         val journal = FakeJournal()
+        val history = FakeNetWorthHistory()
         val model = HomeViewModel(
             observePortfolio = ObservePortfolioValuationUseCase(
                 session = portfolio.session as VaultSession,
@@ -102,6 +111,22 @@ class HomeViewModelTest {
             observeBanks = ObserveBanksUseCase(portfolio.banks),
             observeTracking = ObserveZakatTrackingUseCase(FakeZakatTracking(tracking)),
             observeDay = fixedZakatDay(LocalDate(2026, 10, 13)),
+            observeHistory = ObserveNetWorthHistoryUseCase(
+                session = portfolio.session,
+                history = history,
+                portfolio = ObservePortfolioValuationUseCase(
+                    session = portfolio.session as VaultSession,
+                    gold = portfolio.gold,
+                    banks = portfolio.banks,
+                    cash = portfolio.cash,
+                    investments = NoInvestments(portfolio.cash.observeAll()),
+                    thndrGold = NoThndrGold(portfolio.cash.observeAll()),
+                    prices = portfolio.prices,
+                    clock = FixedClock,
+                ),
+                clock = FixedClock,
+                zone = { TimeZone.UTC },
+            ),
             visibility = visibility,
             refresh = portfolio.refresh,
             observeFirstRun = ObserveFirstRunGuideUseCase(
@@ -117,7 +142,7 @@ class HomeViewModelTest {
             ),
             completeFirstRun = CompleteFirstRunGuideUseCase(guide),
         )
-        return Rig(portfolio, visibility, model, guide)
+        return Rig(portfolio, visibility, model, guide, history)
     }
 
     /** An open vault with no record of any kind. */
@@ -140,6 +165,68 @@ class HomeViewModelTest {
         settle()
         val ready = assertIs<HomeLoad.Ready>(rig.model.state.value.load)
         assertEquals("1076212.74", ready.figures.total!!.toPlainString())
+    }
+
+    private fun dayPoint(daysAgo: Int, total: String) = NetWorthPoint(
+        bucket = NetWorthBucket.DAY,
+        bucketStart = FIXTURE_NOW - kotlin.time.Duration.parse("${daysAgo * 24}h"),
+        total = Decimal.parseCanonical(total),
+        recordedAt = FIXTURE_NOW - kotlin.time.Duration.parse("${daysAgo * 24}h"),
+    )
+
+    private fun Rig.openWithHistory() {
+        portfolio.load(1)
+        history.points.value = VaultRead.Ready(1, listOf(dayPoint(3, "1000000"), dayPoint(2, "1010000")))
+        portfolio.session.set(VaultSessionState.Open(1))
+        settle()
+    }
+
+    @Test
+    fun theChartStartsOnTheMonthAndEndsAtTheLiveTotal() {
+        val rig = rig()
+        rig.openWithHistory()
+        val state = rig.model.state.value
+        assertEquals(NetWorthRange.MONTH, state.range)
+        val series = assertIs<com.mk.daftar.core.domain.valuation.NetWorthSeries>(state.chartSeries)
+        assertEquals(NetWorthTrend.UP, series.trend)
+        assertEquals("1076212.74", series.points.last().total.toPlainString())
+    }
+
+    @Test
+    fun switchingTheRangeResubscribesAndNeverShowsTheOldRangeAsTheNewOne() {
+        val rig = rig()
+        rig.openWithHistory()
+        rig.model.onIntent(HomeIntent.SelectRange(NetWorthRange.DAY))
+        assertEquals(NetWorthRange.DAY, rig.model.state.value.range)
+        assertEquals(null, rig.model.state.value.chartSeries, "the month's series is not the day's until it arrives")
+        settle()
+        val series = assertIs<com.mk.daftar.core.domain.valuation.NetWorthSeries>(rig.model.state.value.chartSeries)
+        assertEquals(NetWorthRange.DAY, series.range)
+        // Day points are hourly: the two daily points do not belong to it, so only the live total remains.
+        assertEquals(NetWorthTrend.SINGLE, series.trend)
+    }
+
+    @Test
+    fun hidingValuesKeepsTheSeriesAndTheRangeForTheMaskedPresentation() {
+        val rig = rig()
+        rig.openWithHistory()
+        rig.model.onIntent(HomeIntent.SelectRange(NetWorthRange.WEEK))
+        settle()
+        rig.model.onIntent(HomeIntent.ToggleValues)
+        settle()
+        val state = rig.model.state.value
+        assertTrue(state.valuesHidden)
+        assertEquals(NetWorthRange.WEEK, state.range)
+        assertIs<com.mk.daftar.core.domain.valuation.NetWorthSeries>(state.chartSeries)
+    }
+
+    @Test
+    fun lockingClearsTheSeries() {
+        val rig = rig()
+        rig.openWithHistory()
+        rig.portfolio.session.set(VaultSessionState.Locked)
+        settle()
+        assertEquals(null, rig.model.state.value.chartSeries)
     }
 
     @Test

@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,12 @@ import com.mk.daftar.core.designsystem.component.DaftarBalanceSummary
 import com.mk.daftar.core.designsystem.component.DaftarBankMark
 import com.mk.daftar.core.designsystem.component.DaftarBankTile
 import com.mk.daftar.core.designsystem.component.DaftarCard
+import com.mk.daftar.core.designsystem.component.DaftarCardGrid
+import com.mk.daftar.core.designsystem.component.DaftarCategoryCard
+import com.mk.daftar.core.designsystem.component.DaftarChangeChip
+import com.mk.daftar.core.designsystem.component.DaftarChartPlaceholder
+import com.mk.daftar.core.designsystem.component.DaftarChartPoint
+import com.mk.daftar.core.designsystem.component.DaftarChartTone
 import com.mk.daftar.core.designsystem.component.DaftarChoiceCard
 import com.mk.daftar.core.designsystem.component.DaftarChoiceGroup
 import com.mk.daftar.core.designsystem.component.DaftarConfirmationContent
@@ -56,7 +63,9 @@ import com.mk.daftar.core.designsystem.component.DaftarIconButton
 import com.mk.daftar.core.designsystem.component.DaftarKaratQuote
 import com.mk.daftar.core.designsystem.component.DaftarKeypad
 import com.mk.daftar.core.designsystem.component.DaftarLedgerRow
+import com.mk.daftar.core.designsystem.component.DaftarLineChart
 import com.mk.daftar.core.designsystem.component.DaftarMark
+import com.mk.daftar.core.designsystem.component.DaftarNavCard
 import com.mk.daftar.core.designsystem.component.DaftarNavigationBar
 import com.mk.daftar.core.designsystem.component.DaftarNavigationItem
 import com.mk.daftar.core.designsystem.component.DaftarNavigationRail
@@ -64,6 +73,7 @@ import com.mk.daftar.core.designsystem.component.DaftarNavigationRailItem
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarPinField
+import com.mk.daftar.core.designsystem.component.DaftarPriceChip
 import com.mk.daftar.core.designsystem.component.DaftarPrivacyCover
 import com.mk.daftar.core.designsystem.component.DaftarQuote
 import com.mk.daftar.core.designsystem.component.DaftarQuoteStrip
@@ -84,6 +94,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTileTone
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
+import com.mk.daftar.core.designsystem.component.DaftarUpdatedChip
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
@@ -120,6 +131,12 @@ import com.mk.daftar.core.designsystem.resources.catalog_auth_recovery
 import com.mk.daftar.core.designsystem.resources.catalog_auth_transient
 import com.mk.daftar.core.designsystem.resources.catalog_auth_wrong_pin
 import com.mk.daftar.core.designsystem.resources.catalog_brand
+import com.mk.daftar.core.designsystem.resources.catalog_chart_body
+import com.mk.daftar.core.designsystem.resources.catalog_chart_next
+import com.mk.daftar.core.designsystem.resources.catalog_chart_period
+import com.mk.daftar.core.designsystem.resources.catalog_chart_previous
+import com.mk.daftar.core.designsystem.resources.catalog_chart_summary
+import com.mk.daftar.core.designsystem.resources.catalog_chart_title
 import com.mk.daftar.core.designsystem.resources.catalog_intro
 import com.mk.daftar.core.designsystem.resources.catalog_lang_ar
 import com.mk.daftar.core.designsystem.resources.catalog_lang_en
@@ -200,6 +217,7 @@ import com.mk.daftar.core.designsystem.resources.section_buttons
 import com.mk.daftar.core.designsystem.resources.section_cards
 import com.mk.daftar.core.designsystem.resources.section_confirm
 import com.mk.daftar.core.designsystem.resources.section_fields
+import com.mk.daftar.core.designsystem.resources.section_home
 import com.mk.daftar.core.designsystem.resources.section_identity
 import com.mk.daftar.core.designsystem.resources.section_ledger
 import com.mk.daftar.core.designsystem.resources.section_navigation
@@ -302,6 +320,7 @@ fun DesignCatalog(modifier: Modifier = Modifier) {
                 CatalogSection(Res.string.section_notes) { NoteSection() }
                 CatalogSection(Res.string.section_balance) { BalanceSection() }
                 CatalogSection(Res.string.section_quotes) { QuoteSection() }
+                CatalogSection(Res.string.section_home) { HomeChartSection() }
                 CatalogSection(Res.string.section_pin) { PinSection() }
                 CatalogSection(Res.string.section_auth_states) { AuthStatesSection() }
                 CatalogSection(Res.string.section_states) { StateSection() }
@@ -1286,6 +1305,76 @@ private fun PrivacySection() {
                 name = stringResource(Res.string.catalog_brand),
                 modifier = Modifier.background(DaftarTheme.colors.paper, DaftarTheme.shapes.surface),
             )
+        }
+    }
+}
+
+/** The Home chart in each of its states, and the category card. Sample figures only. */
+@Composable
+private fun HomeChartSection() {
+    val sample = remember {
+        listOf(1200.0, 1190.0, 1215.0, 1205.0, 1230.0, 1225.0, 1240.0).mapIndexed { i, v ->
+            DaftarChartPoint(v * 1000, "1,${v.toInt() - 1000}K", "${i + 4} Dec")
+        }
+    }
+    val falling = remember { sample.map { it.copy(value = 2_440_000 - it.value) } }
+    var selected by remember { mutableStateOf<Int?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.md)) {
+        for ((tone, points, hidden) in listOf(
+            Triple(DaftarChartTone.Up, sample, false),
+            Triple(DaftarChartTone.Down, falling, false),
+            Triple(DaftarChartTone.Flat, sample.map { it.copy(value = 1_200_000.0) }, false),
+            Triple(DaftarChartTone.Up, sample, true),
+        )) {
+            DaftarChangeChip(
+                text = if (hidden) "••••" else "+3.3% · +40K",
+                tone = tone,
+                period = stringResource(Res.string.catalog_chart_period),
+                icon = when (tone) {
+                    DaftarChartTone.Up -> DaftarIcons.TrendUp
+                    DaftarChartTone.Down -> DaftarIcons.TrendDown
+                    DaftarChartTone.Flat -> null
+                },
+            )
+            DaftarLineChart(
+                points = points,
+                tone = tone,
+                maxLabel = "1,240K",
+                minLabel = "1,190K",
+                startLabel = "4 Dec",
+                endLabel = "10 Dec",
+                contentDescription = stringResource(Res.string.catalog_chart_summary),
+                previousLabel = stringResource(Res.string.catalog_chart_previous),
+                nextLabel = stringResource(Res.string.catalog_chart_next),
+                selectedIndex = if (hidden) null else selected,
+                onSelectedIndexChange = { selected = it },
+                hidden = hidden,
+            )
+        }
+        DaftarChartPlaceholder(
+            title = stringResource(Res.string.catalog_chart_title),
+            subtitle = stringResource(Res.string.catalog_chart_body),
+        )
+        DaftarCardGrid(
+            items = listOf(
+                { m ->
+                    DaftarCategoryCard("Gold", "46%", DaftarIcons.GoldBar, DaftarTileTone.Gold, {}, m) {
+                        DaftarAmount("570,000", "EGP")
+                    }
+                },
+                { m ->
+                    DaftarCategoryCard("Banks", "31%", DaftarIcons.Bank, DaftarTileTone.Bank, {}, m) {
+                        DaftarAmount(null, "EGP", masked = true)
+                    }
+                },
+            ),
+        )
+        DaftarNavCard("Zakat · due in 12 days", DaftarIcons.Zakat, {}, warm = true)
+        DaftarNavCard("Add a recovery key", DaftarIcons.Key, {})
+        Row(horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
+            DaftarPriceChip("24K", "6,845", {})
+            DaftarPriceChip("USD", "54.19", {})
+            DaftarUpdatedChip("20:05", {})
         }
     }
 }

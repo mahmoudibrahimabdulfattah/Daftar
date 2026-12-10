@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_brand">دفتر</string>
-    <string name="home_greeting">أهلًا</string>
     <string name="home_show_values">إظهار القيم</string>
     <string name="home_hide_values">إخفاء القيم</string>
     <string name="home_state_visible">ظاهرة</string>
     <string name="home_state_hidden">مخفية</string>
     <string name="home_refresh">تحديث الأسعار</string>
-    <string name="home_total">قيمة الأصول</string>
-    <string name="home_total_previous">قيمة الأصول · بالأسعار السابقة</string>
-    <string name="home_unit_egp">جنيه مصري</string>
+    <string name="home_total">إجمالي ثروتك</string>
+    <string name="home_total_previous">إجمالي ثروتك · بالأسعار السابقة</string>
     <string name="home_unit_short">ج.م</string>
-    <string name="home_total_basis">وفق أسعار البيع الموضّحة أدناه</string>
     <string name="home_masked_value">مخفي</string>
     <string name="home_unavailable">التقييم غير مكتمل</string>
     <string name="home_incomplete">التقييم غير مكتمل</string>
@@ -23,20 +20,10 @@
     <string name="home_banks">البنوك</string>
     <string name="home_cash">النقد والمحافظ</string>
     <string name="home_investments">الاستثمارات</string>
-    <string name="home_quote_caption">بيع الصائغ · ج.م / جرام</string>
-    <string name="home_quote_details">التفاصيل</string>
-    <string name="home_quote_refreshing">جارٍ تحديث الأسعار</string>
-    <string name="badge_live">حي</string>
-    <string name="badge_cached">محفوظ</string>
-    <string name="badge_manual">يدوي</string>
-    <string name="badge_stale">قديم · محفوظ</string>
-    <string name="badge_clock">الوقت غير موثوق</string>
-    <string name="home_hidden_note">القيم والأوزان والملاحظات مخفية. اضغط العين لإظهارها.</string>
     <string name="home_attribution">Rates By Exchange Rate API</string>
     <string name="home_failed">تعذّر قراءة سجلاتك. لم يتغيّر شيء.</string>
     <string name="home_zakat_prepare">الزكاة · جهّز لرمضان</string>
     <string name="home_zakat_review">راجع زكاة السنة</string>
-    <string name="zakat_reminder">حلّ موعدك السنوي، ولم تعلّم زكاة السنة كمُخرَجة.</string>
     <string name="zakat_year_label">⁦%1$d هـ⁩ · ⁦%2$d⁩</string>
     <plurals name="zakat_due_count">
         <item quantity="one">سنة بانتظار تأكيدك</item>
@@ -63,9 +50,26 @@
     <string name="p25_empty_body">أضف أصلًا عندما تكون مستعدًا.</string>
     <string name="p25_empty_action">إضافة أصل</string>
     <string name="p25_price_waiting">في انتظار الأسعار</string>
-    <string name="home_recovery_suggestion">احمِ دفترك من نسيان الرمز بمفتاح استرداد.</string>
-    <string name="home_recovery_action">إنشاء مفتاح الاسترداد</string>
-    <string name="home_quote_title">الذهب والدولار</string>
-    <string name="home_quote_units">الذهب: ج.م / جرام · الدولار: ج.م / دولار</string>
-    <string name="home_quote_action">أسعار الذهب والدولار، فتح التفاصيل</string>
+    <string name="home_quote_action">الأسعار، افتح التفاصيل</string>
+    <string name="home_range_day">يوم</string>
+    <string name="home_range_week">أسبوع</string>
+    <string name="home_range_month">شهر</string>
+    <string name="home_range_year">سنة</string>
+    <string name="home_period_day">النهارده</string>
+    <string name="home_period_week">الأسبوع ده</string>
+    <string name="home_period_month">الشهر ده</string>
+    <string name="home_period_year">السنة دي</string>
+    <string name="home_chart_empty_title">الرسم هيبدأ من النهارده</string>
+    <string name="home_chart_empty_body">كل يوم نقطة جديدة</string>
+    <string name="home_chart_hidden">الرسم مخفي</string>
+    <string name="home_chart_up">%1$s: من %2$s إلى %3$s ج.م، بزيادة %4$s</string>
+    <string name="home_chart_down">%1$s: من %2$s إلى %3$s ج.م، بنقص %4$s</string>
+    <string name="home_chart_flat">%1$s: من %2$s إلى %3$s ج.م، بدون تغيير</string>
+    <string name="home_chart_previous">النقطة السابقة</string>
+    <string name="home_chart_next">النقطة التالية</string>
+    <string-array name="home_months">
+        <item>يناير</item><item>فبراير</item><item>مارس</item><item>أبريل</item><item>مايو</item><item>يونيو</item>
+        <item>يوليو</item><item>أغسطس</item><item>سبتمبر</item><item>أكتوبر</item><item>نوفمبر</item><item>ديسمبر</item>
+    </string-array>
+    <string name="home_recovery_card">احمِ دفترك بمفتاح استرداد</string>
 </resources>

@@ -14,6 +14,7 @@ import com.mk.daftar.core.domain.repository.GoldHoldingInput
 import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.JournalRepository
 import com.mk.daftar.core.domain.repository.ManualQuoteInput
+import com.mk.daftar.core.domain.repository.NetWorthHistoryRepository
 import com.mk.daftar.core.domain.repository.NoteRepository
 import com.mk.daftar.core.domain.repository.PersonalNoteInput
 import com.mk.daftar.core.domain.repository.PriceRepository
@@ -38,6 +39,7 @@ import com.mk.daftar.core.model.CashBalanceId
 import com.mk.daftar.core.model.GoldHolding
 import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.GoldKarat
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.NoteId
 import com.mk.daftar.core.model.PersonalNote
 import com.mk.daftar.core.model.QuoteKey
@@ -250,4 +252,17 @@ internal class FakeJournal : JournalRepository {
         ): Outcome<Stored<PersonalNote>, StorageError> = error("unused")
         override suspend fun delete(id: NoteId, expectedRevision: Long): Outcome<Unit, StorageError> = error("unused")
     }
+}
+
+/** The stored net-worth points; recording is not used by Home. */
+internal class FakeNetWorthHistory : NetWorthHistoryRepository {
+    val points = MutableStateFlow<VaultRead<List<NetWorthPoint>>>(VaultRead.Ready(1, emptyList()))
+
+    override fun observeAll(): Flow<VaultRead<List<NetWorthPoint>>> = points
+
+    override suspend fun record(
+        points: List<NetWorthPoint>,
+        hourCutoff: Instant,
+        dayCutoff: Instant,
+    ): Outcome<Unit, StorageError> = error("unused")
 }

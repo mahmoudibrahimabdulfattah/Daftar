@@ -29,6 +29,13 @@
     <string name="section_notes">الملاحظات والتحذيرات</string>
     <string name="section_balance">الرصيد والتوزيع</string>
     <string name="section_quotes">الأسعار</string>
+    <string name="section_home">رسم الرئيسية</string>
+    <string name="catalog_chart_title">الرسم هيبدأ من النهارده</string>
+    <string name="catalog_chart_body">كل يوم نقطة جديدة</string>
+    <string name="catalog_chart_previous">النقطة السابقة</string>
+    <string name="catalog_chart_next">النقطة التالية</string>
+    <string name="catalog_chart_period">الشهر ده</string>
+    <string name="catalog_chart_summary">ثروتك الشهر ده، من ⁦1,200K⁩ إلى ⁦1,240K⁩، بزيادة ⁦3.3%⁩</string>
     <string name="section_pin">الرمز ولوحة الأرقام</string>
     <string name="section_states">الحالة الفارغة والنتيجة والتحميل</string>
     <string name="section_confirm">التأكيدات</string>

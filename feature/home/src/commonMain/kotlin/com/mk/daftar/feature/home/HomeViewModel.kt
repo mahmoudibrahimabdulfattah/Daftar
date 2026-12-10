@@ -10,10 +10,12 @@ import com.mk.daftar.core.domain.usecase.CompleteFirstRunGuideUseCase
 import com.mk.daftar.core.domain.usecase.FirstRunGuideState
 import com.mk.daftar.core.domain.usecase.ObserveBanksUseCase
 import com.mk.daftar.core.domain.usecase.ObserveFirstRunGuideUseCase
+import com.mk.daftar.core.domain.usecase.ObserveNetWorthHistoryUseCase
 import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
 import com.mk.daftar.core.domain.usecase.ObserveSelectedQuotesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatDayUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatTrackingUseCase
+import com.mk.daftar.core.domain.valuation.NetWorthRange
 import com.mk.daftar.core.domain.zakat.ZakatYearRules
 import com.mk.daftar.core.navigation.AssetsRoute
 import com.mk.daftar.core.navigation.BankAddRoute
@@ -31,7 +33,10 @@ import com.mk.daftar.core.navigation.ZakatHistoryRoute
 import com.mk.daftar.core.navigation.ZakatYearRoute
 import com.mk.daftar.core.ui.mvi.MviViewModel
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -41,18 +46,23 @@ import kotlinx.datetime.LocalDate
  * status into one [HomeUiState]. Nothing here recalculates a value: figures come from the domain, and a read from another
  * generation or a lock yields loading rather than a mixed state.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     observePortfolio: ObservePortfolioValuationUseCase,
     observeQuotes: ObserveSelectedQuotesUseCase,
     observeBanks: ObserveBanksUseCase,
     observeTracking: ObserveZakatTrackingUseCase,
     observeDay: ObserveZakatDayUseCase,
+    observeHistory: ObserveNetWorthHistoryUseCase,
     private val visibility: ValuesVisibility,
     private val refresh: PriceRefreshController,
     observeFirstRun: ObserveFirstRunGuideUseCase,
     private val completeFirstRun: CompleteFirstRunGuideUseCase,
     private val recoveryKey: RecoveryKeyStatus = RecoveryKeyStatus { null },
 ) : MviViewModel<HomeUiState, HomeIntent, HomeEffect>(HomeUiState()) {
+
+    /** The chosen range; changing it re-subscribes to the history of the new range. */
+    private val range = MutableStateFlow(NetWorthRange.MONTH)
 
     init {
         viewModelScope.launch {
@@ -64,7 +74,22 @@ class HomeViewModel(
                 refresh.status,
             ) { valuation, quotes, bankCount, visible, status ->
                 homeStateOf(valuation, quotes, bankCount, valuesHidden = !visible, refresh = status)
-            }.collect { next -> reduce { next.copy(zakatDue = zakatDue, firstRun = firstRun) } }
+            }.collect { next ->
+                reduce {
+                    next.copy(
+                        zakatDue = zakatDue,
+                        firstRun = firstRun,
+                        recoveryKeyMissing = recoveryKeyMissing,
+                        range = range,
+                        series = series,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            range.flatMapLatest { observeHistory(it) }.collect { read ->
+                reduce { copy(series = (read as? VaultRead.Ready)?.value) }
+            }
         }
         viewModelScope.launch {
             combine(observeTracking(), observeDay()) { tracking, day -> dueOf(tracking, day) }
@@ -84,6 +109,11 @@ class HomeViewModel(
             HomeIntent.ToggleValues -> visibility.toggle()
 
             HomeIntent.Refresh -> refresh.refresh()
+
+            is HomeIntent.SelectRange -> {
+                range.value = intent.range
+                reduce { copy(range = intent.range) }
+            }
 
             HomeIntent.CheckRecoveryKey -> viewModelScope.launch {
                 val missing = recoveryKey.isSetUp() == false
