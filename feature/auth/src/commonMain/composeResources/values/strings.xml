@@ -3,7 +3,7 @@
     <string name="auth_step_1">Step 1 of 3</string>
     <string name="auth_step_2">Step 2 of 3</string>
     <string name="auth_step_3">Step 3 of 3</string>
-    <string name="auth_create_heading">A PIN for your notebook</string>
+    <string name="auth_create_heading">Create a PIN</string>
     <string name="auth_create_body">Choose 6–16 digits, different from your phone PIN.</string>
     <string name="auth_create_action">Continue</string>
     <string name="auth_security_footnote">Your PIN cannot be recovered if forgotten.</string>
@@ -99,4 +99,23 @@
     <string name="auth_recovery_file_body">Choose a .dftar file and enter its backup password, which is not your PIN. It replaces this device’s data with the data as of its date.</string>
     <string name="auth_recovery_google_note">Signing in to Google alone can’t unlock your data or change your PIN.</string>
     <string name="auth_recovery_key_hint">You can use your recovery key instead of the backup password if the backup supports it.</string>
+    <string name="onb_welcome_title">Welcome to Daftar</string>
+    <string name="onb_welcome_line">All your money in one notebook.</string>
+    <string name="onb_language">Language</string>
+    <string name="onb_theme">Theme</string>
+    <string name="onb_theme_light">Light</string>
+    <string name="onb_theme_auto">Auto</string>
+    <string name="onb_theme_dark">Dark</string>
+    <string name="onb_start">Let’s start</string>
+    <string name="onb_next">Next</string>
+    <string name="onb_skip">Skip</string>
+    <string name="onb_page_position">Page %1$d of %2$d</string>
+    <string name="onb_everything_title">All your money, one place</string>
+    <string name="onb_everything_line">Gold, banks, cash and investments.</string>
+    <string name="onb_private_title">Only yours</string>
+    <string name="onb_private_line">Encrypted on your phone, locked by your PIN.</string>
+    <string name="onb_backup_title">Never lost</string>
+    <string name="onb_backup_line">An encrypted copy on Google, if you want.</string>
+    <string name="onb_new_notebook">Start a new notebook</string>
+    <string name="onb_have_backup">I have a backup</string>
 </resources>

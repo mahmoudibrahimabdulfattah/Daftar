@@ -53,6 +53,18 @@ class DaftarPreferencesDataSourceTest {
     }
 
     @Test
+    fun onboardingIsPendingUntilMarkedDoneThenStaysDone() = runTest {
+        val file = newDirectory() / "daftar.preferences_pb"
+        val source = source(file)
+        assertEquals(false, source.observeOnboardingDone().first())
+        assertEquals(Outcome.Success(Unit), source.setOnboardingDone(true))
+        assertEquals(true, source.observeOnboardingDone().first())
+        // Other preferences never clear it.
+        assertEquals(Outcome.Success(Unit), source.setThemeMode(ThemeMode.DARK))
+        assertEquals(true, source.observeOnboardingDone().first())
+    }
+
+    @Test
     fun defaultsMatchTheSpecification() {
         val defaults = UserPreferences()
         assertEquals(ThemeMode.SYSTEM, defaults.themeMode)

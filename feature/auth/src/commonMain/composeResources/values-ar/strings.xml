@@ -3,7 +3,7 @@
     <string name="auth_step_1">الخطوة ⁦1⁩ من ⁦3⁩</string>
     <string name="auth_step_2">الخطوة ⁦2⁩ من ⁦3⁩</string>
     <string name="auth_step_3">الخطوة 3 من 3</string>
-    <string name="auth_create_heading">رمز خاص بدفترك</string>
+    <string name="auth_create_heading">اعمل رمز دخول</string>
     <string name="auth_create_body">اختر من ⁦6⁩ إلى ⁦16⁩ رقمًا، مختلفة عن رمز هاتفك.</string>
     <string name="auth_create_action">متابعة</string>
     <string name="auth_security_footnote">لا يمكن استعادة الرمز إذا نسيته.</string>
@@ -106,4 +106,23 @@
     <string name="auth_recovery_file_body">اختر ملف ⁦.dftar⁩ وأدخل كلمة مرور النسخة، وهي غير رمز الدخول. ستحلّ النسخة محلّ بيانات هذا الجهاز كما كانت في تاريخها.</string>
     <string name="auth_recovery_google_note">تسجيل الدخول إلى Google وحده لا يفتح بياناتك ولا يغيّر رمز الدخول.</string>
     <string name="auth_recovery_key_hint">يمكنك استخدام مفتاح الاسترداد بدل كلمة مرور النسخة إذا كانت النسخة تدعمه.</string>
+    <string name="onb_welcome_title">أهلًا بيك في «دفتر»</string>
+    <string name="onb_welcome_line">فلوسك كلها في دفتر واحد.</string>
+    <string name="onb_language">اللغة</string>
+    <string name="onb_theme">المظهر</string>
+    <string name="onb_theme_light">فاتح</string>
+    <string name="onb_theme_auto">تلقائي</string>
+    <string name="onb_theme_dark">داكن</string>
+    <string name="onb_start">يلّا نبدأ</string>
+    <string name="onb_next">التالي</string>
+    <string name="onb_skip">تخطّي</string>
+    <string name="onb_page_position">صفحة ⁦%1$d⁩ من ⁦%2$d⁩</string>
+    <string name="onb_everything_title">كل فلوسك في مكان واحد</string>
+    <string name="onb_everything_line">ذهب، بنوك، نقد واستثمارات.</string>
+    <string name="onb_private_title">ليك لوحدك</string>
+    <string name="onb_private_line">مشفّر على جهازك ومقفول برمزك.</string>
+    <string name="onb_backup_title">مش هيضيع</string>
+    <string name="onb_backup_line">نسخة مشفّرة على Google لو حبيت.</string>
+    <string name="onb_new_notebook">ابدأ دفتر جديد</string>
+    <string name="onb_have_backup">عندي نسخة احتياطية</string>
 </resources>

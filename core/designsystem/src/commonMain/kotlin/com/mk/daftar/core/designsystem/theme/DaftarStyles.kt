@@ -69,6 +69,24 @@ object DaftarStyles {
         disabled { alpha(DISABLED_ALPHA) }
     }
 
+    /** A selectable option card: a bordered surface that turns soft with a primary border when selected. */
+    val choiceCard: Style = Style {
+        shape(shapes.control)
+        background(colors.surface)
+        borderWidth(1.dp)
+        borderColor(colors.line)
+        contentPadding(horizontal = 8.dp, vertical = 14.dp)
+        selected {
+            animate {
+                background(colors.soft)
+                borderColor(colors.primary)
+            }
+        }
+        hovered { background(colors.soft) }
+        pressed { animate { alpha(PRESSED_ALPHA) } }
+        disabled { alpha(DISABLED_ALPHA) }
+    }
+
     val field: Style = Style {
         shape(shapes.field)
         background(colors.surface)

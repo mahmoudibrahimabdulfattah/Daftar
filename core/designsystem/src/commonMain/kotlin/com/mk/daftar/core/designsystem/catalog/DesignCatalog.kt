@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +43,8 @@ import com.mk.daftar.core.designsystem.component.DaftarBalanceSummary
 import com.mk.daftar.core.designsystem.component.DaftarBankMark
 import com.mk.daftar.core.designsystem.component.DaftarBankTile
 import com.mk.daftar.core.designsystem.component.DaftarCard
+import com.mk.daftar.core.designsystem.component.DaftarChoiceCard
+import com.mk.daftar.core.designsystem.component.DaftarChoiceGroup
 import com.mk.daftar.core.designsystem.component.DaftarConfirmationContent
 import com.mk.daftar.core.designsystem.component.DaftarCurrencyBadge
 import com.mk.daftar.core.designsystem.component.DaftarDateField
@@ -83,6 +87,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
+import com.mk.daftar.core.designsystem.illustration.DaftarIllustration
 import com.mk.daftar.core.designsystem.resources.Res
 import com.mk.daftar.core.designsystem.resources.balance_allocation
 import com.mk.daftar.core.designsystem.resources.balance_hidden
@@ -125,6 +130,9 @@ import com.mk.daftar.core.designsystem.resources.catalog_theme_dark
 import com.mk.daftar.core.designsystem.resources.catalog_theme_light
 import com.mk.daftar.core.designsystem.resources.catalog_theme_system
 import com.mk.daftar.core.designsystem.resources.catalog_title
+import com.mk.daftar.core.designsystem.resources.choice_auto
+import com.mk.daftar.core.designsystem.resources.choice_dark
+import com.mk.daftar.core.designsystem.resources.choice_light
 import com.mk.daftar.core.designsystem.resources.confirm_blocked_message
 import com.mk.daftar.core.designsystem.resources.confirm_blocked_title
 import com.mk.daftar.core.designsystem.resources.confirm_discard
@@ -196,6 +204,7 @@ import com.mk.daftar.core.designsystem.resources.section_identity
 import com.mk.daftar.core.designsystem.resources.section_ledger
 import com.mk.daftar.core.designsystem.resources.section_navigation
 import com.mk.daftar.core.designsystem.resources.section_notes
+import com.mk.daftar.core.designsystem.resources.section_onboarding
 import com.mk.daftar.core.designsystem.resources.section_pin
 import com.mk.daftar.core.designsystem.resources.section_privacy
 import com.mk.daftar.core.designsystem.resources.section_quotes
@@ -288,6 +297,7 @@ fun DesignCatalog(modifier: Modifier = Modifier) {
                 CatalogSection(Res.string.section_ledger) { LedgerSection() }
                 CatalogSection(Res.string.section_identity) { IdentitySection() }
                 CatalogSection(Res.string.section_cards) { CardSection() }
+                CatalogSection(Res.string.section_onboarding) { OnboardingSection() }
                 CatalogSection(Res.string.section_status) { StatusSection() }
                 CatalogSection(Res.string.section_notes) { NoteSection() }
                 CatalogSection(Res.string.section_balance) { BalanceSection() }
@@ -891,6 +901,35 @@ private fun IdentitySection() {
             leading = { DaftarBankTile(mark = DaftarBankMark.Monogram("BM", Color(0xFF9D1535))) },
             value = { DaftarAmount(amount = "163,500.00", unit = "EGP", style = typography.ledgerValue) },
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnboardingSection() {
+    Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+        ) {
+            DaftarIllustration.entries.forEach { DaftarIllustration(it, Modifier.height(96.dp)) }
+        }
+        var language by rememberSaveable { mutableIntStateOf(0) }
+        DaftarChoiceGroup(Modifier.fillMaxWidth()) {
+            DaftarChoiceCard("العربية", language == 0, { language = 0 }, glyph = "ع")
+            DaftarChoiceCard("English", language == 1, { language = 1 }, glyph = "A")
+        }
+        var theme by rememberSaveable { mutableIntStateOf(1) }
+        DaftarChoiceGroup(Modifier.fillMaxWidth()) {
+            DaftarChoiceCard(stringResource(Res.string.choice_light), theme == 0, { theme = 0 }, icon = DaftarIcons.Sun)
+            DaftarChoiceCard(
+                stringResource(Res.string.choice_auto),
+                theme == 1,
+                { theme = 1 },
+                icon = DaftarIcons.ThemeAuto,
+            )
+            DaftarChoiceCard(stringResource(Res.string.choice_dark), theme == 2, { theme = 2 }, icon = DaftarIcons.Moon)
+        }
     }
 }
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,12 @@ import com.mk.daftar.feature.auth.AuthIntent
 import com.mk.daftar.feature.auth.AuthPhase
 import com.mk.daftar.feature.auth.AuthUiState
 import com.mk.daftar.feature.auth.AuthViewModel
+import com.mk.daftar.feature.auth.OnboardingIntent
+import com.mk.daftar.feature.auth.OnboardingStatus
+import com.mk.daftar.feature.auth.OnboardingViewModel
 import com.mk.daftar.feature.auth.ui.AuthContent
+import com.mk.daftar.feature.auth.ui.OnboardingContent
+import com.mk.daftar.feature.auth.ui.rememberOnboardingPager
 import com.mk.daftar.feature.backup.restore.RestoreHandoff
 import com.mk.daftar.feature.backup.restore.RestoreScreen
 import com.mk.daftar.feature.cloud.CloudMode
@@ -67,6 +73,7 @@ import com.mk.daftar.shared.resources.progress_closing
 import com.mk.daftar.shared.resources.progress_opening
 import com.mk.daftar.shell.DaftarAppShell
 import com.mk.daftar.shell.ShellStateOwner
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -321,18 +328,53 @@ private fun AuthSurface(
         enabled = authState.phase == AuthPhase.RestoreSource || authState.phase == AuthPhase.Recovery,
         onBack = { onAuthIntent(AuthIntent.Back) },
     )
+    // The first-launch onboarding stands in front of the empty-device choice, once. It reads no vault data.
+    val onboarding: OnboardingViewModel = koinViewModel()
+    val onboardingState by onboarding.state.collectAsStateWithLifecycle()
+    val pager = rememberOnboardingPager()
+    val scope = rememberCoroutineScope()
+    val emptyDevice = authState.phase == AuthPhase.Welcome
+    val showsOnboarding = emptyDevice && onboardingState.status == OnboardingStatus.Pending
+    // A vault already exists, so this is not a new install, whatever the flag says (an install from before it).
+    LaunchedEffect(authState.phase) {
+        if (authState.phase == AuthPhase.Unlock) onboarding.onIntent(OnboardingIntent.VaultExists)
+    }
+    PlatformBackHandler(
+        enabled = showsOnboarding && pager.currentPage > 0,
+        onBack = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+    )
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(DaftarTheme.colors.paper)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        AuthContent(
-            state = authState,
-            onIntent = onAuthIntent,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            cloudRestoreOffered = cloudRestoreOffered,
-        )
+        when {
+            showsOnboarding -> OnboardingContent(
+                state = onboardingState,
+                pager = pager,
+                onIntent = onboarding::onIntent,
+                onNewNotebook = {
+                    onboarding.onIntent(OnboardingIntent.Complete)
+                    onAuthIntent(AuthIntent.StartNew)
+                },
+                onRestore = {
+                    onboarding.onIntent(OnboardingIntent.Complete)
+                    onAuthIntent(AuthIntent.ShowRestoreSource)
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+
+            // The flag is still being read: neutral paper, never a flash of the choice screen before the onboarding.
+            emptyDevice && onboardingState.status == OnboardingStatus.Loading -> Spacer(Modifier.weight(1f))
+
+            else -> AuthContent(
+                state = authState,
+                onIntent = onAuthIntent,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                cloudRestoreOffered = cloudRestoreOffered,
+            )
+        }
         if (showsDeveloper) {
             DeveloperEntries(onOpen = onOpen)
         }

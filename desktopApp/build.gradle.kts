@@ -87,6 +87,7 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(projects.core.network)
             implementation(projects.core.domain)
+            implementation(projects.feature.auth)
             implementation(projects.feature.settings)
         }
     }
