@@ -88,3 +88,75 @@ Technical: commonMain business logic, separate TradingCalculatorEngine, StateFlo
 | target_error | الخسارة المستهدفة أقل من ⁦100%⁩ من التكلفة. | Target loss must be below 100% of cost. |
 | number_error | أدخل رقمًا صالحًا. | Enter a valid number. |
 | save_error | تعذّر حفظ الإعدادات. | Couldn’t save settings. |
+
+## v2: third-party fees and settlement (owner request, 10 Dec 2026)
+
+Improve the existing Trading calculator (feature/investments, TradingCalculator in core:domain) for EGX stock trading.
+1. Keep quantity, buy price, sell price. Add settlement type segmented control: T+0 (buy+sell same session), T+1 (sell next session), T+2 (sell after 2+ sessions). Default T+2. Explain each choice.
+2. Replace the current commission field with two sections:
+   a) Brokerage fees (عمولة تطبيق التداول): buy and sell, manual EGP, default 0 (some users have free-trade subscriptions).
+   b) Third-party fees (رسوم الطرف الثالث): buy and sell, computed automatically from order value and settlement type, user may override manually.
+3. Rules (Thndr help center https://support.thndr.app/en/articles/638558-thndr-order-fees), each on each order value independently:
+   EGX 0.01% min 0 max 5,000; MCDR 0.01% min 0 max 5,000; FRA 0.005% min 1 max 250; Risk insurance 0.005% min 0 max 5,000; Stamp duty T+0 0.025% no cap; Stamp duty T+1/T+2 0.05% no cap.
+4. calculateThirdPartyFees(orderValue, settlementType): orderValue 0 -> 0. Else EGX=min(v*0.0001,5000), MCDR=min(v*0.0001,5000), FRA=(v*0.00005).coerceIn(1,250), Risk=min(v*0.00005,5000), Stamp=v*rate (T+0 0.00025, T+1/T+2 0.0005). Sum. Called twice: buy value and sale value. T+0: final cost after the stamp-duty difference refund on quantity sold same session (i.e. T+0 rate). Assume one execution per order (FRA is per partial execution in reality).
+5. Third-party fees: Automatic mode (recompute on quantity/buy/sell/settlement change) and Manual override per side independently: small "edited manually" indicator, never overwritten on recompute, a button to return to automatic, warn the user when trade data changes while a manual value is still used. Keep automatic and manual values separately in UI state.
+6. TotalBuyFees=BuyBrokerage+BuyThirdParty; TotalSellFees=SellBrokerage+SellThirdParty; TotalFees; TotalPurchaseCost=PurchaseValue+TotalBuyFees; NetSaleProceeds=SaleValue-TotalSellFees; GrossProfit=SaleValue-PurchaseValue; NetProfit=NetSaleProceeds-TotalPurchaseCost; NetProfitPct=NetProfit/TotalPurchaseCost*100.
+7. Results: purchase value; total purchase cost incl. fees; sale value; net sale proceeds; total brokerage; total third-party; total fees; gross profit; net P/L EGP; net P/L %. Green profit, red loss. A bottom sheet with the third-party fee breakdown and the bodies receiving them.
+8. Check example: 100 shares, buy 50, sell 60, T+2, brokerage 0/0 -> purchase 5,000; sale 6,000; TP buy 4.75; TP sell 5.50; total fees 10.25; cost 5,004.75; net sale 5,994.50; net profit 989.75; 19.78%.
+9. Technical: inspect current implementation; keep architecture/design system; logic in commonMain pure functions; exact decimals; display 2 decimals; rules in a TradingFeeConfig (not scattered); no negatives, empty and divide-by-zero handled; unit tests for every settlement type, min/max caps, manual override, profit and loss; AR/RTL, dark/light; no effect on other features.
+Note under the calculator: «الرسوم المحسوبة تقديرية وفقًا لرسوم التداول المنشورة، وقد تختلف عن الرسوم الفعلية بسبب تعدد عمليات التنفيذ أو تحديث اللوائح. يمكنك تعديلها يدويًا».
+The owner also attached a reference screenshot (dark mode): quantity field; buy and sell price side by side; "نوع التداول" T+0 T+1 T+2 segmented; section "عمولة تطبيق التداول" with buy/sell EGP fields side by side; section "رسوم الطرف الثالث" with a trailing "حساب تلقائي" label, buy/sell fields side by side (12.73 / 13.94), helper "يمكنك تعديل الرسوم المحسوبة تلقائيًا."; then "إجمالي تكلفة الشراء 15,652.73 ج.م".
+
+Rules checked against Thndr's page (dated 18 Aug 2026): identical, including its worked example (5,000 EGP buy -> 4.75 EGP). FRA is per execution; the others per order.
+
+### Design delta (Astra)
+
+1. **Replace the collapsed fees card** with two always-visible cards: brokerage, then third-party fees. Each contains equal-width Buy/Sell EGP fields, side by side on phones: buy right in Arabic, left in English. Stack only when enlarged text cannot fit. Brokerage defaults to 0/0; remove percentage switches and “other fees.”
+
+   Sequence: quantity → paired prices → settlement → brokerage → third-party → linked targets → collapsed tick setting → results. Settlement defaults to T+2; order T+0→T+1→T+2 follows reading direction, with LTR-isolated tokens. Show the selected explanation immediately below.
+
+2. **Independent field states:** each third-party field shows Automatic or Edited manually beneath its label. Editing activates its override; focusing does not. Manual fields expose “Return to automatic” beneath them. Keep automatic estimates separately. After quantity, price, settlement, or target-driven price changes, show the persistent warning below each manual field. Clear it after manual revision or returning to automatic; never overwrite the override.
+
+3. **Breakdown:** “Third-party fee breakdown” below the fields opens a scrollable bottom sheet; the results’ third-party row opens it too. Five stacked recipient rows, each with paired Buy/Sell amounts; automatic subtotal follows. For overrides, additionally show the amount used per side and the manual-breakdown explanation—never distribute an override among bodies. Include the single-execution assumption and T+0 refund explanation. Recipient terminology follows [Thndr](https://support.thndr.app/en/articles/638558-thndr-order-fees), [MCDR](https://www.mcsd.com.eg/ar), and the [Investor Protection Fund](https://ipf.eg/).
+
+4. **Keep targets, break-even and tick.** Agree; preserve last-edited-source behavior and achieved-versus-requested results. The shipped solver needs adaptation for capped/minimum fees. Round solved prices upward; respect manual totals.
+
+5. **Ledger order:** purchase value → total purchase cost → sale value → net sale → total brokerage → total third-party → total fees → gross profit → net P/L → %. Keep the existing hero and price highlights above it. Profit green, loss red, zero neutral; retain signs. Place the owner’s note below results.
+
+6. **Persist** valid brokerage buy/sell, settlement and tick. Never persist manual overrides. Reset clears trade, targets and overrides, retaining those settings.
+
+7. **Strings:** `trading_` prefix omitted; reuse unchanged strings, units and Close. Numeric runs use LTR isolates.
+
+| Key | AR | EN |
+|---|---|---|
+| settlement | نوع التداول | Settlement type |
+| t0_help | شراء وبيع في الجلسة نفسها. | Buy and sell in the same session. |
+| t1_help | البيع في الجلسة التالية للشراء. | Sell in the next session. |
+| t2_help | البيع بعد جلستين أو أكثر من الشراء. | Sell two or more sessions later. |
+| brokerage | عمولة تطبيق التداول | Brokerage fees |
+| third_party | رسوم الطرف الثالث | Third-party fees |
+| side_buy | شراء | Buy |
+| side_sell | بيع | Sell |
+| automatic | حساب تلقائي | Automatic |
+| manual | معدّل يدويًا | Edited manually |
+| automatic_help | يمكنك تعديل الرسوم المحسوبة تلقائيًا. | You can edit automatically calculated fees. |
+| restore_auto | العودة للحساب التلقائي | Return to automatic |
+| manual_warning | تغيّرت بيانات الصفقة؛ ما زالت الرسوم اليدوية مستخدمة. راجعها أو عُد للحساب التلقائي. | Trade details changed; manual fees still apply. Review them or return to automatic. |
+| breakdown | تفاصيل رسوم الطرف الثالث | Third-party fee breakdown |
+| automatic_total | الإجمالي التلقائي | Automatic total |
+| applied_total | المبلغ المستخدم | Amount used |
+| manual_breakdown | التفاصيل للتقدير التلقائي؛ المبلغ اليدوي غير موزّع على الجهات. | Breakdown shows the automatic estimate; manual amounts are not allocated to recipients. |
+| egx | البورصة المصرية | Egyptian Exchange |
+| mcdr | مصر للمقاصة والإيداع والقيد المركزي | Misr for Central Clearing, Depository and Registry |
+| fra | الهيئة العامة للرقابة المالية | Financial Regulatory Authority |
+| risk | تأمين المخاطر — صندوق حماية المستثمر | Risk insurance — Investor Protection Fund |
+| stamp | ضريبة الدمغة — مصلحة الضرائب المصرية | Stamp duty — Egyptian Tax Authority |
+| execution_help | نفترض تنفيذًا واحدًا لكل أمر. | Assumes one execution per order. |
+| refund_help | رسوم ⁦T+0⁩ بعد ردّ فرق الدمغة للكمية المباعة في الجلسة نفسها. | T+0 fees include the stamp-duty refund for shares sold that session. |
+| purchase_value | قيمة الشراء | Purchase value |
+| cost | إجمالي تكلفة الشراء شامل الرسوم | Total purchase cost including fees |
+| total_brokerage | إجمالي عمولة التداول | Total brokerage |
+| total_third_party | إجمالي رسوم الطرف الثالث | Total third-party fees |
+| gross_profit | الربح قبل الرسوم | Gross profit |
+| saved_help | تُحفظ العمولة ونوع التداول وخطوة السعر تلقائيًا. | Brokerage, settlement and tick save automatically. |
+| estimate_note | الرسوم المحسوبة تقديرية وفقًا لرسوم التداول المنشورة، وقد تختلف عن الرسوم الفعلية بسبب تعدد عمليات التنفيذ أو تحديث اللوائح. يمكنك تعديلها يدويًا | Calculated fees are estimates based on published trading fees. Actual fees may differ due to multiple executions or regulatory updates. You can edit them manually. |

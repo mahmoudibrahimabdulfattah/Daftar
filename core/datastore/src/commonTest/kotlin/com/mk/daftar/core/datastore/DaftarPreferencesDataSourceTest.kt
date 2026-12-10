@@ -13,7 +13,7 @@ import com.mk.daftar.core.domain.repository.PreferencesRead
 import com.mk.daftar.core.domain.repository.ThemeMode
 import com.mk.daftar.core.domain.repository.UserPreferences
 import com.mk.daftar.core.domain.storage.StorageError
-import com.mk.daftar.core.domain.trading.TradingFee
+import com.mk.daftar.core.domain.trading.SettlementType
 import com.mk.daftar.core.domain.trading.TradingFeeSettings
 import com.mk.daftar.core.model.Decimal
 import kotlin.random.Random
@@ -91,15 +91,27 @@ class DaftarPreferencesDataSourceTest {
         val source = source(file)
         assertEquals(TradingFeeSettings(), source.tradingSettings())
         val settings = TradingFeeSettings(
-            buyFee = TradingFee.Percent(Decimal.parseCanonical("0.15")),
-            sellFee = TradingFee.Fixed(Decimal.parseCanonical("3")),
-            otherBuyFee = Decimal.parseCanonical("1.5"),
+            buyBrokerage = Decimal.parseCanonical("1.5"),
+            sellBrokerage = Decimal.parseCanonical("3"),
+            settlement = SettlementType.T0,
             tick = Decimal.parseCanonical("0.001"),
         )
         assertEquals(Outcome.Success(Unit), source.setTradingSettings(settings))
         assertEquals(settings, source.tradingSettings())
         source.setTradingSettings(settings.copy(tick = Decimal.ZERO))
         assertEquals(TradingFeeSettings(), source.tradingSettings())
+    }
+
+    @Test
+    fun staleTradingKeysAndAnUnknownSettlementAreIgnored() = runTest {
+        val file = newDirectory() / "daftar.preferences_pb"
+        val store = rawStore(file)
+        store.edit { prefs ->
+            prefs[booleanPreferencesKey("trading_buy_fee_percent")] = true
+            prefs[stringPreferencesKey("trading_other_buy_fee")] = "9"
+            prefs[stringPreferencesKey("trading_settlement")] = "T9"
+        }
+        assertEquals(TradingFeeSettings(), source(file).tradingSettings())
     }
 
     @Test
