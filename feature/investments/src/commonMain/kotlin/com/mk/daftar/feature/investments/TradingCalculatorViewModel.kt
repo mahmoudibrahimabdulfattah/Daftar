@@ -3,8 +3,8 @@ package com.mk.daftar.feature.investments
 import androidx.lifecycle.viewModelScope
 import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.repository.TradingSettingsRepository
+import com.mk.daftar.core.domain.trading.SettlementType
 import com.mk.daftar.core.domain.trading.TradingCalculator
-import com.mk.daftar.core.domain.trading.TradingFee
 import com.mk.daftar.core.domain.trading.TradingFeeSettings
 import com.mk.daftar.core.domain.trading.TradingInput
 import com.mk.daftar.core.domain.trading.TradingInputError
@@ -21,14 +21,17 @@ import kotlinx.coroutines.launch
 /** The field the results are solved from: the one the user edited last. The other two only display what follows. */
 enum class TradingSource { SELL, AMOUNT, PERCENT }
 
-enum class TradingFeeMode { FIXED, PERCENT }
+enum class TradingSide { BUY, SELL }
 
 /** What a field's helper line says; the screen maps each to its string. */
-enum class TradingFieldError { Number, Quantity, Positive, Fee, Rate, Target }
+enum class TradingFieldError { Number, Quantity, Positive, Fee, Target }
 
 /**
  * Raw typed text plus [source]. Everything shown beyond the typed text comes from the engine on read, so a computed
- * figure is never fed back as input. Commissions and other fees start at zero, the tick at 0.01; a blank fee is zero.
+ * figure is never fed back as input. Brokerage starts at zero, settlement at T+2, the tick at 0.01; a blank brokerage is
+ * zero. A third-party fee is automatic while its manual text is null; typing in it sets the manual text, and only
+ * returning to automatic clears it. [buyManualWarning] and [sellManualWarning] flag a manual fee that outlived a change
+ * to the trade.
  */
 data class TradingCalculatorUiState(
     val quantityText: String = "",
@@ -37,41 +40,39 @@ data class TradingCalculatorUiState(
     val amountText: String = "",
     val percentText: String = "",
     val source: TradingSource = TradingSource.SELL,
-    val buyFeeMode: TradingFeeMode = TradingFeeMode.FIXED,
-    val buyFeeText: String = "0",
-    val sellFeeMode: TradingFeeMode = TradingFeeMode.FIXED,
-    val sellFeeText: String = "0",
-    val otherBuyText: String = "0",
-    val otherSellText: String = "0",
+    val buyBrokerageText: String = "0",
+    val sellBrokerageText: String = "0",
+    val settlement: SettlementType = SettlementType.T2,
     val tickText: String = TradingCalculator.DEFAULT_TICK.toPlainString(),
-    val feesOpen: Boolean = false,
+    val tickOpen: Boolean = false,
+    val buyManualText: String? = null,
+    val sellManualText: String? = null,
+    val buyManualWarning: Boolean = false,
+    val sellManualWarning: Boolean = false,
     val saveFailed: Boolean = false,
 ) : UiState {
-    private fun fee(mode: TradingFeeMode, text: String): TradingFee? = when (val e = entryOf(text, signed = true)) {
-        Entry.Invalid -> null
-        Entry.Blank -> TradingFee.Fixed(Decimal.ZERO)
-        is Entry.Value -> if (mode == TradingFeeMode.PERCENT) TradingFee.Percent(e.value) else TradingFee.Fixed(e.value)
-    }
-
-    private fun other(text: String): Decimal? = when (val e = entryOf(text, signed = true)) {
+    private fun nonNegative(text: String): Decimal? = when (val e = entryOf(text, signed = true)) {
         Entry.Invalid -> null
         Entry.Blank -> Decimal.ZERO
         is Entry.Value -> e.value
     }
 
-    /** The fee settings as typed, or null while any of them is not a usable number. */
+    /** The settings as typed, or null while any of them is not a usable number. */
     val settings: TradingFeeSettings?
         get() {
             val tick = (entryOf(tickText, signed = true) as? Entry.Value)?.value ?: return null
             val parsed = TradingFeeSettings(
-                buyFee = fee(buyFeeMode, buyFeeText) ?: return null,
-                sellFee = fee(sellFeeMode, sellFeeText) ?: return null,
-                otherBuyFee = other(otherBuyText) ?: return null,
-                otherSellFee = other(otherSellText) ?: return null,
+                buyBrokerage = nonNegative(buyBrokerageText) ?: return null,
+                sellBrokerage = nonNegative(sellBrokerageText) ?: return null,
+                settlement = settlement,
                 tick = tick,
             )
             return parsed.takeIf { TradingCalculator.settingsError(it) == null }
         }
+
+    /** The trade fields whose change leaves a manual third-party fee out of date. */
+    internal val tradeSignature: List<Any>
+        get() = listOf(quantityText, buyText, sellText, amountText, percentText, source, settlement)
 
     private val targetEntry: Entry
         get() = when (source) {
@@ -80,30 +81,47 @@ data class TradingCalculatorUiState(
             TradingSource.PERCENT -> entryOf(percentText, signed = true)
         }
 
+    private fun manualAmount(text: String?): Decimal? = text?.let { nonNegative(it) }
+
     /** Null until every needed input is a valid number; then the engine's verdict. */
+    private fun calculate(target: TradingTarget?): Outcome<TradingResult, TradingInputError>? {
+        val quantity = (entryOf(quantityText) as? Entry.Value)?.value ?: return null
+        val buy = (entryOf(buyText) as? Entry.Value)?.value ?: return null
+        if (buyManualText != null && manualAmount(buyManualText) == null) return null
+        if (sellManualText != null && manualAmount(sellManualText) == null) return null
+        val input = TradingInput(
+            quantity = quantity,
+            buyPrice = buy,
+            target = target ?: return null,
+            settings = settings ?: return null,
+            buyThirdPartyOverride = manualAmount(buyManualText),
+            sellThirdPartyOverride = manualAmount(sellManualText),
+        )
+        return TradingCalculator.calculate(input)
+    }
+
     val calculation: Outcome<TradingResult, TradingInputError>?
         get() {
-            val quantity = (entryOf(quantityText) as? Entry.Value)?.value ?: return null
-            val buy = (entryOf(buyText) as? Entry.Value)?.value ?: return null
             val value = (targetEntry as? Entry.Value)?.value ?: return null
-            val target = when (source) {
-                TradingSource.SELL -> TradingTarget.SellPrice(value)
-                TradingSource.AMOUNT -> TradingTarget.ProfitAmount(value)
-                TradingSource.PERCENT -> TradingTarget.ProfitPercent(value)
-            }
-            return TradingCalculator.calculate(TradingInput(quantity, buy, target, settings ?: return null))
+            return calculate(
+                when (source) {
+                    TradingSource.SELL -> TradingTarget.SellPrice(value)
+                    TradingSource.AMOUNT -> TradingTarget.ProfitAmount(value)
+                    TradingSource.PERCENT -> TradingTarget.ProfitPercent(value)
+                },
+            )
         }
 
     val result: TradingResult? get() = (calculation as? Outcome.Success)?.data
 
     /** Break-even and cost need only the quantity, buy price and fees, so they show before any target is typed. */
     val breakEvenBasis: TradingResult?
-        get() {
-            val quantity = (entryOf(quantityText) as? Entry.Value)?.value ?: return null
-            val buy = (entryOf(buyText) as? Entry.Value)?.value ?: return null
-            val input = TradingInput(quantity, buy, TradingTarget.ProfitAmount(Decimal.ZERO), settings ?: return null)
-            return (TradingCalculator.calculate(input) as? Outcome.Success)?.data
-        }
+        get() = (calculate(TradingTarget.ProfitAmount(Decimal.ZERO)) as? Outcome.Success)?.data
+
+    /** What a third-party field shows: its manual text, or the automatic estimate while it is automatic. */
+    val buyThirdPartyShown: String get() = buyManualText ?: breakEvenBasis?.buyFees?.total?.fixed(2).orEmpty()
+
+    val sellThirdPartyShown: String get() = sellManualText ?: result?.sellFees?.total?.fixed(2).orEmpty()
 
     /** Places shown on prices: the tick's own precision. */
     val priceScale: Int get() = settings?.tick?.fractionDigits ?: 2
@@ -164,18 +182,15 @@ data class TradingCalculatorUiState(
 
     val percentError: TradingFieldError? get() = targetError(TradingSource.PERCENT, percentText)
 
-    private fun feeError(mode: TradingFeeMode, text: String) = number(text, signed = true) {
-        when {
-            it < Decimal.ZERO -> TradingFieldError.Fee
-            mode == TradingFeeMode.PERCENT && it >= Decimal.fromLong(100) -> TradingFieldError.Rate
-            else -> null
-        }
-    }
+    private fun feeError(text: String) =
+        number(text, signed = true) { if (it < Decimal.ZERO) TradingFieldError.Fee else null }
 
-    val buyFeeError: TradingFieldError? get() = feeError(buyFeeMode, buyFeeText)
-    val sellFeeError: TradingFieldError? get() = feeError(sellFeeMode, sellFeeText)
-    val otherBuyError: TradingFieldError? get() = feeError(TradingFeeMode.FIXED, otherBuyText)
-    val otherSellError: TradingFieldError? get() = feeError(TradingFeeMode.FIXED, otherSellText)
+    val buyBrokerageError: TradingFieldError? get() = feeError(buyBrokerageText)
+    val sellBrokerageError: TradingFieldError? get() = feeError(sellBrokerageText)
+
+    fun thirdPartyError(side: TradingSide): TradingFieldError? =
+        feeError((if (side == TradingSide.BUY) buyManualText else sellManualText).orEmpty())
+
     val tickError: TradingFieldError? get() = number(tickText, signed = true, check = ::positive)
 }
 
@@ -193,29 +208,29 @@ sealed interface TradingCalculatorIntent : UiIntent {
     /** Flips the sign of what the field shows and makes it the source, for keyboards without a minus. */
     data class FlipSign(val field: TradingSource) : TradingCalculatorIntent
 
-    data class BuyFeeModeChanged(val mode: TradingFeeMode) : TradingCalculatorIntent
+    data class BuyBrokerageChanged(val text: String) : TradingCalculatorIntent
 
-    data class BuyFeeChanged(val text: String) : TradingCalculatorIntent
+    data class SellBrokerageChanged(val text: String) : TradingCalculatorIntent
 
-    data class SellFeeModeChanged(val mode: TradingFeeMode) : TradingCalculatorIntent
+    data class SettlementChanged(val settlement: SettlementType) : TradingCalculatorIntent
 
-    data class SellFeeChanged(val text: String) : TradingCalculatorIntent
+    /** Typing in a third-party field makes that side manual; focusing it does not. */
+    data class ThirdPartyChanged(val side: TradingSide, val text: String) : TradingCalculatorIntent
 
-    data class OtherBuyChanged(val text: String) : TradingCalculatorIntent
-
-    data class OtherSellChanged(val text: String) : TradingCalculatorIntent
+    data class ReturnToAutomatic(val side: TradingSide) : TradingCalculatorIntent
 
     data class TickChanged(val text: String) : TradingCalculatorIntent
 
-    data object ToggleFees : TradingCalculatorIntent
+    data object ToggleTick : TradingCalculatorIntent
 
-    /** Clears the trade and the target; the fee settings stay. */
+    /** Clears the trade, the targets and the manual fees; brokerage, settlement and tick stay. */
     data object Reset : TradingCalculatorIntent
 }
 
 /**
- * The stock trading calculator. The trade lives only in this state and dies with the screen. Fee settings load on
- * open and save by themselves, debounced, once they are valid; nothing else is stored.
+ * The stock trading calculator. The trade and any manual third-party fee live only in this state and die with the
+ * screen. Brokerage, settlement and tick load on open and save by themselves, debounced, once they are valid; nothing
+ * else is stored.
  */
 class TradingCalculatorViewModel(private val settings: TradingSettingsRepository) :
     MviViewModel<TradingCalculatorUiState, TradingCalculatorIntent, InvestmentEffect>(TradingCalculatorUiState()) {
@@ -227,12 +242,9 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
             val stored = settings.load()
             reduce {
                 copy(
-                    buyFeeMode = stored.buyFee.mode(),
-                    buyFeeText = stored.buyFee.amount().toPlainString(),
-                    sellFeeMode = stored.sellFee.mode(),
-                    sellFeeText = stored.sellFee.amount().toPlainString(),
-                    otherBuyText = stored.otherBuyFee.toPlainString(),
-                    otherSellText = stored.otherSellFee.toPlainString(),
+                    buyBrokerageText = stored.buyBrokerage.toPlainString(),
+                    sellBrokerageText = stored.sellBrokerage.toPlainString(),
+                    settlement = stored.settlement,
                     tickText = stored.tick.toPlainString(),
                 )
             }
@@ -242,40 +254,49 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
 
     override fun onIntent(intent: TradingCalculatorIntent) {
         when (intent) {
-            is TradingCalculatorIntent.QuantityChanged -> reduce { copy(quantityText = intent.text) }
+            is TradingCalculatorIntent.QuantityChanged -> editTrade { copy(quantityText = intent.text) }
 
-            is TradingCalculatorIntent.BuyChanged -> reduce { copy(buyText = intent.text) }
+            is TradingCalculatorIntent.BuyChanged -> editTrade { copy(buyText = intent.text) }
 
             is TradingCalculatorIntent.SellChanged ->
-                reduce { copy(sellText = intent.text, source = TradingSource.SELL) }
+                editTrade { copy(sellText = intent.text, source = TradingSource.SELL) }
 
             is TradingCalculatorIntent.AmountChanged ->
-                reduce { copy(amountText = intent.text, source = TradingSource.AMOUNT) }
+                editTrade { copy(amountText = intent.text, source = TradingSource.AMOUNT) }
 
             is TradingCalculatorIntent.PercentChanged ->
-                reduce { copy(percentText = intent.text, source = TradingSource.PERCENT) }
+                editTrade { copy(percentText = intent.text, source = TradingSource.PERCENT) }
 
             is TradingCalculatorIntent.FlipSign -> flip(intent.field)
 
-            is TradingCalculatorIntent.BuyFeeModeChanged -> if (intent.mode != currentState.buyFeeMode) {
-                changeFees { copy(buyFeeMode = intent.mode, buyFeeText = "0") }
+            is TradingCalculatorIntent.SettlementChanged -> {
+                editTrade { copy(settlement = intent.settlement) }
+                saveSettings()
             }
 
-            is TradingCalculatorIntent.SellFeeModeChanged -> if (intent.mode != currentState.sellFeeMode) {
-                changeFees { copy(sellFeeMode = intent.mode, sellFeeText = "0") }
+            is TradingCalculatorIntent.BuyBrokerageChanged -> changeSettings { copy(buyBrokerageText = intent.text) }
+
+            is TradingCalculatorIntent.SellBrokerageChanged -> changeSettings { copy(sellBrokerageText = intent.text) }
+
+            is TradingCalculatorIntent.TickChanged -> changeSettings { copy(tickText = intent.text) }
+
+            is TradingCalculatorIntent.ThirdPartyChanged -> reduce {
+                if (intent.side == TradingSide.BUY) {
+                    copy(buyManualText = intent.text, buyManualWarning = false)
+                } else {
+                    copy(sellManualText = intent.text, sellManualWarning = false)
+                }
             }
 
-            is TradingCalculatorIntent.BuyFeeChanged -> changeFees { copy(buyFeeText = intent.text) }
+            is TradingCalculatorIntent.ReturnToAutomatic -> reduce {
+                if (intent.side == TradingSide.BUY) {
+                    copy(buyManualText = null, buyManualWarning = false)
+                } else {
+                    copy(sellManualText = null, sellManualWarning = false)
+                }
+            }
 
-            is TradingCalculatorIntent.SellFeeChanged -> changeFees { copy(sellFeeText = intent.text) }
-
-            is TradingCalculatorIntent.OtherBuyChanged -> changeFees { copy(otherBuyText = intent.text) }
-
-            is TradingCalculatorIntent.OtherSellChanged -> changeFees { copy(otherSellText = intent.text) }
-
-            is TradingCalculatorIntent.TickChanged -> changeFees { copy(tickText = intent.text) }
-
-            TradingCalculatorIntent.ToggleFees -> reduce { copy(feesOpen = !feesOpen) }
+            TradingCalculatorIntent.ToggleTick -> reduce { copy(tickOpen = !tickOpen) }
 
             TradingCalculatorIntent.Reset -> reduce {
                 copy(
@@ -285,8 +306,25 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
                     amountText = "",
                     percentText = "",
                     source = TradingSource.SELL,
+                    buyManualText = null,
+                    sellManualText = null,
+                    buyManualWarning = false,
+                    sellManualWarning = false,
                 )
             }
+        }
+    }
+
+    /** Changes the trade; a manual fee that stays in force through a real change is flagged, never rewritten. */
+    private fun editTrade(change: TradingCalculatorUiState.() -> TradingCalculatorUiState) = reduce {
+        val next = change()
+        if (next.tradeSignature == tradeSignature) {
+            next
+        } else {
+            next.copy(
+                buyManualWarning = next.buyManualText != null,
+                sellManualWarning = next.sellManualText != null,
+            )
         }
     }
 
@@ -294,7 +332,7 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
         val state = currentState
         val shown = if (field == TradingSource.AMOUNT) state.amountShown else state.percentShown
         val flipped = if (shown.startsWith("-")) shown.removePrefix("-") else "-$shown"
-        reduce {
+        editTrade {
             if (field == TradingSource.AMOUNT) {
                 copy(amountText = flipped, source = field)
             } else {
@@ -303,8 +341,12 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
         }
     }
 
-    private fun changeFees(change: TradingCalculatorUiState.() -> TradingCalculatorUiState) {
+    private fun changeSettings(change: TradingCalculatorUiState.() -> TradingCalculatorUiState) {
         reduce(change)
+        saveSettings()
+    }
+
+    private fun saveSettings() {
         saveJob?.cancel()
         val valid = currentState.settings
         if (!loaded || valid == null) return
@@ -318,11 +360,4 @@ class TradingCalculatorViewModel(private val settings: TradingSettingsRepository
     private companion object {
         const val SAVE_DEBOUNCE_MS = 500L
     }
-}
-
-private fun TradingFee.mode() = if (this is TradingFee.Percent) TradingFeeMode.PERCENT else TradingFeeMode.FIXED
-
-private fun TradingFee.amount(): Decimal = when (this) {
-    is TradingFee.Fixed -> amount
-    is TradingFee.Percent -> rate
 }
