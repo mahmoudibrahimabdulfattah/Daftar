@@ -322,7 +322,7 @@ private fun ThndrTradeItem(row: ThndrTradeRow, hidden: Boolean, hiddenText: Stri
                     Text(
                         text = comparisonText(comparison, row.tradedOn, hidden, hiddenText),
                         style = DaftarTheme.typography.fineText,
-                        color = DaftarTheme.colors.muted,
+                        color = comparisonColor(comparison, hidden),
                     )
                 }
             }

@@ -70,6 +70,7 @@ import com.mk.daftar.feature.gold.resources.thndr_result_comparison
 import com.mk.daftar.feature.gold.thndr.ResultSign
 import com.mk.daftar.feature.gold.thndr.ifSoldLine
 import com.mk.daftar.feature.gold.thndr.isolated
+import com.mk.daftar.feature.gold.thndr.resultSign
 import com.mk.daftar.feature.gold.thndr.thndrGrams
 import com.mk.daftar.feature.gold.thndr.thndrMoney
 import com.mk.daftar.feature.gold.thndr.thndrSignedMoney
@@ -307,8 +308,15 @@ internal fun ThndrUnrealizedInfoSheet(onDismiss: () -> Unit) {
     }
 }
 
+/** The comparison line's colour: green for a gain, red for a loss, muted when hidden, even or unavailable. */
+@Composable
+internal fun comparisonColor(comparison: SaleComparison, hidden: Boolean): Color = when {
+    hidden || comparison !is SaleComparison.Result -> DaftarTheme.colors.muted
+    else -> comparison.amount.resultSign().color()
+}
+
 /**
- * The neutral comparison line: "versus buy on [date]" with the signed amount, or "comparison unavailable". The amount is
+ * The comparison line: "versus buy on [date]" with the signed amount, or "comparison unavailable". The amount is
  * [hiddenText] while values are hidden, so the sign never shows.
  */
 @Composable

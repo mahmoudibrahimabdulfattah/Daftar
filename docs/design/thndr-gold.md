@@ -78,7 +78,7 @@ Read `ThndrTradeScreens.kt`, `ThndrGoldScreens.kt`, `ThndrParts.kt`, formatters,
 2. **Operations row:** Keep the sale badge, quantity × price and sale date. Beneath that identity, use a full-width, start-aligned two-line result stack, separated by `DaftarSpacing.xxs`:
    
    - **«بمتوسط التكلفة: ⁦−1,125.53 ج.م⁩»** — `ledgerValue`; signed amount red/green, zero muted.
-   - «مقابل شراء ⁦19⁩ نوفمبر: ⁦+166.11 ج.م⁩» — `fineText`, neutral muted throughout; signed amount supplies direction.
+   - «مقابل شراء ⁦19⁩ نوفمبر: ⁦+166.11 ج.م⁩» — `fineText`, coloured by its sign like the average line (owner change, 10 Dec 2026: green gain, red loss; muted when hidden, even or unavailable).
 
    Include the year when different from the sale year. Allow wrapping, never truncate amounts. Mask both results and remove sign-dependent colour when hidden.
 
