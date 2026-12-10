@@ -2,11 +2,13 @@ package com.mk.daftar.feature.settings.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,20 +23,30 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mk.daftar.core.designsystem.component.DaftarIcon
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
+import com.mk.daftar.core.designsystem.component.DaftarStatusTone
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupActivity
+import com.mk.daftar.core.domain.cloud.AutomaticBackupSetup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupStatus
 import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudBackupRepository
+import com.mk.daftar.core.domain.repository.AppLanguage
+import com.mk.daftar.core.domain.repository.ThemeMode
 import com.mk.daftar.core.domain.repository.UserPreferences
 import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSession
@@ -50,6 +62,8 @@ import com.mk.daftar.feature.settings.AppBuildInfo
 import com.mk.daftar.feature.settings.BiometricAvailability
 import com.mk.daftar.feature.settings.BiometricPinSheet
 import com.mk.daftar.feature.settings.BiometricSettings
+import com.mk.daftar.feature.settings.PreferencesIntent
+import com.mk.daftar.feature.settings.PreferencesViewModel
 import com.mk.daftar.feature.settings.SecurityActionFailure
 import com.mk.daftar.feature.settings.SettingsIntent
 import com.mk.daftar.feature.settings.SettingsUiState
@@ -58,54 +72,43 @@ import com.mk.daftar.feature.settings.resources.Res
 import com.mk.daftar.feature.settings.resources.bio_enable_action
 import com.mk.daftar.feature.settings.resources.bio_sheet_body
 import com.mk.daftar.feature.settings.resources.bio_sheet_heading
-import com.mk.daftar.feature.settings.resources.settings_about_body
-import com.mk.daftar.feature.settings.resources.settings_about_open
 import com.mk.daftar.feature.settings.resources.settings_about_title
-import com.mk.daftar.feature.settings.resources.settings_backup_action
+import com.mk.daftar.feature.settings.resources.settings_auto_attention
+import com.mk.daftar.feature.settings.resources.settings_auto_uploading
+import com.mk.daftar.feature.settings.resources.settings_auto_waiting
 import com.mk.daftar.feature.settings.resources.settings_backup_heading
-import com.mk.daftar.feature.settings.resources.settings_backup_subtitle
 import com.mk.daftar.feature.settings.resources.settings_backup_title
-import com.mk.daftar.feature.settings.resources.settings_biometrics_body
 import com.mk.daftar.feature.settings.resources.settings_biometrics_invalidated
 import com.mk.daftar.feature.settings.resources.settings_biometrics_not_enrolled
 import com.mk.daftar.feature.settings.resources.settings_biometrics_title
 import com.mk.daftar.feature.settings.resources.settings_biometrics_unavailable
 import com.mk.daftar.feature.settings.resources.settings_cancel
-import com.mk.daftar.feature.settings.resources.settings_cloud_action
-import com.mk.daftar.feature.settings.resources.settings_cloud_subtitle
 import com.mk.daftar.feature.settings.resources.settings_cloud_title
 import com.mk.daftar.feature.settings.resources.settings_footer
-import com.mk.daftar.feature.settings.resources.settings_language_body
 import com.mk.daftar.feature.settings.resources.settings_language_title
-import com.mk.daftar.feature.settings.resources.settings_lock_body
-import com.mk.daftar.feature.settings.resources.settings_lock_title
-import com.mk.daftar.feature.settings.resources.settings_lock_value
-import com.mk.daftar.feature.settings.resources.settings_pin_body
 import com.mk.daftar.feature.settings.resources.settings_pin_change
 import com.mk.daftar.feature.settings.resources.settings_pin_title
-import com.mk.daftar.feature.settings.resources.settings_privacy_body
 import com.mk.daftar.feature.settings.resources.settings_privacy_title
-import com.mk.daftar.feature.settings.resources.settings_recovery_body
 import com.mk.daftar.feature.settings.resources.settings_recovery_off
 import com.mk.daftar.feature.settings.resources.settings_recovery_on
 import com.mk.daftar.feature.settings.resources.settings_recovery_title
-import com.mk.daftar.feature.settings.resources.settings_restore_action
 import com.mk.daftar.feature.settings.resources.settings_restore_confirm_body
 import com.mk.daftar.feature.settings.resources.settings_restore_confirm_note
 import com.mk.daftar.feature.settings.resources.settings_restore_confirm_title
 import com.mk.daftar.feature.settings.resources.settings_restore_save_first
-import com.mk.daftar.feature.settings.resources.settings_restore_subtitle
 import com.mk.daftar.feature.settings.resources.settings_restore_title
 import com.mk.daftar.feature.settings.resources.settings_restore_without_saving
 import com.mk.daftar.feature.settings.resources.settings_section_about
 import com.mk.daftar.feature.settings.resources.settings_section_appearance
 import com.mk.daftar.feature.settings.resources.settings_section_security
-import com.mk.daftar.feature.settings.resources.settings_theme_body
 import com.mk.daftar.feature.settings.resources.settings_theme_title
-import com.mk.daftar.feature.settings.resources.settings_timeout_body
 import com.mk.daftar.feature.settings.resources.settings_timeout_title
 import com.mk.daftar.feature.settings.resources.settings_title
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -118,6 +121,9 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(modifier: Modifier = Modifier) {
     val navigator = LocalNavigator.current
     val viewModel: SettingsViewModel = koinViewModel()
+    val preferences: PreferencesViewModel = koinViewModel()
+    val automatic: AutomaticBackup = koinInject()
+    val autoBackup by automatic.status.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val appInfo: AppBuildInfo = koinInject()
     val cloud: CloudBackupRepository = koinInject()
@@ -144,6 +150,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         },
         cloudOffered = cloud.availability == CloudAvailability.AVAILABLE,
         onOpenCloud = { navigator.goTo(CloudRoute) },
+        onSelectTheme = { preferences.onIntent(PreferencesIntent.SelectTheme(it)) },
+        onSelectLanguage = { preferences.onIntent(PreferencesIntent.SelectLanguage(it)) },
+        autoBackup = autoBackup,
         modifier = modifier,
     )
 }
@@ -162,7 +171,10 @@ fun SettingsContent(
     onOpenExport: () -> Unit,
     onRestoreWithoutSaving: () -> Unit = {},
     cloudOffered: Boolean = false,
+    autoBackup: AutomaticBackupStatus? = null,
     onOpenCloud: () -> Unit = {},
+    onSelectTheme: (ThemeMode) -> Unit = {},
+    onSelectLanguage: (AppLanguage) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val prefs = state.preferences ?: UserPreferences()
@@ -172,92 +184,113 @@ fun SettingsContent(
         modifier = modifier,
         rootDestination = TopLevelDestination.SETTINGS,
     ) {
-        SectionTitle(stringResource(Res.string.settings_section_security))
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_pin_title),
-            subtitle = stringResource(Res.string.settings_pin_body),
-            trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_pin_change), onChangePin),
-        )
-        BiometricsRow(state = state, onIntent = onIntent)
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_recovery_title),
-            subtitle = stringResource(Res.string.settings_recovery_body),
-            trailing = DaftarSettingTrailing.Link(
-                stringResource(
-                    if (state.recoveryActive ==
-                        true
-                    ) {
-                        Res.string.settings_recovery_on
-                    } else {
-                        Res.string.settings_recovery_off
-                    },
-                ),
-                onOpenRecoveryKey,
-            ),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_lock_title),
-            subtitle = stringResource(Res.string.settings_lock_body),
-            trailing = DaftarSettingTrailing.Value(stringResource(Res.string.settings_lock_value)),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_timeout_title),
-            subtitle = stringResource(Res.string.settings_timeout_body),
-            trailing = DaftarSettingTrailing.Link(timeoutLabel(prefs.inactivityTimeout), onOpenPreferences),
-        )
-
-        SectionTitle(stringResource(Res.string.settings_section_appearance))
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_theme_title),
-            subtitle = stringResource(Res.string.settings_theme_body),
-            trailing = DaftarSettingTrailing.Link(themeLabel(prefs.themeMode), onOpenPreferences),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_language_title),
-            subtitle = stringResource(Res.string.settings_language_body),
-            trailing = DaftarSettingTrailing.Link(languageLabel(prefs.language), onOpenPreferences),
-        )
-
-        SectionTitle(stringResource(Res.string.settings_backup_heading))
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_backup_title),
-            subtitle = stringResource(Res.string.settings_backup_subtitle),
-            trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_backup_action), onOpenExport),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_restore_title),
-            subtitle = stringResource(Res.string.settings_restore_subtitle),
-            trailing = DaftarSettingTrailing.Link(
-                stringResource(Res.string.settings_restore_action),
-                { confirmingRestore = true },
-            ),
-        )
-        if (cloudOffered) {
+        GroupLabel(stringResource(Res.string.settings_section_security))
+        DaftarSettingGroup {
             DaftarSettingRow(
-                title = stringResource(Res.string.settings_cloud_title),
-                subtitle = stringResource(Res.string.settings_cloud_subtitle),
-                trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_cloud_action), onOpenCloud),
+                title = stringResource(Res.string.settings_pin_title),
+                leadingIcon = DaftarIcons.Pin,
+                trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_pin_change), onChangePin),
+            )
+            BiometricsRow(state = state, onIntent = onIntent)
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_recovery_title),
+                leadingIcon = DaftarIcons.Key,
+                trailing = DaftarSettingTrailing.Tag(
+                    label = stringResource(
+                        if (state.recoveryActive == true) {
+                            Res.string.settings_recovery_on
+                        } else {
+                            Res.string.settings_recovery_off
+                        },
+                    ),
+                    tone = if (state.recoveryActive == true) DaftarStatusTone.Positive else DaftarStatusTone.Warning,
+                    onClick = onOpenRecoveryKey,
+                ),
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_timeout_title),
+                leadingIcon = DaftarIcons.Hourglass,
+                showDivider = false,
+                trailing = DaftarSettingTrailing.Link(timeoutLabel(prefs.inactivityTimeout), onOpenPreferences),
             )
         }
 
-        SectionTitle(stringResource(Res.string.settings_section_about))
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_about_title),
-            subtitle = stringResource(Res.string.settings_about_body, appInfo.versionName),
-            trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_about_open), onOpenAbout),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_privacy_title),
-            subtitle = stringResource(Res.string.settings_privacy_body),
-            trailing = DaftarSettingTrailing.Link(stringResource(Res.string.settings_about_open), onOpenPrivacy),
-        )
-        Text(
-            text = stringResource(Res.string.settings_footer),
-            style = DaftarTheme.typography.fineText,
-            color = DaftarTheme.colors.muted,
-            textAlign = TextAlign.Center,
+        GroupLabel(stringResource(Res.string.settings_section_appearance))
+        DaftarSettingGroup {
+            val themes = listOf(ThemeMode.LIGHT, ThemeMode.SYSTEM, ThemeMode.DARK)
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_theme_title),
+                leadingIcon = DaftarIcons.ThemeAuto,
+                trailing = DaftarSettingTrailing.Segmented(
+                    options = themes.map { themeLabel(it) },
+                    selectedIndex = themes.indexOf(prefs.themeMode),
+                    onSelect = { onSelectTheme(themes[it]) },
+                    icons = listOf(DaftarIcons.Sun, DaftarIcons.ThemeAuto, DaftarIcons.Moon),
+                ),
+            )
+            val languages = AppLanguage.entries
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_language_title),
+                leadingIcon = DaftarIcons.Globe,
+                showDivider = false,
+                trailing = DaftarSettingTrailing.Segmented(
+                    options = languages.map { languageShortLabel(it) },
+                    selectedIndex = languages.indexOf(prefs.language),
+                    onSelect = { onSelectLanguage(languages[it]) },
+                ),
+            )
+        }
+
+        GroupLabel(stringResource(Res.string.settings_backup_heading))
+        DaftarSettingGroup {
+            if (cloudOffered) {
+                DaftarSettingRow(
+                    title = stringResource(Res.string.settings_cloud_title),
+                    leadingIcon = DaftarIcons.CloudUp,
+                    trailing = autoBackupTag(autoBackup, onOpenCloud),
+                )
+            }
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_backup_title),
+                leadingIcon = DaftarIcons.Export,
+                trailing = DaftarSettingTrailing.Chevron(onOpenExport),
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_restore_title),
+                leadingIcon = DaftarIcons.Import,
+                showDivider = false,
+                trailing = DaftarSettingTrailing.Chevron { confirmingRestore = true },
+            )
+        }
+
+        GroupLabel(stringResource(Res.string.settings_section_about))
+        DaftarSettingGroup {
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_about_title),
+                leadingIcon = DaftarIcons.Info,
+                trailing = DaftarSettingTrailing.Link("\u2066${appInfo.versionName}\u2069", onOpenAbout),
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_privacy_title),
+                leadingIcon = DaftarIcons.Shield,
+                showDivider = false,
+                trailing = DaftarSettingTrailing.Chevron(onOpenPrivacy),
+            )
+        }
+        Row(
             modifier = Modifier.fillMaxWidth().padding(top = DaftarSpacing.sm),
-        )
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DaftarIcon(DaftarIcons.Lock, contentDescription = null, tint = DaftarTheme.colors.muted, size = 16.dp)
+            Text(
+                text = stringResource(Res.string.settings_footer),
+                style = DaftarTheme.typography.fineText,
+                color = DaftarTheme.colors.muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
     state.biometricSheet?.let { sheet -> BiometricPinSheetContent(sheet = sheet, onIntent = onIntent) }
     if (confirmingRestore) {
@@ -315,33 +348,38 @@ private fun RestoreConfirmationSheet(onSaveFirst: () -> Unit, onRestore: () -> U
 }
 
 /**
- * The biometric switch and what the platform says about it. A switch that cannot be turned on says why. Turning it off
- * needs no prompt and is always allowed.
+ * The biometric switch and what the platform says about it. A switch that cannot be turned on says why, in one muted
+ * line under the row. Turning it off needs no prompt and is always allowed.
  */
 @Composable
 private fun BiometricsRow(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit) {
     val settings: BiometricSettings? = state.biometric
     val switchEnabled = settings != null && !state.biometricBusy && (settings.enabled || settings.canEnable)
-    val availabilityNote = settings?.availability?.let { availabilityMessage(it) }
-    val failureNote = state.biometricFailure?.let { biometricFailureMessage(it) }
-    val failureIsError = state.biometricFailure != null && state.biometricFailure != SecurityActionFailure.Cancelled
-    DaftarSettingRow(
-        title = stringResource(Res.string.settings_biometrics_title),
-        subtitle = stringResource(Res.string.settings_biometrics_body),
-        trailing = DaftarSettingTrailing.Switch(
-            checked = settings?.enabled == true,
-            onCheckedChange = { enabled -> onIntent(SettingsIntent.SetBiometricEnabled(enabled)) },
-            label = stringResource(Res.string.settings_biometrics_title),
-            enabled = switchEnabled,
-        ),
-    )
-    availabilityNote?.let { SettingsNote(message = it) }
-    if (availabilityNote == null && failureNote != null) {
-        SettingsNote(
-            message = failureNote,
-            tone = if (failureIsError) DaftarNoteTone.Error else DaftarNoteTone.Context,
-            icon = if (failureIsError) DaftarIcons.Alert else null,
+    val note = settings?.availability?.let { availabilityMessage(it) }
+        ?: state.biometricFailure?.let { biometricFailureMessage(it) }
+    Column {
+        DaftarSettingRow(
+            title = stringResource(Res.string.settings_biometrics_title),
+            leadingIcon = DaftarIcons.Fingerprint,
+            showDivider = note == null,
+            trailing = DaftarSettingTrailing.Switch(
+                checked = settings?.enabled == true,
+                onCheckedChange = { enabled -> onIntent(SettingsIntent.SetBiometricEnabled(enabled)) },
+                label = stringResource(Res.string.settings_biometrics_title),
+                enabled = switchEnabled,
+            ),
         )
+        if (note != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = DaftarSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
+                verticalAlignment = Alignment.Top,
+            ) {
+                DaftarIcon(DaftarIcons.Alert, contentDescription = null, tint = DaftarTheme.colors.muted, size = 16.dp)
+                Text(note, style = DaftarTheme.typography.fineText, color = DaftarTheme.colors.muted)
+            }
+            HorizontalDivider(color = DaftarTheme.colors.line, thickness = 1.dp)
+        }
     }
 }
 
@@ -413,4 +451,61 @@ private fun BiometricPinSheetContent(sheet: BiometricPinSheet, onIntent: (Settin
             Spacer(Modifier.height(DaftarSpacing.xxl))
         }
     }
+}
+
+private val CAIRO: TimeZone = TimeZone.of("Africa/Cairo")
+
+/** The Google auto backup row's status: the last upload (time today, day and month before), or what it waits for. */
+@Composable
+private fun autoBackupTag(status: AutomaticBackupStatus?, onOpen: () -> Unit): DaftarSettingTrailing {
+    val last = status?.lastUploadedAtMillis
+    val label: String?
+    var tone = DaftarStatusTone.Positive
+    when {
+        status == null -> label = null
+
+        status.setup == AutomaticBackupSetup.NEEDS_SETUP -> {
+            label = stringResource(Res.string.settings_recovery_off)
+            tone = DaftarStatusTone.Warning
+        }
+
+        status.setup != AutomaticBackupSetup.ENROLLED -> label = null
+
+        else -> when (status.activity) {
+            AutomaticBackupActivity.IDLE -> {
+                label = last?.let { uploadStamp(it) }
+                if (status.changesPending) tone = DaftarStatusTone.Warning
+            }
+
+            AutomaticBackupActivity.PREPARING, AutomaticBackupActivity.UPLOADING ->
+                label = stringResource(Res.string.settings_auto_uploading)
+
+            AutomaticBackupActivity.WAITING_FOR_CONNECTION, AutomaticBackupActivity.QUOTA_DELAY -> {
+                label = stringResource(Res.string.settings_auto_waiting)
+                tone = DaftarStatusTone.Warning
+            }
+
+            else -> {
+                label = stringResource(Res.string.settings_auto_attention)
+                tone = DaftarStatusTone.Warning
+            }
+        }
+    }
+    return if (label == null) {
+        DaftarSettingTrailing.Chevron(onOpen)
+    } else {
+        DaftarSettingTrailing.Tag(label, tone, onOpen)
+    }
+}
+
+/** `14:05` for an upload made today in Cairo, `9/12` for an earlier day; always an LTR isolate. */
+private fun uploadStamp(millis: Long): String {
+    val local = Instant.fromEpochMilliseconds(millis).toLocalDateTime(CAIRO)
+    val today = Clock.System.now().toLocalDateTime(CAIRO).date
+    val text = if (local.date == today) {
+        "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
+    } else {
+        "${local.day}/${local.month.ordinal + 1}"
+    }
+    return "\u2066$text\u2069"
 }

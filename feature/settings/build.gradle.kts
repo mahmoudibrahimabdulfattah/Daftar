@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.core.common)
             implementation(projects.core.navigation)
             implementation(projects.core.domain)
+            implementation(libs.kotlinx.datetime)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.test.runner)

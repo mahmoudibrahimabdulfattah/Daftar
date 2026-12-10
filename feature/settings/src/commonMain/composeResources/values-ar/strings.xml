@@ -1,41 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_backup_heading">النسخ الاحتياطي والاستعادة</string>
-    <string name="settings_backup_title">حفظ نسخة في ملف</string>
-    <string name="settings_backup_subtitle">كلمة مرور مستقلة</string>
-    <string name="settings_backup_action">حفظ</string>
+    <string name="settings_backup_heading">النسخ الاحتياطي</string>
+    <string name="settings_backup_title">حفظ في ملف</string>
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_section_security">الحماية</string>
     <string name="settings_section_appearance">المظهر</string>
-    <string name="settings_section_about">حول</string>
-    <string name="settings_pin_title">رمز دخول «دفتر»</string>
-    <string name="settings_pin_body">تغيير الرمز يحتاج الرمز الحالي</string>
+    <string name="settings_section_about">عن «دفتر»</string>
+    <string name="settings_pin_title">رمز الدخول</string>
     <string name="settings_pin_change">تغيير</string>
     <string name="settings_biometrics_title">البصمة</string>
-    <string name="settings_biometrics_body">فتح باستخدام بصمة الجهاز</string>
-    <string name="settings_biometrics_not_enrolled">لا توجد بصمة مسجّلة على هذا الجهاز. أضِف بصمة من إعدادات الجهاز ثم ارجع.</string>
-    <string name="settings_biometrics_unavailable">البصمة غير متاحة الآن. يمكنك فتح بياناتك بالرمز.</string>
-    <string name="settings_biometrics_invalidated">تغيّرت بصمات الجهاز. أدخل رمز دفتر وفعّل البصمة من جديد.</string>
-    <string name="settings_lock_title">القفل عند المغادرة</string>
-    <string name="settings_lock_body">فوري دائمًا</string>
-    <string name="settings_lock_value">مفعّل</string>
-    <string name="settings_timeout_title">مهلة عدم النشاط</string>
-    <string name="settings_timeout_body">داخل التطبيق فقط</string>
+    <string name="settings_biometrics_not_enrolled">سجّل بصمة في الجهاز الأول</string>
+    <string name="settings_biometrics_unavailable">البصمة غير متاحة الآن، استخدم الرمز</string>
+    <string name="settings_biometrics_invalidated">تغيّرت البصمات، فعّلها من جديد بالرمز</string>
+    <string name="settings_timeout_title">القفل التلقائي</string>
     <string name="settings_theme_title">المظهر</string>
-    <string name="settings_theme_body">يتبع النظام افتراضيًا</string>
     <string name="settings_language_title">اللغة</string>
-    <string name="settings_language_body">أرقام ⁦0–9⁩</string>
     <string name="settings_about_open">فتح</string>
-    <string name="settings_about_title">حول دفتر</string>
-    <string name="settings_about_body">الإصدار ⁦%1$s⁩</string>
-    <string name="settings_footer">سجلاتك مشفّرة على جهازك · نسخ سحابية مشفّرة باختيارك</string>
-    <string name="settings_privacy_title">سياسة الخصوصية</string>
+    <string name="settings_about_title">عن التطبيق</string>
+    <string name="settings_footer">كل بياناتك مشفّرة على جهازك</string>
+    <string name="settings_privacy_title">الخصوصية</string>
     <string name="settings_privacy_body">كيف نستخدم البيانات</string>
-    <string name="settings_unavailable">إعدادات الأمان غير متاحة الآن.</string>
 
     <string name="prefs_title">التفضيلات</string>
-    <string name="prefs_theme_system">النظام</string>
+    <string name="prefs_theme_system">تلقائي</string>
     <string name="prefs_theme_light">فاتح</string>
     <string name="prefs_theme_dark">داكن</string>
     <string name="prefs_language_arabic">العربية</string>
@@ -107,9 +95,7 @@
     <string name="about_local">سجلاتك مشفّرة على جهازك · نسخ سحابية مشفّرة باختيارك</string>
     <string name="about_delete_title">معلومات حذف الحساب السحابي</string>
     <string name="about_delete_body">طرق حذف الحساب ونسخه السحابية</string>
-    <string name="settings_cloud_title">النسخ الاحتياطية على Google</string>
-    <string name="settings_cloud_subtitle">Google، اختيارية، ومشفّرة</string>
-    <string name="settings_cloud_action">فتح</string>
+    <string name="settings_cloud_title">نسخ تلقائي على Google</string>
     <string name="rk_title">مفتاح الاسترداد</string>
     <string name="rk_intro_heading">احمِ دفترك من نسيان الرمز</string>
     <string name="rk_intro_body">مفتاح الاسترداد كود من ⁦32⁩ حرفًا ورقمًا. إذا نسيت رمز دفتر، تكتبه على هذا الهاتف وتختار رمزًا جديدًا، وتبقى بياناتك كما هي.</string>
@@ -133,7 +119,6 @@
     <string name="rk_done_body">احتفظ بالورقة في مكان آمن. ستحتاجها إذا نسيت رمز الدخول، أو كلمة مرور نسخة احتياطية أنشأتها بعد إعداد المفتاح.</string>
     <string name="rk_done">تم</string>
     <string name="settings_recovery_title">مفتاح الاسترداد</string>
-    <string name="settings_recovery_body">لاسترداد دفترك إذا نسيت الرمز.</string>
     <string name="settings_recovery_on">مُعدّ</string>
     <string name="settings_recovery_off">غير مُعدّ</string>
     <string name="rk_copy">نسخ المفتاح</string>
@@ -143,9 +128,7 @@
     <string name="pin_memory_context">لم يتم تغيير رمز الدخول.</string>
     <string name="pin_memory_try_again">إعادة المحاولة</string>
     <string name="pin_memory_cancel">إلغاء</string>
-    <string name="settings_restore_title">استعادة بيانات</string>
-    <string name="settings_restore_subtitle">من Google أو من ملف</string>
-    <string name="settings_restore_action">استعادة</string>
+    <string name="settings_restore_title">استعادة</string>
     <string name="settings_restore_confirm_title">الاستعادة تستبدل بياناتك الحالية</string>
     <string name="settings_restore_confirm_body">ستحل النسخة المستعادة محل كل سجلات دفترك الحالية، بلا دمج. ننصح بحفظ نسخة من بياناتك أولًا.</string>
     <string name="settings_restore_confirm_note">سيُقفل «دفتر» ثم تفتح شاشة الاستعادة.</string>
@@ -181,4 +164,7 @@
     <string name="autosetup_error_memory">لا تكفي الذاكرة للإعداد. أغلق تطبيقات أخرى وحاول مجددًا.</string>
     <string name="autosetup_error_locked">قُفل الدفتر. افتحه وحاول مجددًا.</string>
     <string name="autosetup_error_failed">تعذّر إعداد النسخ التلقائي. لم يتغيّر شيء.</string>
+    <string name="settings_auto_uploading">جارٍ الرفع</string>
+    <string name="settings_auto_waiting">في الانتظار</string>
+    <string name="settings_auto_attention">يحتاج انتباهك</string>
 </resources>

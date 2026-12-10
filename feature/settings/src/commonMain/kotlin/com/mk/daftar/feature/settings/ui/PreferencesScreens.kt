@@ -51,12 +51,9 @@ import com.mk.daftar.feature.settings.resources.prefs_save_failed_body
 import com.mk.daftar.feature.settings.resources.prefs_save_failed_title
 import com.mk.daftar.feature.settings.resources.prefs_title
 import com.mk.daftar.feature.settings.resources.prefs_unreadable
-import com.mk.daftar.feature.settings.resources.settings_language_body
 import com.mk.daftar.feature.settings.resources.settings_language_title
 import com.mk.daftar.feature.settings.resources.settings_section_appearance
-import com.mk.daftar.feature.settings.resources.settings_theme_body
 import com.mk.daftar.feature.settings.resources.settings_theme_title
-import com.mk.daftar.feature.settings.resources.settings_timeout_body
 import com.mk.daftar.feature.settings.resources.settings_timeout_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -94,21 +91,18 @@ fun PreferencesContent(
         SectionTitle(stringResource(Res.string.settings_section_appearance))
         DaftarSettingRow(
             title = stringResource(Res.string.settings_theme_title),
-            subtitle = stringResource(Res.string.settings_theme_body),
             trailing = DaftarSettingTrailing.Link(themeLabel(prefs.themeMode)) {
                 onIntent(PreferencesIntent.OpenSheet(PreferenceSheet.Theme))
             },
         )
         DaftarSettingRow(
             title = stringResource(Res.string.settings_language_title),
-            subtitle = stringResource(Res.string.settings_language_body),
             trailing = DaftarSettingTrailing.Link(languageLabel(prefs.language)) {
                 onIntent(PreferencesIntent.OpenSheet(PreferenceSheet.Language))
             },
         )
         DaftarSettingRow(
             title = stringResource(Res.string.settings_timeout_title),
-            subtitle = stringResource(Res.string.settings_timeout_body),
             trailing = DaftarSettingTrailing.Link(timeoutLabel(prefs.inactivityTimeout)) {
                 onIntent(PreferencesIntent.OpenSheet(PreferenceSheet.Timeout))
             },

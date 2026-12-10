@@ -68,6 +68,7 @@ import com.mk.daftar.core.designsystem.component.DaftarResultState
 import com.mk.daftar.core.designsystem.component.DaftarResultTone
 import com.mk.daftar.core.designsystem.component.DaftarSegmentedControl
 import com.mk.daftar.core.designsystem.component.DaftarSelectField
+import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
 import com.mk.daftar.core.designsystem.component.DaftarSkeleton
@@ -440,6 +441,39 @@ private fun BrandSection() {
             horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            DaftarIcon(DaftarIcons.Globe, contentDescription = null)
+            DaftarIcon(DaftarIcons.Sun, contentDescription = null)
+            DaftarIcon(DaftarIcons.Moon, contentDescription = null)
+            DaftarIcon(DaftarIcons.ThemeAuto, contentDescription = null)
+            DaftarIcon(DaftarIcons.Key, contentDescription = null)
+            DaftarIcon(DaftarIcons.Shield, contentDescription = null)
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DaftarIcon(DaftarIcons.CloudUp, contentDescription = null)
+            DaftarIcon(DaftarIcons.Hourglass, contentDescription = null)
+            DaftarIcon(DaftarIcons.DoorLock, contentDescription = null)
+            DaftarIcon(DaftarIcons.TrendUp, contentDescription = null)
+            DaftarIcon(DaftarIcons.TrendDown, contentDescription = null)
+            DaftarIcon(DaftarIcons.Chart, contentDescription = null)
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DaftarIcon(DaftarIcons.Pin, contentDescription = null)
+            DaftarIcon(DaftarIcons.Grid4, contentDescription = null)
+            DaftarIcon(DaftarIcons.ArrowForward, contentDescription = null, mirrorInRtl = true)
+            DaftarIcon(DaftarIcons.Zakat, contentDescription = null)
+            DaftarIcon(DaftarIcons.Calculator, contentDescription = null)
+            DaftarIcon(DaftarIcons.Compare, contentDescription = null)
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             DaftarIcon(DaftarIcons.CloudRestore, contentDescription = null)
             DaftarIcon(DaftarIcons.NewNotebook, contentDescription = null)
             DaftarIcon(DaftarIcons.FileRestore, contentDescription = null)
@@ -627,17 +661,18 @@ private fun SegmentSection() {
 
 @Composable
 private fun SettingsSection() {
-    Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
-        var biometrics by rememberSaveable { mutableStateOf(true) }
-        var hideValues by rememberSaveable { mutableStateOf(false) }
+    var biometrics by rememberSaveable { mutableStateOf(true) }
+    var theme by rememberSaveable { mutableIntStateOf(1) }
+    var language by rememberSaveable { mutableIntStateOf(0) }
+    DaftarSettingGroup {
         DaftarSettingRow(
             title = stringResource(Res.string.setting_pin),
-            subtitle = stringResource(Res.string.setting_pin_sub),
+            leadingIcon = DaftarIcons.Pin,
             trailing = DaftarSettingTrailing.Link(stringResource(Res.string.setting_change), onClick = {}),
         )
         DaftarSettingRow(
             title = stringResource(Res.string.setting_biometrics),
-            subtitle = stringResource(Res.string.setting_biometrics_sub),
+            leadingIcon = DaftarIcons.Fingerprint,
             trailing = DaftarSettingTrailing.Switch(
                 checked = biometrics,
                 onCheckedChange = { biometrics = it },
@@ -645,32 +680,52 @@ private fun SettingsSection() {
             ),
         )
         DaftarSettingRow(
-            title = stringResource(Res.string.setting_lock),
-            subtitle = stringResource(Res.string.setting_lock_sub),
-            trailing = DaftarSettingTrailing.Value(stringResource(Res.string.setting_lock_value)),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.setting_theme),
-            subtitle = stringResource(Res.string.setting_theme_sub),
-            trailing = DaftarSettingTrailing.Value(stringResource(Res.string.catalog_theme_system)),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.switch_hide_values),
-            subtitle = stringResource(Res.string.btn_toggle_values),
-            trailing = DaftarSettingTrailing.Switch(
-                checked = hideValues,
-                onCheckedChange = { hideValues = it },
-                label = stringResource(Res.string.switch_hide_values),
-            ),
-        )
-        DaftarSettingRow(
             title = stringResource(Res.string.setting_biometrics),
-            subtitle = stringResource(Res.string.setting_biometrics_sub),
+            leadingIcon = DaftarIcons.Fingerprint,
             trailing = DaftarSettingTrailing.Switch(
                 checked = false,
                 onCheckedChange = {},
                 label = stringResource(Res.string.setting_biometrics),
                 enabled = false,
+            ),
+        )
+        DaftarSettingRow(
+            title = stringResource(Res.string.setting_lock),
+            leadingIcon = DaftarIcons.Hourglass,
+            trailing = DaftarSettingTrailing.Value(stringResource(Res.string.setting_lock_value)),
+        )
+        DaftarSettingRow(
+            title = stringResource(Res.string.setting_biometrics_sub),
+            leadingIcon = DaftarIcons.Key,
+            trailing = DaftarSettingTrailing.Tag(
+                label = stringResource(Res.string.setting_lock_value),
+                tone = DaftarStatusTone.Warning,
+                onClick = {},
+            ),
+        )
+        DaftarSettingRow(
+            title = stringResource(Res.string.setting_theme),
+            leadingIcon = DaftarIcons.ThemeAuto,
+            trailing = DaftarSettingTrailing.Segmented(
+                options = listOf(
+                    stringResource(Res.string.catalog_theme_light),
+                    stringResource(Res.string.catalog_theme_system),
+                    stringResource(Res.string.catalog_theme_dark),
+                ),
+                selectedIndex = theme,
+                onSelect = { theme = it },
+                icons = listOf(DaftarIcons.Sun, DaftarIcons.ThemeAuto, DaftarIcons.Moon),
+            ),
+        )
+        DaftarSettingRow(
+            title = stringResource(Res.string.setting_theme_sub),
+            subtitle = stringResource(Res.string.setting_pin_sub),
+            leadingIcon = DaftarIcons.Globe,
+            showDivider = false,
+            trailing = DaftarSettingTrailing.Segmented(
+                options = listOf("\u0639", "EN"),
+                selectedIndex = language,
+                onSelect = { language = it },
             ),
         )
     }

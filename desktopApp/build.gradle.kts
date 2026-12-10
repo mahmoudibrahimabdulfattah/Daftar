@@ -86,6 +86,8 @@ kotlin {
             implementation(compose.desktop.uiTestJUnit4)
             implementation(libs.kotlin.test)
             implementation(projects.core.network)
+            implementation(projects.core.domain)
+            implementation(projects.feature.settings)
         }
     }
 }
