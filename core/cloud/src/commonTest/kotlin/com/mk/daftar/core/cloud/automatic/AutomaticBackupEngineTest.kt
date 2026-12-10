@@ -322,20 +322,23 @@ class AutomaticBackupEngineTest {
     }
 
     @Test
-    fun manyChangesCoalesceIntoOneUploadFiveMinutesAfterTheFirst() = runTest {
+    fun manyChangesCoalesceIntoOneUploadAtTheMaximumWait() = runTest {
         val rig = rig()
         rig.snapshots.result = Outcome.Success(nonEmptySnapshot())
         rig.enrolledAndUploaded()
+        // Past the dispatch floor, so only the debounce decides.
+        rig.clock += AutomaticBackupPolicy.DISPATCH_FLOOR_MILLIS
         val first = rig.clock
-        repeat(10) {
-            rig.clock += 20_000
+        // A change every 2 s never leaves the 3 s quiet time, so the 10 s maximum wait governs.
+        repeat(5) {
+            rig.clock += 2_000
             rig.engine.recordChange()
         }
         rig.engine.prepareNow()
         assertEquals(2, rig.encoder.calls)
         // The last scheduled delay targets first change + maximum wait, not last change + quiet time.
         val due = rig.scheduler.delays.last()
-        val expected = first + 20_000 + AutomaticBackupPolicy.MAX_WAIT_MILLIS - rig.clock
+        val expected = first + 2_000 + AutomaticBackupPolicy.MAX_WAIT_MILLIS - rig.clock
         assertEquals(expected, due)
 
         rig.clock += due - 1

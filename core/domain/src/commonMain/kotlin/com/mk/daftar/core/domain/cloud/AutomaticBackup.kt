@@ -8,14 +8,17 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** The timing policy. Preparation is immediate and only the upload waits. All values are milliseconds. */
 object AutomaticBackupPolicy {
+    // Uploads follow a change within seconds (owner decision, 11 Dec 2026). The short quiet time folds a burst of saves
+    // into one upload, and the floor keeps a long editing session to at most four uploads a minute.
+
     /** An upload waits for this long without a further change. */
-    const val QUIET_MILLIS: Long = 5 * 60_000L
+    const val QUIET_MILLIS: Long = 3_000L
 
     /** Continuous editing never delays the first pending change by more than this. */
-    const val MAX_WAIT_MILLIS: Long = 5 * 60_000L
+    const val MAX_WAIT_MILLIS: Long = 10_000L
 
     /** Minimum time between two automatic upload dispatches. */
-    const val DISPATCH_FLOOR_MILLIS: Long = 5 * 60_000L
+    const val DISPATCH_FLOOR_MILLIS: Long = 15_000L
 
     /** Edits within this window share one preparation. */
     const val PREPARE_SETTLE_MILLIS: Long = 1_000L

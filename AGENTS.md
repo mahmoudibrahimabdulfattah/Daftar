@@ -136,8 +136,8 @@ mapping (`androidApp/build/outputs/mapping/release`), not a package-wide keep.
   stop it, and it erases the credential and queue but keeps uploaded copies. Room invalidation (and backed-up
   preferences) marks a durable pending revision; while unlocked the snapshot is encrypted (v1, or v2 once a recovery
   key exists; a failed recovery lookup fails closed) and only the ciphertext is staged in no-backup storage. Upload
-  is unique, network-constrained WorkManager work, due five minutes after the first pending change (quiet time and
-  maximum wait are both five minutes, so the maximum wait governs), with 1, 5, 15 and 60 minute retries. The upload
+  is unique, network-constrained WorkManager work, due within seconds of a change (3-second quiet time, 10-second maximum
+  wait, uploads at least 15 seconds apart), with 1, 5, 15 and 60 minute retries. The upload
   compares the `auto.backupId` this device last wrote and never overwrites another device's copy or an existing copy
   with a fresh empty vault without an explicit choice. A restore, reset or new install starts with it off; a cloud
   restore re-enrolls with the password that opened the backup. A new recovery key rebuilds the prepared file.
