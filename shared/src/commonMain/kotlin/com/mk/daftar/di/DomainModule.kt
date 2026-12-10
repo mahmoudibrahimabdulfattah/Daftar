@@ -124,7 +124,8 @@ val domainModule = module {
     factoryOf(::ObserveSelectedQuotesUseCase)
     factoryOf(::ObserveQuoteSnapshotUseCase)
     factoryOf(::ObservePortfolioValuationUseCase)
-    factoryOf(::ObserveNetWorthHistoryUseCase)
+    // Explicit: factoryOf would ask Koin for the defaulted time-zone lambda and crash Home.
+    factory { ObserveNetWorthHistoryUseCase(get(), get(), get(), get()) }
     factoryOf(::ObserveFirstRunGuideUseCase)
     factoryOf(::CompleteFirstRunGuideUseCase)
     factoryOf(::ObserveZakatEstimateUseCase)
