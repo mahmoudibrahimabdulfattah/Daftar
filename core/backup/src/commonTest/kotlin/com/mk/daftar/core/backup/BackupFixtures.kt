@@ -22,6 +22,7 @@ import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.GoldKarat
 import com.mk.daftar.core.model.GoldPrice
 import com.mk.daftar.core.model.GoldQuote
+import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.GoldWeight
 import com.mk.daftar.core.model.InstitutionId
 import com.mk.daftar.core.model.InvestmentAccount
@@ -35,6 +36,8 @@ import com.mk.daftar.core.model.QuoteKind
 import com.mk.daftar.core.model.QuoteProvenance
 import com.mk.daftar.core.model.QuoteProvider
 import com.mk.daftar.core.model.SourceTime
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.model.ZakatPayment
 import com.mk.daftar.core.model.ZakatPaymentId
 import kotlin.time.Instant
@@ -153,6 +156,7 @@ internal object BackupFixtures {
             ),
         ),
         investmentAccounts = investmentAccounts(),
+        thndrGoldTrades = thndrGoldTrades(),
     )
 
     /**
@@ -183,6 +187,36 @@ internal object BackupFixtures {
                 note = null,
                 valueAsOf = created,
                 convertedFromCashId = null,
+                createdAt = created,
+                updatedAt = created,
+            ),
+            1,
+        ),
+    )
+
+    /** A buy of 2 grams with the default fee, then a sale of 0.5 gram with none. The ledger never oversells. */
+    fun thndrGoldTrades(): List<Stored<ThndrGoldTrade>> = listOf(
+        Stored(
+            ThndrGoldTrade.create(
+                id = ThndrGoldTradeId("trade-1"),
+                kind = GoldTradeKind.BUY,
+                tradedOn = LocalDate(2026, 10, 1),
+                pricePerGram = Decimal.parseCanonical("6185.5"),
+                grams = Decimal.parseCanonical("2"),
+                feePercent = Decimal.parseCanonical("1.5"),
+                createdAt = created,
+                updatedAt = updated,
+            ),
+            2,
+        ),
+        Stored(
+            ThndrGoldTrade.create(
+                id = ThndrGoldTradeId("trade-2"),
+                kind = GoldTradeKind.SELL,
+                tradedOn = LocalDate(2026, 10, 9),
+                pricePerGram = Decimal.parseCanonical("6200.25"),
+                grams = Decimal.parseCanonical("0.5"),
+                feePercent = Decimal.ZERO,
                 createdAt = created,
                 updatedAt = created,
             ),

@@ -12,6 +12,7 @@ import com.mk.daftar.core.database.schema.ValidationTriggersV1
 import com.mk.daftar.core.database.schema.ValidationTriggersV2
 import com.mk.daftar.core.database.schema.ValidationTriggersV3
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
+import com.mk.daftar.core.database.schema.ValidationTriggersV5
 import com.mk.daftar.core.domain.repository.ManualQuoteInput
 import com.mk.daftar.core.model.Bank
 import com.mk.daftar.core.model.BankAccount
@@ -293,13 +294,15 @@ class DaftarDatabaseRoomTest {
                 "index_cash_balances_created_seconds_created_nanos_id",
                 "index_zakat_payments_paid_on_id",
                 "index_personal_notes_updated_seconds_updated_nanos_id",
+                "index_thndr_gold_trades_traded_on_created_seconds_created_nanos_id",
             ).forEach { name -> assertTrue(name in indexes, "missing index $name") }
 
             val triggers = connection.names("SELECT name FROM sqlite_master WHERE type = 'trigger'")
             assertEquals(
                 (
                     ValidationTriggersV1.triggerNames + ValidationTriggersV2.triggerNames +
-                        ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames
+                        ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames +
+                        ValidationTriggersV5.triggerNames
                     )
                     .toSet(),
                 triggers.toSet(),

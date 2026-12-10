@@ -64,6 +64,7 @@ class AssetsViewModelTest {
                 banks = portfolio.banks,
                 cash = portfolio.cash,
                 investments = NoInvestments(portfolio.cash.observeAll(), accounts),
+                thndrGold = NoThndrGold(portfolio.cash.observeAll()),
                 prices = portfolio.prices,
                 clock = FixedClock,
             ),

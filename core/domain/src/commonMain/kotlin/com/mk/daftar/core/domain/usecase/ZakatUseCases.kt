@@ -6,6 +6,7 @@ import com.mk.daftar.core.domain.repository.CashRepository
 import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
+import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.repository.ZakatTrackingState
 import com.mk.daftar.core.domain.repository.ZakatYearRepository
 import com.mk.daftar.core.domain.session.VaultSession
@@ -89,10 +90,12 @@ open class ObserveZakatEstimateUseCase(
     banks: BankRepository,
     cash: CashRepository,
     investments: InvestmentRepository,
+    thndrGold: ThndrGoldRepository,
     prices: PriceRepository,
     clock: Clock,
 ) {
-    private val valuation = ObservePortfolioValuationUseCase(session, gold, banks, cash, investments, prices, clock)
+    private val valuation =
+        ObservePortfolioValuationUseCase(session, gold, banks, cash, investments, thndrGold, prices, clock)
 
     open operator fun invoke(): Flow<VaultRead<ZakatEstimate>> = valuation().map { read ->
         when (read) {

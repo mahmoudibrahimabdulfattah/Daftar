@@ -13,6 +13,7 @@ import com.mk.daftar.core.model.GoldHolding
 import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.model.PersonalNote
 import com.mk.daftar.core.model.PriceQuote
+import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ZakatPayment
 import com.mk.daftar.core.model.ZakatYear
 
@@ -50,11 +51,14 @@ data class BackupSnapshot(
      * Broker accounts with their storage revisions. Empty for a version one to three payload, which predates them.
      */
     val investmentAccounts: List<Stored<InvestmentAccount>> = emptyList(),
+    /** Thndr gold trades with their storage revisions. Empty for a version one to four payload. */
+    val thndrGoldTrades: List<Stored<ThndrGoldTrade>> = emptyList(),
 ) {
     /** Every record across all collections. Preferences and the tracking start are not counted. */
     val recordCount: Int
         get() = goldHoldings.size + banks.size + bankAccounts.size + cashBalances.size + zakatPayments.size +
-            personalNotes.size + remoteQuotes.size + manualQuotes.size + zakatYears.size + investmentAccounts.size
+            personalNotes.size + remoteQuotes.size + manualQuotes.size + zakatYears.size + investmentAccounts.size +
+            thndrGoldTrades.size
 }
 
 /**

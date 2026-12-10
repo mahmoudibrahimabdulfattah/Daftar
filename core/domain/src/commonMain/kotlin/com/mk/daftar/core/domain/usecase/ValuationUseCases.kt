@@ -6,6 +6,7 @@ import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.QuoteSnapshot
+import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.domain.storage.Stored
 import com.mk.daftar.core.domain.storage.VaultRead
@@ -18,6 +19,7 @@ import com.mk.daftar.core.model.BankAccount
 import com.mk.daftar.core.model.CashBalance
 import com.mk.daftar.core.model.GoldHolding
 import com.mk.daftar.core.model.InvestmentAccount
+import com.mk.daftar.core.model.ThndrGoldTrade
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -68,7 +70,7 @@ class ObserveQuoteSnapshotUseCase(private val session: VaultSession, private val
 }
 
 /**
- * The whole portfolio valued from one combined frame. The four inputs are separate repository observations, not a
+ * The whole portfolio valued from one combined frame. The five inputs are separate repository observations, not a
  * transactionally consistent snapshot, so a frame is accepted only when every input belongs to the same open
  * generation. Any mismatch, lock or loading input yields [VaultRead.Loading] rather than a partial total.
  */
@@ -78,18 +80,20 @@ class ObservePortfolioValuationUseCase(
     private val banks: BankRepository,
     private val cash: CashRepository,
     private val investments: InvestmentRepository,
+    private val thndrGold: ThndrGoldRepository,
     private val prices: PriceRepository,
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<VaultRead<PortfolioValuation>> = observeInSession(session) { generation ->
-        // The four record reads and the quotes make one frame; the clock tick re-evaluates ages between them.
+        // The five record reads and the quotes make one frame; the clock tick re-evaluates ages between them.
         val records = combine(
             gold.observeAll(),
             banks.observeAccounts(),
             cash.observeAll(),
             investments.observeAll(),
-        ) { goldRead, accountRead, cashRead, investmentRead ->
-            RecordReads(goldRead, accountRead, cashRead, investmentRead)
+            thndrGold.observeAll(),
+        ) { goldRead, accountRead, cashRead, investmentRead, thndrRead ->
+            RecordReads(goldRead, accountRead, cashRead, investmentRead, thndrRead)
         }
         combine(records, prices.observeQuotes(), clockTicks(clock)) { reads, quoteRead, _ ->
             val now = clock.now()
@@ -98,6 +102,7 @@ class ObservePortfolioValuationUseCase(
                 reads.accounts,
                 reads.cash,
                 reads.investments,
+                reads.thndrGold,
                 quoteRead,
             ).filterIsInstance<VaultRead.Failed>().firstOrNull()
             if (failure != null) return@combine failure
@@ -106,22 +111,25 @@ class ObservePortfolioValuationUseCase(
             val cashBalances = reads.cash.valueOf(generation)?.map { it.value } ?: return@combine VaultRead.Loading
             val investmentAccounts = reads.investments.valueOf(generation)?.map { it.value }
                 ?: return@combine VaultRead.Loading
+            val thndrTrades = reads.thndrGold.valueOf(generation)?.map { it.value } ?: return@combine VaultRead.Loading
             val snapshot = quoteRead.valueOf(generation) ?: return@combine VaultRead.Loading
             val input = PortfolioInput(
                 gold = holdings,
                 bankAccounts = accounts,
                 cash = cashBalances,
                 investments = investmentAccounts,
+                thndrGoldGrams = remainingThndrGrams(thndrTrades),
             )
             VaultRead.Ready(generation, valuePortfolio(input, selectQuotes(snapshot, now)))
         }
     }
 
-    /** One frame of the four record observations, typed so each list keeps its own record type. */
+    /** One frame of the five record observations, typed so each list keeps its own record type. */
     private class RecordReads(
         val gold: VaultRead<List<Stored<GoldHolding>>>,
         val accounts: VaultRead<List<Stored<BankAccount>>>,
         val cash: VaultRead<List<Stored<CashBalance>>>,
         val investments: VaultRead<List<Stored<InvestmentAccount>>>,
+        val thndrGold: VaultRead<List<Stored<ThndrGoldTrade>>>,
     )
 }

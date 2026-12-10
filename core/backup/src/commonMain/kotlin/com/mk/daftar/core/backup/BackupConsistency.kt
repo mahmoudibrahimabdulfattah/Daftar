@@ -1,6 +1,7 @@
 package com.mk.daftar.core.backup
 
 import com.mk.daftar.core.domain.repository.RemoteQuoteRecord
+import com.mk.daftar.core.domain.repository.ledgerHoldsAfterEverySale
 import com.mk.daftar.core.model.BankId
 import com.mk.daftar.core.model.FxQuote
 import com.mk.daftar.core.model.GoldQuote
@@ -26,7 +27,7 @@ internal fun BackupSnapshot.isConsistent(): Boolean {
     if (bankAccounts.any { it.bankId !in bankIds }) return false
     if (remoteQuotes.map { remoteSlot(it) }.hasDuplicates()) return false
     if (manualQuotes.map { quoteKeyOf(it) }.hasDuplicates()) return false
-    return yearsAreConsistent() && investmentsAreConsistent()
+    return yearsAreConsistent() && investmentsAreConsistent() && thndrGoldIsConsistent()
 }
 
 /**
@@ -43,6 +44,14 @@ private fun BackupSnapshot.investmentsAreConsistent(): Boolean {
     if (sources.any { !it.value.isPortableIdentifier() }) return false
     val cashIds = cashBalances.map { it.id }.toSet()
     return sources.none { it in cashIds }
+}
+
+/** Thndr gold trades: unique portable IDs, and a ledger that never sells more grams than it holds. */
+private fun BackupSnapshot.thndrGoldIsConsistent(): Boolean {
+    val trades = thndrGoldTrades.map { it.value }
+    if (trades.map { it.id }.hasDuplicates()) return false
+    if (trades.any { !it.id.value.isPortableIdentifier() }) return false
+    return ledgerHoldsAfterEverySale(trades)
 }
 
 /** One to 64 ASCII letters, digits or hyphens. The generator's canonical IDs are UUIDs and always fit. */

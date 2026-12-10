@@ -29,6 +29,10 @@ import com.mk.daftar.core.navigation.NoteEditRoute
 import com.mk.daftar.core.navigation.NotesRoute
 import com.mk.daftar.core.navigation.PricesRoute
 import com.mk.daftar.core.navigation.SettingsRoute
+import com.mk.daftar.core.navigation.ThndrGoldCalculatorRoute
+import com.mk.daftar.core.navigation.ThndrGoldRoute
+import com.mk.daftar.core.navigation.ThndrGoldTradeAddRoute
+import com.mk.daftar.core.navigation.ThndrGoldTradeEditRoute
 import com.mk.daftar.core.navigation.ZakatAddRoute
 import com.mk.daftar.core.navigation.ZakatCalculatorRoute
 import com.mk.daftar.core.navigation.ZakatDateRoute
@@ -93,6 +97,11 @@ class ShellEntriesTest {
             InvestmentEditRoute("sample-account"),
             ConvertCashRoute(),
             ConvertCashRoute("sample-entry"),
+            ThndrGoldRoute,
+            ThndrGoldTradeAddRoute(),
+            ThndrGoldTradeAddRoute(sell = true),
+            ThndrGoldTradeEditRoute("sample-trade"),
+            ThndrGoldCalculatorRoute,
             GoldEditRoute("sample-holding"),
             BankDetailRoute("sample-a"),
             BankAddRoute,

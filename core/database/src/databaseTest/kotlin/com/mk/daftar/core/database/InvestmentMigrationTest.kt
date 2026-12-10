@@ -5,6 +5,7 @@ import androidx.sqlite.SQLiteStatement
 import com.mk.daftar.core.database.driver.DatabaseKeyAccess
 import com.mk.daftar.core.database.driver.createSqlCipherDriver
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
+import com.mk.daftar.core.database.schema.ValidationTriggersV5
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -57,6 +58,8 @@ class InvestmentMigrationTest {
     fun aVersionThreeFileGainsTheInvestmentsTableAndKeepsItsRecords() = inDatabase { path ->
         open(path).also { it.goldHoldingDao().observeAll().first() }.close()
         withRawConnection(path) { connection ->
+            ValidationTriggersV5.triggerNames.forEach { connection.execute("DROP TRIGGER IF EXISTS $it") }
+            connection.execute("DROP TABLE IF EXISTS thndr_gold_trades")
             ValidationTriggersV4.triggerNames.forEach { connection.execute("DROP TRIGGER IF EXISTS $it") }
             connection.execute("DROP TABLE investment_accounts")
             connection.execute("PRAGMA user_version = 3")
@@ -73,7 +76,7 @@ class InvestmentMigrationTest {
         db.close()
 
         withRawConnection(path) { connection ->
-            assertEquals(4L, connection.scalarLong("PRAGMA user_version"))
+            assertEquals(5L, connection.scalarLong("PRAGMA user_version"))
             val triggers = connection.names("SELECT name FROM sqlite_master WHERE type = 'trigger'").toSet()
             assertEquals(true, triggers.containsAll(ValidationTriggersV4.triggerNames))
             connection.execute(investmentSql("ok", "50000.25", convertedFrom = "wallet-old"))

@@ -213,6 +213,14 @@ object DaftarIcons {
         )
     }
 
+    /** A circled "i" for an explanation that opens on tap. */
+    val Info: ImageVector by lazy {
+        lineIcon(
+            "Info",
+            "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 11v5.5 M12 7.6v.01",
+        )
+    }
+
     val Calendar: ImageVector by lazy {
         lineIcon(
             "Calendar",

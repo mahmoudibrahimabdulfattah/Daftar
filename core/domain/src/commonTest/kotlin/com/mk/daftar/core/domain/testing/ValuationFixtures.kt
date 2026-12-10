@@ -20,6 +20,7 @@ import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.GoldKarat
 import com.mk.daftar.core.model.GoldPrice
 import com.mk.daftar.core.model.GoldQuote
+import com.mk.daftar.core.model.GoldTradeKind
 import com.mk.daftar.core.model.GoldWeight
 import com.mk.daftar.core.model.InstitutionId
 import com.mk.daftar.core.model.InvestmentAccount
@@ -32,7 +33,10 @@ import com.mk.daftar.core.model.QuoteKind
 import com.mk.daftar.core.model.QuoteProvenance
 import com.mk.daftar.core.model.QuoteProvider
 import com.mk.daftar.core.model.SourceTime
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 internal val NOW: Instant = Instant.parse("2026-10-12T12:00:00Z")
 
@@ -166,4 +170,22 @@ internal fun designInput(): PortfolioInput = PortfolioInput(
         cashBalance("home", "Home cash", egp("2400")),
         cashBalance("thundr", "Thundr wallet", egp("7500")),
     ),
+)
+
+internal fun thndrTrade(
+    id: String,
+    kind: GoldTradeKind,
+    day: String,
+    price: String,
+    grams: String,
+    feePercent: String = "0",
+): ThndrGoldTrade = ThndrGoldTrade.create(
+    id = ThndrGoldTradeId(id),
+    kind = kind,
+    tradedOn = LocalDate.parse(day),
+    pricePerGram = dec(price),
+    grams = dec(grams),
+    feePercent = dec(feePercent),
+    createdAt = NOW,
+    updatedAt = NOW,
 )

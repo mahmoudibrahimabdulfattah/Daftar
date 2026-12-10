@@ -1,6 +1,7 @@
 package com.mk.daftar.core.model
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
 
 /**
@@ -23,6 +24,17 @@ class Decimal private constructor(private val value: BigDecimal) : Comparable<De
     operator fun minus(other: Decimal): Decimal = Decimal(value - other.value)
 
     operator fun times(other: Decimal): Decimal = Decimal(value * other.value)
+
+    /** Divides by [divisor], rounding HALF_EVEN at [DIVISION_SCALE] fractional digits: the only implicit rounding in Decimal arithmetic. Throws on a zero divisor. */
+    fun divide(divisor: Decimal): Decimal {
+        require(divisor != ZERO) { "division by zero" }
+        return Decimal(
+            value.divide(
+                divisor.value,
+                DecimalMode(DIVISION_PRECISION, RoundingMode.ROUND_HALF_TO_EVEN, DIVISION_SCALE.toLong()),
+            ),
+        )
+    }
 
     /** Rounds to [scale] fractional digits. Arithmetic never rounds implicitly; call this only at display or storage boundaries. */
     fun roundToScale(scale: Int, mode: DecimalRounding): Decimal {
@@ -49,6 +61,12 @@ class Decimal private constructor(private val value: BigDecimal) : Comparable<De
 
         /** Largest accepted fractional digit count for external numeric input. */
         const val MAX_FRACTION_DIGITS = 12
+
+        /** Fractional digits kept by [divide]. */
+        const val DIVISION_SCALE = 20
+
+        // Significant digits cap; only bounds quotients above 80 integer digits, far beyond any accepted input.
+        private const val DIVISION_PRECISION = 100L
 
         private val CANONICAL = Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?")
 

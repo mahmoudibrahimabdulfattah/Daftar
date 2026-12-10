@@ -85,6 +85,7 @@ class CashListViewModelTest {
                 banks = EmptyBanks(),
                 cash = cash,
                 investments = NoInvestments(cash.observeAll()),
+                thndrGold = NoThndrGold(cash.observeAll()),
                 prices = prices,
                 clock = FixedClock(),
             ),

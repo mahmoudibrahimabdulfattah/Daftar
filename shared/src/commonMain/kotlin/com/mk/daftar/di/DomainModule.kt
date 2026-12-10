@@ -12,6 +12,7 @@ import com.mk.daftar.core.domain.usecase.CreateCashBalanceUseCase
 import com.mk.daftar.core.domain.usecase.CreateGoldHoldingUseCase
 import com.mk.daftar.core.domain.usecase.CreateInvestmentUseCase
 import com.mk.daftar.core.domain.usecase.CreatePersonalNoteUseCase
+import com.mk.daftar.core.domain.usecase.CreateThndrGoldTradeUseCase
 import com.mk.daftar.core.domain.usecase.CreateZakatPaymentUseCase
 import com.mk.daftar.core.domain.usecase.DeleteBankAccountUseCase
 import com.mk.daftar.core.domain.usecase.DeleteBankUseCase
@@ -20,6 +21,7 @@ import com.mk.daftar.core.domain.usecase.DeleteGoldHoldingUseCase
 import com.mk.daftar.core.domain.usecase.DeleteInvestmentUseCase
 import com.mk.daftar.core.domain.usecase.DeleteManualQuoteUseCase
 import com.mk.daftar.core.domain.usecase.DeletePersonalNoteUseCase
+import com.mk.daftar.core.domain.usecase.DeleteThndrGoldTradeUseCase
 import com.mk.daftar.core.domain.usecase.DeleteZakatPaymentUseCase
 import com.mk.daftar.core.domain.usecase.EnsureZakatTrackingUseCase
 import com.mk.daftar.core.domain.usecase.ObserveBankAccountUseCase
@@ -40,6 +42,9 @@ import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
 import com.mk.daftar.core.domain.usecase.ObservePreferencesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveQuoteSnapshotUseCase
 import com.mk.daftar.core.domain.usecase.ObserveSelectedQuotesUseCase
+import com.mk.daftar.core.domain.usecase.ObserveThndrGoldOverviewUseCase
+import com.mk.daftar.core.domain.usecase.ObserveThndrGoldTradeUseCase
+import com.mk.daftar.core.domain.usecase.ObserveThndrGoldTradesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatDayUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatEstimateUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatPaymentUseCase
@@ -59,6 +64,7 @@ import com.mk.daftar.core.domain.usecase.UpdateCashBalanceUseCase
 import com.mk.daftar.core.domain.usecase.UpdateGoldHoldingUseCase
 import com.mk.daftar.core.domain.usecase.UpdateInvestmentUseCase
 import com.mk.daftar.core.domain.usecase.UpdatePersonalNoteUseCase
+import com.mk.daftar.core.domain.usecase.UpdateThndrGoldTradeUseCase
 import com.mk.daftar.core.domain.usecase.UpdateZakatPaymentUseCase
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
@@ -94,6 +100,12 @@ val domainModule = module {
     factoryOf(::UpdateInvestmentUseCase)
     factoryOf(::DeleteInvestmentUseCase)
     factoryOf(::ConvertCashToInvestmentUseCase)
+    factoryOf(::ObserveThndrGoldTradesUseCase)
+    factoryOf(::ObserveThndrGoldTradeUseCase)
+    factoryOf(::CreateThndrGoldTradeUseCase)
+    factoryOf(::UpdateThndrGoldTradeUseCase)
+    factoryOf(::DeleteThndrGoldTradeUseCase)
+    factoryOf(::ObserveThndrGoldOverviewUseCase)
     factoryOf(::ObserveCashBalanceUseCase)
     factoryOf(::CreateCashBalanceUseCase)
     factoryOf(::UpdateCashBalanceUseCase)

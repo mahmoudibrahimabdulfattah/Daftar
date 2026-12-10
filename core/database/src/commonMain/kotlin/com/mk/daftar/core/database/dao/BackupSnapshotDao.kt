@@ -11,6 +11,7 @@ import com.mk.daftar.core.database.entity.InvestmentAccountEntity
 import com.mk.daftar.core.database.entity.ManualQuoteEntity
 import com.mk.daftar.core.database.entity.PersonalNoteEntity
 import com.mk.daftar.core.database.entity.RemoteQuoteEntity
+import com.mk.daftar.core.database.entity.ThndrGoldTradeEntity
 import com.mk.daftar.core.database.entity.ZakatPaymentEntity
 import com.mk.daftar.core.database.entity.ZakatTrackingEntity
 import com.mk.daftar.core.database.entity.ZakatYearEntity
@@ -28,12 +29,13 @@ data class BackupRows(
     val zakatYears: List<ZakatYearEntity>,
     val zakatTracking: List<ZakatTrackingEntity>,
     val investmentAccounts: List<InvestmentAccountEntity>,
+    val thndrGoldTrades: List<ThndrGoldTradeEntity>,
 )
 
 /** The read side of a backup. It only reads; writes never go through this DAO. */
 @Dao
 abstract class BackupSnapshotDao {
-    /** One transaction over all eleven tables. Room runs it on the write connection, so the rows agree with each other. */
+    /** One transaction over all twelve tables. Room runs it on the write connection, so the rows agree with each other. */
     @Transaction
     open suspend fun readAll(): BackupRows = BackupRows(
         goldHoldings = goldHoldings(),
@@ -47,6 +49,7 @@ abstract class BackupSnapshotDao {
         zakatYears = zakatYears(),
         zakatTracking = zakatTracking(),
         investmentAccounts = investmentAccounts(),
+        thndrGoldTrades = thndrGoldTrades(),
     )
 
     @Query("SELECT * FROM gold_holdings ORDER BY id ASC")
@@ -81,4 +84,7 @@ abstract class BackupSnapshotDao {
 
     @Query("SELECT * FROM investment_accounts ORDER BY id ASC")
     protected abstract suspend fun investmentAccounts(): List<InvestmentAccountEntity>
+
+    @Query("SELECT * FROM thndr_gold_trades ORDER BY id ASC")
+    protected abstract suspend fun thndrGoldTrades(): List<ThndrGoldTradeEntity>
 }
