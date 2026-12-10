@@ -13,6 +13,7 @@ import com.mk.daftar.core.data.repository.GoldRecordRepository
 import com.mk.daftar.core.data.repository.InvestmentRecordRepository
 import com.mk.daftar.core.data.repository.JournalRecordRepository
 import com.mk.daftar.core.data.repository.NetWorthHistoryRecordRepository
+import com.mk.daftar.core.data.repository.OnboardingRecordRepository
 import com.mk.daftar.core.data.repository.PriceRecordRepository
 import com.mk.daftar.core.data.repository.ThndrGoldRecordRepository
 import com.mk.daftar.core.data.repository.TradingSettingsRecordRepository
@@ -35,6 +36,7 @@ import com.mk.daftar.core.domain.repository.InvestmentDraftIds
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.JournalRepository
 import com.mk.daftar.core.domain.repository.NetWorthHistoryRepository
+import com.mk.daftar.core.domain.repository.OnboardingRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.repository.TradingSettingsRepository
@@ -99,6 +101,7 @@ val dataModule: Module = module {
     single<UserPreferencesRepository> { UserPreferencesRecordRepository(get()) }
     single<TradingSettingsRepository> { TradingSettingsRecordRepository(get()) }
     single<FirstRunGuideRepository> { FirstRunGuideRecordRepository(get()) }
+    single<OnboardingRepository> { OnboardingRecordRepository(get()) }
     single<UpdateSnoozeRepository> { UpdateSnoozeRecordRepository(get()) }
     single<BackupSnapshotSource> { VaultBackupSnapshotReader(get<DaftarVaultSession>().host, get()) }
     single<VaultChangeSource> {

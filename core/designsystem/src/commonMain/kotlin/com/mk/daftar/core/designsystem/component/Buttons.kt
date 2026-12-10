@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -147,7 +148,7 @@ private fun DaftarButton(
     val interactionSource = remember { MutableInteractionSource() }
     val styleState = rememberUpdatedStyleState(interactionSource) { it.isEnabled = enabled }
     val shape = DaftarTheme.shapes.control
-    ProvideContent(contentColor, DaftarTheme.typography.buttonLabel) {
+    ProvideContent(contentColor, DaftarTheme.typography.buttonLabel.copy(textAlign = TextAlign.Center)) {
         Row(
             modifier = modifier
                 .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)

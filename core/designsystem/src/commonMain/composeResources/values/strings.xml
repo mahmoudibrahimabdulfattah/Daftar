@@ -20,6 +20,10 @@
     <string name="section_topbar">Top bars and footer</string>
     <string name="section_navigation">Navigation</string>
     <string name="section_ledger">Ledger rows</string>
+    <string name="section_onboarding">Onboarding illustrations and choices</string>
+    <string name="choice_light">Light</string>
+    <string name="choice_auto">Auto</string>
+    <string name="choice_dark">Dark</string>
     <string name="section_cards">Notebook cards</string>
     <string name="section_status">Status tags</string>
     <string name="section_notes">Notes and warnings</string>

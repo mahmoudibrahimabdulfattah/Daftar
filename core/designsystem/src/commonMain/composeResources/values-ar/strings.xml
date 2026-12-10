@@ -20,6 +20,10 @@
     <string name="section_topbar">الشريط العلوي والتذييل</string>
     <string name="section_navigation">التنقل</string>
     <string name="section_ledger">صفوف السجل</string>
+    <string name="section_onboarding">رسومات الترحيب والاختيارات</string>
+    <string name="choice_light">فاتح</string>
+    <string name="choice_auto">تلقائي</string>
+    <string name="choice_dark">داكن</string>
     <string name="section_cards">بطاقات الدفتر</string>
     <string name="section_status">حالات المصدر</string>
     <string name="section_notes">الملاحظات والتحذيرات</string>

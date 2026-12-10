@@ -2,6 +2,7 @@ package com.mk.daftar.feature.auth.di
 
 import com.mk.daftar.feature.auth.AuthDraftRegistry
 import com.mk.daftar.feature.auth.AuthViewModel
+import com.mk.daftar.feature.auth.OnboardingViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -10,4 +11,5 @@ import org.koin.dsl.module
 val authModule: Module = module {
     single { AuthDraftRegistry() }
     viewModelOf(::AuthViewModel)
+    viewModelOf(::OnboardingViewModel)
 }

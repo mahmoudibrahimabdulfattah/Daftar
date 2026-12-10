@@ -104,6 +104,19 @@ class DaftarPreferencesDataSource internal constructor(
     suspend fun setFirstRunGuideDone(done: Boolean): Outcome<Unit, StorageError> =
         write { it[FIRST_RUN_GUIDE_DONE] = done }
 
+    /** Whether the first-launch onboarding was completed or skipped. Null when the store cannot be read. */
+    fun observeOnboardingDone(): Flow<Boolean?> = dataStore.data
+        .map<Preferences, Boolean?> { prefs -> prefs[ONBOARDING_DONE] ?: false }
+        .catch { error ->
+            if (error is IOException || error is okio.IOException) {
+                emit(null)
+            } else {
+                throw error
+            }
+        }
+
+    suspend fun setOnboardingDone(done: Boolean): Outcome<Unit, StorageError> = write { it[ONBOARDING_DONE] = done }
+
     /**
      * The postponed soft update, or null when none is stored or the store cannot be read. A null read fails open, so an
      * unreadable store never hides an update that is due.
@@ -158,6 +171,7 @@ private val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
 private val AUTO_BIOMETRIC_CONSUMED = booleanPreferencesKey("biometric_auto_attempt_consumed")
 private val VALUES_HIDDEN = booleanPreferencesKey("values_hidden")
 private val FIRST_RUN_GUIDE_DONE = booleanPreferencesKey("first_run_guide_done")
+private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
 private val SNOOZED_UPDATE_BUILD = longPreferencesKey("soft_update_snoozed_build")
 private val SNOOZED_UPDATE_UNTIL_MILLIS = longPreferencesKey("soft_update_snoozed_until_millis")
 
