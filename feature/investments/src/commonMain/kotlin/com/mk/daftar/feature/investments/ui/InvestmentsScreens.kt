@@ -85,6 +85,8 @@ import com.mk.daftar.feature.investments.resources.investments_title
 import com.mk.daftar.feature.investments.resources.investments_total
 import com.mk.daftar.feature.investments.resources.investments_unit_egp
 import com.mk.daftar.feature.investments.resources.investments_update_value
+import com.mk.daftar.feature.investments.resources.trading_entry_hint
+import com.mk.daftar.feature.investments.resources.trading_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -156,6 +158,7 @@ fun InvestmentsListContent(
                 }
 
                 InvestmentPhase.Empty -> {
+                    TradingCalculatorEntry(onOpen = { onIntent(InvestmentListIntent.OpenTradingCalculator) })
                     DaftarEmptyState(
                         title = stringResource(Res.string.investments_empty_title),
                         message = stringResource(Res.string.investments_empty_message),
@@ -173,6 +176,7 @@ fun InvestmentsListContent(
 
                 InvestmentPhase.Ready -> {
                     InvestmentTotal(state = state)
+                    TradingCalculatorEntry(onOpen = { onIntent(InvestmentListIntent.OpenTradingCalculator) })
                     state.rows.forEach { row ->
                         InvestmentRowItem(
                             row = row,
@@ -222,6 +226,17 @@ private fun InvestmentTotal(state: InvestmentListUiState) {
             color = colors.muted,
         )
     }
+}
+
+/** The way into the stock trading calculator, which opens without choosing an account. */
+@Composable
+private fun TradingCalculatorEntry(onOpen: () -> Unit) {
+    DaftarLedgerRow(
+        title = stringResource(Res.string.trading_title),
+        subtitle = stringResource(Res.string.trading_entry_hint),
+        icon = DaftarIcons.Investments,
+        onClick = onOpen,
+    )
 }
 
 /** One account: its broker tile, name, broker and value date, the amount, and a quiet review line when it is due. */

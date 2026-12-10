@@ -37,6 +37,7 @@ fun analyticsScreenName(route: NavKey): String = when (route) {
     is ThndrGoldTradeAddRoute -> "thndr_gold_trade_add"
     is ThndrGoldTradeEditRoute -> "thndr_gold_trade_edit"
     ThndrGoldCalculatorRoute -> "thndr_gold_calculator"
+    TradingCalculatorRoute -> "trading_calculator"
     PricesRoute -> "prices"
     ZakatRoute -> "zakat"
     is ZakatAddRoute -> "zakat_add"

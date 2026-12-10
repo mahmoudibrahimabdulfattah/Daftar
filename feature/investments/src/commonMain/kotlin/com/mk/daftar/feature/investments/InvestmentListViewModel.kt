@@ -9,6 +9,7 @@ import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.navigation.ConvertCashRoute
 import com.mk.daftar.core.navigation.InvestmentAddRoute
 import com.mk.daftar.core.navigation.InvestmentDetailRoute
+import com.mk.daftar.core.navigation.TradingCalculatorRoute
 import com.mk.daftar.core.ui.mvi.MviViewModel
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
 import kotlin.time.Clock
@@ -65,6 +66,8 @@ class InvestmentListViewModel(
             is InvestmentListIntent.OpenAccount -> open(InvestmentDetailRoute(intent.investmentId.value))
 
             InvestmentListIntent.OpenConvert -> open(ConvertCashRoute())
+
+            InvestmentListIntent.OpenTradingCalculator -> emitEffect(InvestmentEffect.Navigate(TradingCalculatorRoute))
 
             InvestmentListIntent.RevealAndOpen -> {
                 val route = currentState.pendingRoute ?: return

@@ -126,6 +126,10 @@ data class ThndrGoldTradeEditRoute(val tradeId: String) : NavKey
 @Serializable
 data object ThndrGoldCalculatorRoute : NavKey
 
+/** The stock trading calculator: profit after fees, both ways. It records nothing. Reached from Investments. */
+@Serializable
+data object TradingCalculatorRoute : NavKey
+
 /** Merchant quotes, their sources and the global estimate. Reached from Home. */
 @Serializable
 data object PricesRoute : NavKey

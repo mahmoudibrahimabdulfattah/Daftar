@@ -112,6 +112,9 @@ sealed interface InvestmentListIntent : UiIntent {
 
     data object OpenConvert : InvestmentListIntent
 
+    /** The calculator holds no balances, so it opens at once even while values are hidden. */
+    data object OpenTradingCalculator : InvestmentListIntent
+
     /** Shows the values, then opens the screen the user asked for while they were hidden. */
     data object RevealAndOpen : InvestmentListIntent
 

@@ -8,6 +8,7 @@ import com.mk.daftar.core.navigation.ConvertCashRoute
 import com.mk.daftar.core.navigation.InvestmentAddRoute
 import com.mk.daftar.core.navigation.InvestmentDetailRoute
 import com.mk.daftar.core.navigation.InvestmentEditRoute
+import com.mk.daftar.core.navigation.TradingCalculatorRoute
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
 import com.mk.daftar.feature.investments.testing.FakeInvestmentRepository
 import com.mk.daftar.feature.investments.testing.NOW
@@ -81,6 +82,21 @@ class InvestmentListAndDetailViewModelTest {
         settle()
         assertEquals(listOf<InvestmentEffect>(InvestmentEffect.Navigate(InvestmentDetailRoute("a"))), effects)
         assertTrue(!vm.state.value.hidden)
+    }
+
+    @Test
+    fun theTradingCalculatorOpensAtOnceEvenWhileValuesAreHidden() = runTest(dispatcher) {
+        val visibility = ValuesVisibility()
+        visibility.toggle()
+        val vm = listVm(FakeInvestmentRepository(), visibility, movingClock())
+        settle()
+        val effects = mutableListOf<InvestmentEffect>()
+        CoroutineScope(dispatcher).launch { vm.effects.collect { effects += it } }
+        settle()
+        vm.onIntent(InvestmentListIntent.OpenTradingCalculator)
+        settle()
+        assertEquals(listOf<InvestmentEffect>(InvestmentEffect.Navigate(TradingCalculatorRoute)), effects)
+        assertTrue(vm.state.value.pendingRoute == null)
     }
 
     @Test

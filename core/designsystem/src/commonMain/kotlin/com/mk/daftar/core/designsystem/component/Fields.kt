@@ -46,6 +46,9 @@ import com.mk.daftar.core.designsystem.theme.DaftarTheme
 enum class DaftarFieldKind {
     Text,
     Decimal,
+
+    /** Whole numbers: the number keyboard, left to right, without grouping. */
+    Integer,
     Password,
 
     /** A visible code such as a recovery key: LTR, capitals, no suggestions or learning by the keyboard. */
@@ -77,6 +80,7 @@ fun DaftarTextField(
     val keyboardType = when (kind) {
         DaftarFieldKind.Text -> KeyboardType.Text
         DaftarFieldKind.Decimal -> KeyboardType.Decimal
+        DaftarFieldKind.Integer -> KeyboardType.Number
         DaftarFieldKind.Password -> KeyboardType.Password
         DaftarFieldKind.Code -> KeyboardType.Password
     }
@@ -84,7 +88,9 @@ fun DaftarTextField(
     // the field's start: an Arabic layout never leaves a gap before English text or a number.
     val textStyle = typography.ledgerValue.copy(
         color = colors.ink,
-        textDirection = if (kind == DaftarFieldKind.Decimal || kind == DaftarFieldKind.Code) {
+        textDirection = if (kind == DaftarFieldKind.Decimal || kind == DaftarFieldKind.Integer ||
+            kind == DaftarFieldKind.Code
+        ) {
             TextDirection.Ltr
         } else {
             TextDirection.Content
@@ -122,7 +128,7 @@ fun DaftarTextField(
             visualTransformation = when (kind) {
                 DaftarFieldKind.Password -> PasswordVisualTransformation()
                 DaftarFieldKind.Decimal -> DigitGroupingTransformation
-                DaftarFieldKind.Text, DaftarFieldKind.Code -> VisualTransformation.None
+                DaftarFieldKind.Text, DaftarFieldKind.Integer, DaftarFieldKind.Code -> VisualTransformation.None
             },
             interactionSource = interactionSource,
             decorationBox = { inner ->
