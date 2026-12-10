@@ -17,6 +17,7 @@ import com.mk.daftar.core.navigation.InvestmentAddRoute
 import com.mk.daftar.core.navigation.InvestmentDetailRoute
 import com.mk.daftar.core.navigation.InvestmentEditRoute
 import com.mk.daftar.core.navigation.InvestmentsRoute
+import com.mk.daftar.core.navigation.TradingCalculatorRoute
 import com.mk.daftar.core.ui.shell.PaneActionsBar
 import com.mk.daftar.core.ui.shell.ShellScreen
 import com.mk.daftar.core.ui.shell.ValuesVisibilityAction
@@ -25,12 +26,14 @@ import com.mk.daftar.feature.investments.InvestmentDetailViewModel
 import com.mk.daftar.feature.investments.InvestmentEditorTarget
 import com.mk.daftar.feature.investments.InvestmentEditorViewModel
 import com.mk.daftar.feature.investments.InvestmentListViewModel
+import com.mk.daftar.feature.investments.TradingCalculatorViewModel
 import com.mk.daftar.feature.investments.resources.Res
 import com.mk.daftar.feature.investments.resources.investments_select_account
 import com.mk.daftar.feature.investments.ui.InvestmentConvertScreen
 import com.mk.daftar.feature.investments.ui.InvestmentDetailScreen
 import com.mk.daftar.feature.investments.ui.InvestmentEditorScreen
 import com.mk.daftar.feature.investments.ui.InvestmentsListScreen
+import com.mk.daftar.feature.investments.ui.TradingCalculatorScreen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
@@ -46,6 +49,7 @@ import org.koin.dsl.navigation3.navigation
 @OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3AdaptiveApi::class)
 val investmentsModule: Module = module {
     viewModelOf(::InvestmentListViewModel)
+    viewModelOf(::TradingCalculatorViewModel)
     viewModel { params ->
         InvestmentDetailViewModel(
             investmentId = params.get(),
@@ -83,6 +87,7 @@ val investmentsModule: Module = module {
     ) {
         InvestmentsListScreen()
     }
+    navigation<TradingCalculatorRoute> { TradingCalculatorScreen() }
     navigation<InvestmentDetailRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
         InvestmentDetailScreen(investmentId = route.investmentId)
     }

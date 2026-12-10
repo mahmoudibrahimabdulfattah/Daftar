@@ -13,6 +13,9 @@ import com.mk.daftar.core.domain.repository.PreferencesRead
 import com.mk.daftar.core.domain.repository.ThemeMode
 import com.mk.daftar.core.domain.repository.UserPreferences
 import com.mk.daftar.core.domain.storage.StorageError
+import com.mk.daftar.core.domain.trading.TradingFee
+import com.mk.daftar.core.domain.trading.TradingFeeSettings
+import com.mk.daftar.core.model.Decimal
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,6 +83,23 @@ class DaftarPreferencesDataSourceTest {
             ),
             read,
         )
+    }
+
+    @Test
+    fun tradingSettingsPersistAndAnInvalidStoredSetFallsBackToDefaults() = runTest {
+        val file = newDirectory() / "daftar.preferences_pb"
+        val source = source(file)
+        assertEquals(TradingFeeSettings(), source.tradingSettings())
+        val settings = TradingFeeSettings(
+            buyFee = TradingFee.Percent(Decimal.parseCanonical("0.15")),
+            sellFee = TradingFee.Fixed(Decimal.parseCanonical("3")),
+            otherBuyFee = Decimal.parseCanonical("1.5"),
+            tick = Decimal.parseCanonical("0.001"),
+        )
+        assertEquals(Outcome.Success(Unit), source.setTradingSettings(settings))
+        assertEquals(settings, source.tradingSettings())
+        source.setTradingSettings(settings.copy(tick = Decimal.ZERO))
+        assertEquals(TradingFeeSettings(), source.tradingSettings())
     }
 
     @Test

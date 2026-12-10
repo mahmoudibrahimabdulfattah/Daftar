@@ -15,7 +15,11 @@ import com.mk.daftar.core.domain.repository.PreferencesRead
 import com.mk.daftar.core.domain.repository.ThemeMode
 import com.mk.daftar.core.domain.repository.UserPreferences
 import com.mk.daftar.core.domain.storage.StorageError
+import com.mk.daftar.core.domain.trading.TradingCalculator
+import com.mk.daftar.core.domain.trading.TradingFee
+import com.mk.daftar.core.domain.trading.TradingFeeSettings
 import com.mk.daftar.core.domain.update.SoftUpdateSnooze
+import com.mk.daftar.core.model.Decimal
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -120,6 +124,25 @@ class DaftarPreferencesDataSource internal constructor(
         it[SNOOZED_UPDATE_UNTIL_MILLIS] = snooze.until.toEpochMilliseconds()
     }
 
+    /** The trading calculator's fees and tick. Anything absent, unreadable or invalid reads as its default. */
+    suspend fun tradingSettings(): TradingFeeSettings = try {
+        dataStore.data.first().toTradingSettings()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Throwable) {
+        TradingFeeSettings()
+    }
+
+    suspend fun setTradingSettings(settings: TradingFeeSettings): Outcome<Unit, StorageError> = write {
+        it[TRADING_BUY_FEE_PERCENT] = settings.buyFee is TradingFee.Percent
+        it[TRADING_BUY_FEE] = settings.buyFee.value().toPlainString()
+        it[TRADING_SELL_FEE_PERCENT] = settings.sellFee is TradingFee.Percent
+        it[TRADING_SELL_FEE] = settings.sellFee.value().toPlainString()
+        it[TRADING_OTHER_BUY] = settings.otherBuyFee.toPlainString()
+        it[TRADING_OTHER_SELL] = settings.otherSellFee.toPlainString()
+        it[TRADING_TICK] = settings.tick.toPlainString()
+    }
+
     private suspend fun write(change: (MutablePreferences) -> Unit): Outcome<Unit, StorageError> = try {
         dataStore.updateData { prefs -> prefs.toMutablePreferences().also(change).toPreferences() }
         Outcome.Success(Unit)
@@ -140,6 +163,38 @@ private val VALUES_HIDDEN = booleanPreferencesKey("values_hidden")
 private val FIRST_RUN_GUIDE_DONE = booleanPreferencesKey("first_run_guide_done")
 private val SNOOZED_UPDATE_BUILD = longPreferencesKey("soft_update_snoozed_build")
 private val SNOOZED_UPDATE_UNTIL_MILLIS = longPreferencesKey("soft_update_snoozed_until_millis")
+
+private val TRADING_BUY_FEE_PERCENT = booleanPreferencesKey("trading_buy_fee_percent")
+private val TRADING_BUY_FEE = stringPreferencesKey("trading_buy_fee")
+private val TRADING_SELL_FEE_PERCENT = booleanPreferencesKey("trading_sell_fee_percent")
+private val TRADING_SELL_FEE = stringPreferencesKey("trading_sell_fee")
+private val TRADING_OTHER_BUY = stringPreferencesKey("trading_other_buy_fee")
+private val TRADING_OTHER_SELL = stringPreferencesKey("trading_other_sell_fee")
+private val TRADING_TICK = stringPreferencesKey("trading_tick")
+
+private fun TradingFee.value(): Decimal = when (this) {
+    is TradingFee.Fixed -> amount
+    is TradingFee.Percent -> rate
+}
+
+/** Stored trading settings, or the defaults when they are absent or fail the calculator's own validation. */
+internal fun Preferences.toTradingSettings(): TradingFeeSettings {
+    val defaults = TradingFeeSettings()
+    fun decimal(key: Preferences.Key<String>, default: Decimal) =
+        this[key]?.let { Decimal.parseCanonicalOrNull(it) } ?: default
+    fun fee(percentKey: Preferences.Key<Boolean>, valueKey: Preferences.Key<String>, default: TradingFee): TradingFee {
+        val value = decimal(valueKey, default.value())
+        return if (this[percentKey] == true) TradingFee.Percent(value) else TradingFee.Fixed(value)
+    }
+    val stored = TradingFeeSettings(
+        buyFee = fee(TRADING_BUY_FEE_PERCENT, TRADING_BUY_FEE, defaults.buyFee),
+        sellFee = fee(TRADING_SELL_FEE_PERCENT, TRADING_SELL_FEE, defaults.sellFee),
+        otherBuyFee = decimal(TRADING_OTHER_BUY, defaults.otherBuyFee),
+        otherSellFee = decimal(TRADING_OTHER_SELL, defaults.otherSellFee),
+        tick = decimal(TRADING_TICK, defaults.tick),
+    )
+    return if (TradingCalculator.settingsError(stored) == null) stored else defaults
+}
 
 /** Maps stored values to domain settings. Unknown or out-of-range values fall back to the defaults. */
 internal fun Preferences.toUserPreferences(): UserPreferences {
