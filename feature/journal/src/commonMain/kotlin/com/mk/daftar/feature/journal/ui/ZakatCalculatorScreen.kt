@@ -67,23 +67,16 @@ import com.mk.daftar.feature.journal.resources.zakat_asset_usd
 import com.mk.daftar.feature.journal.resources.zakat_basis_available
 import com.mk.daftar.feature.journal.resources.zakat_basis_details
 import com.mk.daftar.feature.journal.resources.zakat_basis_total
-import com.mk.daftar.feature.journal.resources.zakat_basis_total_help
-import com.mk.daftar.feature.journal.resources.zakat_calc_heading
 import com.mk.daftar.feature.journal.resources.zakat_calc_title
 import com.mk.daftar.feature.journal.resources.zakat_category_banks
-import com.mk.daftar.feature.journal.resources.zakat_category_banks_help
 import com.mk.daftar.feature.journal.resources.zakat_category_cash
-import com.mk.daftar.feature.journal.resources.zakat_category_cash_help
 import com.mk.daftar.feature.journal.resources.zakat_category_gold
-import com.mk.daftar.feature.journal.resources.zakat_category_gold_help
 import com.mk.daftar.feature.journal.resources.zakat_category_investments
-import com.mk.daftar.feature.journal.resources.zakat_category_investments_help
 import com.mk.daftar.feature.journal.resources.zakat_clock_ahead
 import com.mk.daftar.feature.journal.resources.zakat_countdown
 import com.mk.daftar.feature.journal.resources.zakat_date_caveat
 import com.mk.daftar.feature.journal.resources.zakat_date_line
 import com.mk.daftar.feature.journal.resources.zakat_disclaimer
-import com.mk.daftar.feature.journal.resources.zakat_estimate_help
 import com.mk.daftar.feature.journal.resources.zakat_estimate_label
 import com.mk.daftar.feature.journal.resources.zakat_estimate_loading
 import com.mk.daftar.feature.journal.resources.zakat_estimate_unavailable
@@ -168,12 +161,6 @@ fun ZakatCalculatorContent(
                     .padding(horizontal = DaftarSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
-                Text(
-                    text = stringResource(Res.string.zakat_calc_heading),
-                    style = typography.screenHeading,
-                    color = colors.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
                 when (state.phase) {
                     JournalPhase.Loading -> DaftarSkeleton(size = DaftarSkeletonSize.Big)
 
@@ -228,20 +215,14 @@ private fun CalculatorBody(
         }
         EstimateSection(estimate = estimate, hidden = state.hidden, hiddenText = hiddenText, months = months)
         BasisSection(estimate = estimate, hidden = state.hidden, hiddenText = hiddenText, months = months)
-        Text(
-            text = stringResource(Res.string.zakat_estimate_help),
-            style = DaftarTheme.typography.fineText,
-            color = DaftarTheme.colors.muted,
-        )
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
             Text(stringResource(Res.string.zakat_disclaimer))
         }
-        OutlineButton(
+        DaftarLedgerRow(
+            title = stringResource(Res.string.zakat_yearly_status_link),
+            icon = DaftarIcons.Zakat,
             onClick = { onIntent(ZakatCalculatorIntent.OpenYearlyStatus) },
-            fullWidth = true,
-        ) {
-            Text(stringResource(Res.string.zakat_yearly_status_link))
-        }
+        )
     }
 }
 
@@ -289,13 +270,12 @@ private fun NextRamadanSection(
             ),
             tone = if (next.adjusted) DaftarStatusTone.Positive else DaftarStatusTone.Warning,
         )
-        Text(text = stringResource(Res.string.zakat_date_caveat), style = typography.fineText, color = colors.muted)
-        DaftarTextButton(
+        DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.zakat_date_caveat)) }
+        DaftarLedgerRow(
+            title = stringResource(Res.string.zakat_adjust_ramadan),
+            icon = DaftarIcons.Calendar,
             onClick = { onIntent(ZakatCalculatorIntent.AdjustNextRamadan) },
-            fullWidth = true,
-        ) {
-            Text(stringResource(Res.string.zakat_adjust_ramadan))
-        }
+        )
     }
 }
 
@@ -385,8 +365,7 @@ private fun BasisSection(estimate: ZakatEstimate, hidden: Boolean, hiddenText: S
     val total = (estimate as? ZakatEstimate.Available)?.totalEgp?.moneyText()
     DaftarLedgerRow(
         title = stringResource(Res.string.zakat_basis_total),
-        subtitle = stringResource(Res.string.zakat_basis_total_help),
-        icon = DaftarIcons.Book,
+        icon = DaftarIcons.Chart,
         value = {
             DaftarAmount(
                 amount = if (hidden) null else total,
@@ -456,7 +435,6 @@ private fun BasisDetails(
 private fun CategoryRow(basis: ZakatCategoryBasis, hidden: Boolean, hiddenText: String, unit: String) {
     DaftarLedgerRow(
         title = stringResource(categoryTitle(basis.category)),
-        subtitle = stringResource(categoryHelp(basis.category)),
         icon = categoryIcon(basis.category),
         tone = when (basis.category) {
             AssetCategory.GOLD -> DaftarTileTone.Gold
@@ -549,13 +527,6 @@ private fun categoryTitle(category: AssetCategory): StringResource = when (categ
     AssetCategory.BANKS -> Res.string.zakat_category_banks
     AssetCategory.CASH -> Res.string.zakat_category_cash
     AssetCategory.INVESTMENTS -> Res.string.zakat_category_investments
-}
-
-private fun categoryHelp(category: AssetCategory): StringResource = when (category) {
-    AssetCategory.GOLD -> Res.string.zakat_category_gold_help
-    AssetCategory.BANKS -> Res.string.zakat_category_banks_help
-    AssetCategory.CASH -> Res.string.zakat_category_cash_help
-    AssetCategory.INVESTMENTS -> Res.string.zakat_category_investments_help
 }
 
 private fun categoryIcon(category: AssetCategory): ImageVector = when (category) {

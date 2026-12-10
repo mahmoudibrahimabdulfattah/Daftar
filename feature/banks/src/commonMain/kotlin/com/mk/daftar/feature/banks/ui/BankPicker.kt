@@ -20,6 +20,7 @@ import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -88,7 +89,7 @@ internal fun BankPickerContent(
             OutlineButton(onClick = { onIntent(BankEditorIntent.PickOther) }, fullWidth = true) {
                 Text(stringResource(Res.string.bank_picker_other))
             }
-            DaftarNotePanel(tone = DaftarNoteTone.Context) {
+            DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Shield) {
                 Text(
                     text = stringResource(Res.string.bank_picker_privacy),
                     style = DaftarTheme.typography.fineText,

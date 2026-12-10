@@ -25,6 +25,7 @@ import com.mk.daftar.core.designsystem.component.DaftarResultTone
 import com.mk.daftar.core.designsystem.component.DaftarSkeleton
 import com.mk.daftar.core.designsystem.component.DaftarSkeletonSize
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
+import com.mk.daftar.core.designsystem.component.DaftarTileTone
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
@@ -85,7 +86,6 @@ import com.mk.daftar.feature.investments.resources.investments_title
 import com.mk.daftar.feature.investments.resources.investments_total
 import com.mk.daftar.feature.investments.resources.investments_unit_egp
 import com.mk.daftar.feature.investments.resources.investments_update_value
-import com.mk.daftar.feature.investments.resources.trading_entry_hint
 import com.mk.daftar.feature.investments.resources.trading_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -166,12 +166,12 @@ fun InvestmentsListContent(
                         onAction = { onIntent(InvestmentListIntent.OpenAdd) },
                         icon = DaftarIcons.Investments,
                     )
-                    OutlineButton(
+                    DaftarLedgerRow(
+                        title = stringResource(Res.string.investments_convert_action),
+                        icon = DaftarIcons.Compare,
+                        tone = DaftarTileTone.Investments,
                         onClick = { onIntent(InvestmentListIntent.OpenConvert) },
-                        fullWidth = true,
-                    ) {
-                        Text(stringResource(Res.string.investments_convert_action))
-                    }
+                    )
                 }
 
                 InvestmentPhase.Ready -> {
@@ -192,12 +192,12 @@ fun InvestmentsListContent(
                     ) {
                         Text(stringResource(Res.string.investments_add))
                     }
-                    OutlineButton(
+                    DaftarLedgerRow(
+                        title = stringResource(Res.string.investments_convert_action),
+                        icon = DaftarIcons.Compare,
+                        tone = DaftarTileTone.Investments,
                         onClick = { onIntent(InvestmentListIntent.OpenConvert) },
-                        fullWidth = true,
-                    ) {
-                        Text(stringResource(Res.string.investments_convert_action))
-                    }
+                    )
                 }
             }
         }
@@ -233,8 +233,7 @@ private fun InvestmentTotal(state: InvestmentListUiState) {
 private fun TradingCalculatorEntry(onOpen: () -> Unit) {
     DaftarLedgerRow(
         title = stringResource(Res.string.trading_title),
-        subtitle = stringResource(Res.string.trading_entry_hint),
-        icon = DaftarIcons.Investments,
+        icon = DaftarIcons.Calculator,
         onClick = onOpen,
     )
 }

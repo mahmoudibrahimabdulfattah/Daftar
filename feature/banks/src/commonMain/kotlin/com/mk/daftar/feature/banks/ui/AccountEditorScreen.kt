@@ -85,7 +85,6 @@ import com.mk.daftar.feature.banks.resources.banks_failed_message
 import com.mk.daftar.feature.banks.resources.banks_failed_title
 import com.mk.daftar.feature.banks.resources.banks_missing_message
 import com.mk.daftar.feature.banks.resources.banks_missing_title
-import com.mk.daftar.feature.banks.resources.banks_reveal_message
 import com.mk.daftar.feature.banks.resources.confirm_delete_action
 import com.mk.daftar.feature.banks.resources.confirm_delete_cancel
 import com.mk.daftar.feature.banks.resources.confirm_delete_message

@@ -92,7 +92,6 @@ import com.mk.daftar.feature.investments.resources.investments_missing_title
 import com.mk.daftar.feature.investments.resources.investments_name
 import com.mk.daftar.feature.investments.resources.investments_no_duplicate
 import com.mk.daftar.feature.investments.resources.investments_note
-import com.mk.daftar.feature.investments.resources.investments_provider_change
 import com.mk.daftar.feature.investments.resources.investments_provider_other
 import com.mk.daftar.feature.investments.resources.investments_provider_title
 import com.mk.daftar.feature.investments.resources.investments_reload_action
@@ -356,7 +355,6 @@ private fun InvestmentForm(
         }
         DaftarLedgerRow(
             title = brokerNameText(draft.providerId?.value),
-            subtitle = stringResource(Res.string.investments_provider_change),
             leading = { BrokerTile(draft.providerId?.value) },
             onClick = if (editable) ({ onIntent(InvestmentEditorIntent.ReopenPicker) }) else null,
         )
@@ -385,7 +383,7 @@ private fun InvestmentForm(
             invalid = reveal && errors.amount,
             enabled = editable,
         )
-        DaftarNotePanel(tone = DaftarNoteTone.Context) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
             Text(text = stringResource(Res.string.investments_no_duplicate), style = DaftarTheme.typography.fineText)
         }
         Text(

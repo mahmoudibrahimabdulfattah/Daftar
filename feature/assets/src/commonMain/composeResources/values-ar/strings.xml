@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assets_title">الأصول</string>
-    <string name="assets_subtitle">كل رصيد في مكانه.</string>
-    <string name="assets_note_manual">أرصدة مكتوبة يدويًا. دفتر لا يتصل بحساباتك البنكية.</string>
-    <string name="assets_hidden_note">القيم والأوزان والملاحظات مخفية. اضغط العين لإظهارها.</string>
+    <string name="assets_note_manual">أرصدة يدوية، دفتر لا يتصل ببنوكك.</string>
+    <string name="assets_hidden_note">القيم مخفية. اضغط العين لإظهارها.</string>
     <string name="assets_show_values">إظهار القيم</string>
     <string name="assets_hide_values">إخفاء القيم</string>
     <string name="assets_state_visible">ظاهرة</string>
     <string name="assets_state_hidden">مخفية</string>
     <string name="assets_masked_value">مخفي</string>
     <string name="assets_no_records">لا توجد سجلات</string>
-    <string name="assets_incomplete">التقييم غير مكتمل. الفئات التي ينقصها سعر تظهر شرطة.</string>
+    <string name="assets_incomplete">التقييم ناقص: فئات بدون سعر تظهر بشرطة.</string>
     <string name="assets_failed">تعذّر قراءة سجلاتك. لم يتغيّر شيء.</string>
     <string name="assets_fx_attribution">Rates By Exchange Rate API</string>
     <string name="assets_gold">الذهب</string>

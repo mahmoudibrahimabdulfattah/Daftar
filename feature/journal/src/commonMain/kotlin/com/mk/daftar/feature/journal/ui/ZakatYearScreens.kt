@@ -61,10 +61,8 @@ import com.mk.daftar.feature.journal.resources.journal_missing_message
 import com.mk.daftar.feature.journal.resources.journal_missing_title
 import com.mk.daftar.feature.journal.resources.journal_months
 import com.mk.daftar.feature.journal.resources.journal_retry
-import com.mk.daftar.feature.journal.resources.journal_unit_short
 import com.mk.daftar.feature.journal.resources.journal_zakat
 import com.mk.daftar.feature.journal.resources.journal_zakat_calculator
-import com.mk.daftar.feature.journal.resources.journal_zakat_calculator_help
 import com.mk.daftar.feature.journal.resources.zakat_add_past_year
 import com.mk.daftar.feature.journal.resources.zakat_add_year_action
 import com.mk.daftar.feature.journal.resources.zakat_adjust_ramadan
@@ -76,13 +74,9 @@ import com.mk.daftar.feature.journal.resources.zakat_completion_help
 import com.mk.daftar.feature.journal.resources.zakat_date_calculated
 import com.mk.daftar.feature.journal.resources.zakat_date_earlier
 import com.mk.daftar.feature.journal.resources.zakat_date_field
-import com.mk.daftar.feature.journal.resources.zakat_date_heading
-import com.mk.daftar.feature.journal.resources.zakat_date_help
 import com.mk.daftar.feature.journal.resources.zakat_date_later
 import com.mk.daftar.feature.journal.resources.zakat_date_note
-import com.mk.daftar.feature.journal.resources.zakat_date_restore_help
 import com.mk.daftar.feature.journal.resources.zakat_date_title
-import com.mk.daftar.feature.journal.resources.zakat_empty_log_action
 import com.mk.daftar.feature.journal.resources.zakat_empty_log_help
 import com.mk.daftar.feature.journal.resources.zakat_empty_message
 import com.mk.daftar.feature.journal.resources.zakat_empty_title
@@ -90,8 +84,6 @@ import com.mk.daftar.feature.journal.resources.zakat_error_year_duplicate
 import com.mk.daftar.feature.journal.resources.zakat_error_year_range
 import com.mk.daftar.feature.journal.resources.zakat_first_use
 import com.mk.daftar.feature.journal.resources.zakat_hijri_year
-import com.mk.daftar.feature.journal.resources.zakat_history_heading
-import com.mk.daftar.feature.journal.resources.zakat_history_help
 import com.mk.daftar.feature.journal.resources.zakat_history_title
 import com.mk.daftar.feature.journal.resources.zakat_keep_mark
 import com.mk.daftar.feature.journal.resources.zakat_payments_for_year
@@ -114,7 +106,6 @@ import com.mk.daftar.feature.journal.resources.zakat_saved_message
 import com.mk.daftar.feature.journal.resources.zakat_saving
 import com.mk.daftar.feature.journal.resources.zakat_unassigned
 import com.mk.daftar.feature.journal.resources.zakat_year_add_help
-import com.mk.daftar.feature.journal.resources.zakat_year_heading
 import com.mk.daftar.feature.journal.resources.zakat_year_range
 import com.mk.daftar.feature.journal.resources.zakat_year_select
 import com.mk.daftar.feature.journal.resources.zakat_your_date
@@ -236,12 +227,11 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
 
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Text(
-            text = stringResource(Res.string.zakat_year_heading),
+            text = yearLabel,
             style = typography.screenHeading,
             color = colors.ink,
             modifier = Modifier.semantics { heading() },
         )
-        Text(text = yearLabel, style = typography.rowSubtitle, color = colors.muted)
         ZakatStatusTag(status = status)
         if (state.adjusted) {
             DaftarStatusTag(label = stringResource(Res.string.zakat_adjusted_date), tone = DaftarStatusTone.Positive)
@@ -295,13 +285,11 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
 
         DaftarLedgerRow(
             title = stringResource(Res.string.journal_zakat_calculator),
-            subtitle = stringResource(Res.string.journal_zakat_calculator_help),
-            icon = DaftarIcons.Heart,
+            icon = DaftarIcons.Calculator,
             onClick = { onIntent(ZakatYearIntent.OpenCalculator) },
         )
         DaftarLedgerRow(
             title = stringResource(Res.string.zakat_history_title),
-            subtitle = stringResource(Res.string.zakat_history_help),
             icon = DaftarIcons.Book,
             onClick = { onIntent(ZakatYearIntent.OpenHistory) },
         )
@@ -314,8 +302,6 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
         )
         if (state.linked.isEmpty() && state.unassigned.isEmpty()) {
             DaftarNotePanel(tone = DaftarNoteTone.Context) {
-                Text(stringResource(Res.string.zakat_empty_title))
-                Text(stringResource(Res.string.zakat_empty_log_action))
                 Text(stringResource(Res.string.zakat_empty_log_help))
             }
         }
@@ -358,9 +344,11 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
         ) {
             Text(stringResource(Res.string.zakat_record_payment))
         }
-        DaftarTextButton(onClick = { onIntent(ZakatYearIntent.OpenDate) }, fullWidth = true) {
-            Text(stringResource(Res.string.zakat_adjust_ramadan))
-        }
+        DaftarLedgerRow(
+            title = stringResource(Res.string.zakat_adjust_ramadan),
+            icon = DaftarIcons.Calendar,
+            onClick = { onIntent(ZakatYearIntent.OpenDate) },
+        )
     }
 }
 
@@ -375,7 +363,7 @@ private fun PaymentRow(
     DaftarLedgerRow(
         title = journalDateText(payment.paidOn, months),
         subtitle = if (hidden) null else payment.note,
-        icon = DaftarIcons.Heart,
+        icon = DaftarIcons.Zakat,
         onClick = onClick,
         value = {
             DaftarAmount(
@@ -434,12 +422,6 @@ fun ZakatHistoryContent(
                     .padding(horizontal = DaftarSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
-                Text(
-                    text = stringResource(Res.string.zakat_history_heading),
-                    style = typography.screenHeading,
-                    color = colors.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
                 when (state.phase) {
                     JournalPhase.Loading -> DaftarSkeleton(size = DaftarSkeletonSize.Big)
 
@@ -458,7 +440,7 @@ fun ZakatHistoryContent(
                         message = stringResource(Res.string.zakat_empty_message),
                         actionLabel = stringResource(Res.string.zakat_add_past_year),
                         onAction = { onIntent(ZakatHistoryIntent.AddPastYear) },
-                        icon = DaftarIcons.Heart,
+                        icon = DaftarIcons.Zakat,
                     )
 
                     JournalPhase.Ready -> {
@@ -492,7 +474,7 @@ private fun historyStatusText(year: ZakatYearSummary, months: List<String>): Str
 }
 
 private fun historyIcon(status: ZakatYearStatus) = when (status) {
-    ZakatYearStatus.DUE -> DaftarIcons.Heart
+    ZakatYearStatus.DUE -> DaftarIcons.Zakat
     ZakatYearStatus.PAID -> DaftarIcons.Check
     ZakatYearStatus.UPCOMING -> DaftarIcons.Clock
 }
@@ -637,12 +619,6 @@ fun ZakatDateContent(
                     .padding(horizontal = DaftarSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
-                Text(
-                    text = stringResource(Res.string.zakat_date_heading),
-                    style = typography.screenHeading,
-                    color = colors.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
                 if (ready) {
                     val committedOption = state.options.firstOrNull { it.overrideDays == state.committed }
                     committedOption?.let { option ->
@@ -653,7 +629,7 @@ fun ZakatDateContent(
                         )
                     }
                 }
-                DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
                     Text(stringResource(Res.string.zakat_date_note))
                 }
                 Text(
@@ -668,11 +644,6 @@ fun ZakatDateContent(
                         onClick = { onIntent(ZakatDateIntent.Select(option.overrideDays)) },
                     )
                 }
-                Text(
-                    text = stringResource(Res.string.zakat_date_help),
-                    style = typography.fineText,
-                    color = colors.muted,
-                )
                 if (state.failed) {
                     DaftarNotePanel(tone = DaftarNoteTone.Error, icon = DaftarIcons.Alert) {
                         Text(stringResource(Res.string.zakat_save_error))
@@ -698,11 +669,6 @@ fun ZakatDateContent(
                     ) {
                         Text(stringResource(Res.string.zakat_restore_date))
                     }
-                    Text(
-                        text = stringResource(Res.string.zakat_date_restore_help),
-                        style = typography.fineText,
-                        color = colors.muted,
-                    )
                 }
             }
         }

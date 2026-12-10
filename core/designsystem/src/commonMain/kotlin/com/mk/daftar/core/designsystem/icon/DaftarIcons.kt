@@ -142,6 +142,27 @@ object DaftarIcons {
         )
     }
 
+    val Trash: ImageVector by lazy {
+        lineIcon(
+            "Trash",
+            "M4 6h16M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 6v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6M10 10v7m4-7v7",
+        )
+    }
+
+    val Phone: ImageVector by lazy {
+        lineIcon(
+            "Phone",
+            "M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 18h2",
+        )
+    }
+
+    val Numerals: ImageVector by lazy {
+        lineIcon(
+            "Numerals",
+            "m10 4-3 16M17 4l-3 16M5 9h15M4 15h15",
+        )
+    }
+
     val Alert: ImageVector by lazy {
         lineIcon(
             "Alert",

@@ -95,7 +95,6 @@ import com.mk.daftar.feature.journal.resources.note_title_label
 import com.mk.daftar.feature.journal.resources.notes_context
 import com.mk.daftar.feature.journal.resources.notes_empty_message
 import com.mk.daftar.feature.journal.resources.notes_empty_title
-import com.mk.daftar.feature.journal.resources.notes_heading
 import com.mk.daftar.feature.journal.resources.notes_new
 import com.mk.daftar.feature.journal.resources.notes_title
 import com.mk.daftar.feature.journal.resources.notes_updated
@@ -145,12 +144,6 @@ fun NotesListContent(
                 )
             },
         ) {
-            Text(
-                text = stringResource(Res.string.notes_heading),
-                style = typography.screenHeading,
-                color = colors.ink,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
             state.pendingRoute?.let {
                 RevealPrompt(
                     onReveal = { onIntent(NotesListIntent.RevealAndOpen) },
@@ -176,7 +169,7 @@ fun NotesListContent(
                 )
 
                 JournalPhase.Ready -> {
-                    DaftarNotePanel { Text(stringResource(Res.string.notes_context)) }
+                    DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.notes_context)) }
                     state.notes.forEach { note ->
                         NoteCard(note = note, hidden = state.hidden, months = months) {
                             onIntent(NotesListIntent.OpenNote(note.id))
@@ -417,11 +410,7 @@ private fun NoteForm(state: NoteEditorUiState, editable: Boolean, onIntent: (Not
         invalid = reveal && errors.body != null,
         enabled = editable,
     )
-    Text(
-        text = stringResource(Res.string.note_private),
-        style = DaftarTheme.typography.fineText,
-        color = DaftarTheme.colors.muted,
-    )
+    DaftarNotePanel(icon = DaftarIcons.Shield) { Text(stringResource(Res.string.note_private)) }
     if (!state.isNew) {
         DaftarTextButton(
             onClick = { onIntent(NoteEditorIntent.RequestDelete) },

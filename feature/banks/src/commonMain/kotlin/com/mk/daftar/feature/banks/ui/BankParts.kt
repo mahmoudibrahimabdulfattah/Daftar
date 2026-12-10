@@ -49,6 +49,7 @@ import com.mk.daftar.feature.banks.resources.failed_save_message
 import com.mk.daftar.feature.banks.resources.failed_save_title
 import com.mk.daftar.feature.banks.resources.failed_storage_message
 import com.mk.daftar.feature.banks.resources.failed_uncertain_message
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Opens the visibility control in a top bar. Its label names the action; the state reads from the icon. */

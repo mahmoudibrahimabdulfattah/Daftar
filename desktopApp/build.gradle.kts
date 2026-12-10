@@ -90,6 +90,8 @@ kotlin {
             implementation(projects.feature.auth)
             implementation(projects.feature.settings)
             implementation(projects.feature.home)
+            implementation(projects.feature.cloud)
+            implementation(projects.feature.gold)
             implementation(projects.core.model)
         }
     }

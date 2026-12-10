@@ -27,6 +27,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarMark
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
+import com.mk.daftar.core.designsystem.component.DaftarSettingRow
+import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
+import com.mk.daftar.core.designsystem.component.DaftarStatusTone
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.OutlineButton
@@ -62,10 +66,11 @@ import com.mk.daftar.feature.settings.resources.rk_saved
 import com.mk.daftar.feature.settings.resources.rk_show_again
 import com.mk.daftar.feature.settings.resources.rk_show_body
 import com.mk.daftar.feature.settings.resources.rk_show_heading
-import com.mk.daftar.feature.settings.resources.rk_status_absent
 import com.mk.daftar.feature.settings.resources.rk_status_active
 import com.mk.daftar.feature.settings.resources.rk_title
 import com.mk.daftar.feature.settings.resources.rk_verify_heading
+import com.mk.daftar.feature.settings.resources.settings_recovery_off
+import com.mk.daftar.feature.settings.resources.settings_recovery_on
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -155,11 +160,28 @@ private fun Heading(text: String, body: String?) {
 private fun IntroStep(state: RecoveryKeyUiState, onIntent: (RecoveryKeyIntent) -> Unit) {
     Step {
         Heading(stringResource(Res.string.rk_intro_heading), stringResource(Res.string.rk_intro_body))
-        SettingsNote(message = stringResource(Res.string.rk_intro_limit), tone = DaftarNoteTone.Warning)
-        when (state.active) {
-            true -> SettingsNote(message = stringResource(Res.string.rk_status_active))
-            false -> SettingsNote(message = stringResource(Res.string.rk_status_absent))
-            null -> Unit
+        SettingsNote(
+            message = stringResource(Res.string.rk_intro_limit),
+            tone = DaftarNoteTone.Warning,
+            icon = DaftarIcons.Alert,
+        )
+        state.active?.let { active ->
+            DaftarSettingGroup {
+                DaftarSettingRow(
+                    title = stringResource(Res.string.rk_title),
+                    leadingIcon = DaftarIcons.Key,
+                    showDivider = false,
+                    trailing = DaftarSettingTrailing.Tag(
+                        label = stringResource(
+                            if (active) Res.string.settings_recovery_on else Res.string.settings_recovery_off,
+                        ),
+                        tone = if (active) DaftarStatusTone.Positive else DaftarStatusTone.Warning,
+                    ),
+                )
+            }
+        }
+        if (state.active == true) {
+            SettingsNote(message = stringResource(Res.string.rk_status_active), icon = DaftarIcons.Info)
         }
         PrimaryButton(
             onClick = { onIntent(RecoveryKeyIntent.Start) },
@@ -223,7 +245,7 @@ private fun ShowStep(key: String, onIntent: (RecoveryKeyIntent) -> Unit) {
         ) {
             Text(stringResource(Res.string.rk_copy))
         }
-        if (copied) SettingsNote(message = stringResource(Res.string.rk_copied))
+        if (copied) SettingsNote(message = stringResource(Res.string.rk_copied), icon = DaftarIcons.Check)
         PrimaryButton(
             onClick = { onIntent(RecoveryKeyIntent.Saved) },
             fullWidth = true,

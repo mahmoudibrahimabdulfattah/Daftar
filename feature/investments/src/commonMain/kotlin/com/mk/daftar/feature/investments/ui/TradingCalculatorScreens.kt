@@ -41,6 +41,7 @@ import com.mk.daftar.core.designsystem.component.DaftarCard
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarIcon
 import com.mk.daftar.core.designsystem.component.DaftarLedgerRow
+import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarSegmentedControl
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
@@ -91,7 +92,6 @@ import com.mk.daftar.feature.investments.resources.trading_execution_help
 import com.mk.daftar.feature.investments.resources.trading_fee_error
 import com.mk.daftar.feature.investments.resources.trading_fra
 import com.mk.daftar.feature.investments.resources.trading_gross_profit
-import com.mk.daftar.feature.investments.resources.trading_intro
 import com.mk.daftar.feature.investments.resources.trading_linked_help
 import com.mk.daftar.feature.investments.resources.trading_loss
 import com.mk.daftar.feature.investments.resources.trading_manual
@@ -196,8 +196,6 @@ fun TradingCalculatorContent(
                     .padding(horizontal = DaftarSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
             ) {
-                Text(stringResource(Res.string.trading_intro), style = typography.supportingBody, color = colors.muted)
-
                 Heading(stringResource(Res.string.trading_trade))
                 TradingField(
                     label = stringResource(Res.string.trading_quantity),
@@ -289,19 +287,12 @@ fun TradingCalculatorContent(
                     )
                 }
                 Ledger(state = state, egp = egp, onBreakdown = { breakdownOpen = true })
-                Text(
-                    text = stringResource(Res.string.trading_estimate_note),
-                    style = typography.fineText,
-                    color = colors.muted,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    text = stringResource(Res.string.trading_privacy),
-                    style = typography.fineText,
-                    color = colors.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                DaftarNotePanel(icon = DaftarIcons.Info) {
+                    Text(stringResource(Res.string.trading_estimate_note))
+                }
+                DaftarNotePanel(icon = DaftarIcons.Shield) {
+                    Text(stringResource(Res.string.trading_privacy))
+                }
             }
         }
         if (breakdownOpen) BreakdownSheet(state = state, egp = egp, onDismiss = { breakdownOpen = false })

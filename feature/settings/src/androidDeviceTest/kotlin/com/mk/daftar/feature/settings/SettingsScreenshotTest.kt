@@ -61,14 +61,6 @@ class SettingsScreenshotTest {
         ),
         "settings_biometric_pin_backoff" to settings(sheet = BiometricPinSheet(retrySeconds = 30)),
         "preferences" to Screen.Preferences(PreferencesUiState(preferences = prefs)),
-        "preferences_theme_sheet" to
-            Screen.Preferences(PreferencesUiState(preferences = prefs, sheet = PreferenceSheet.Theme)),
-        "preferences_language_sheet" to Screen.Preferences(
-            PreferencesUiState(preferences = prefs, sheet = PreferenceSheet.Language),
-        ),
-        "preferences_timeout_sheet" to Screen.Preferences(
-            PreferencesUiState(preferences = prefs, sheet = PreferenceSheet.Timeout),
-        ),
         "preferences_save_failed" to Screen.Preferences(PreferencesUiState(preferences = prefs, saveFailed = true)),
         "pin_verify" to Screen.ChangePin(ChangePinUiState(stage = ChangePinStage.Verify, enteredCount = 4)),
         "pin_verify_wrong" to Screen.ChangePin(

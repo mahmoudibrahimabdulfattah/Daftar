@@ -34,6 +34,7 @@ import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.component.PrimaryButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -54,7 +55,6 @@ import com.mk.daftar.feature.backup.resources.backup_failed_other
 import com.mk.daftar.feature.backup.resources.backup_failed_safe
 import com.mk.daftar.feature.backup.resources.backup_failed_write
 import com.mk.daftar.feature.backup.resources.backup_intro_continue
-import com.mk.daftar.feature.backup.resources.backup_intro_heading
 import com.mk.daftar.feature.backup.resources.backup_intro_message
 import com.mk.daftar.feature.backup.resources.backup_memory_body
 import com.mk.daftar.feature.backup.resources.backup_memory_cancel
@@ -164,17 +164,9 @@ fun ExportContent(state: ExportUiState, onIntent: (ExportIntent) -> Unit, modifi
 private fun IntroBody(onIntent: (ExportIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
-        Text(
-            text = stringResource(Res.string.backup_intro_heading),
-            style = DaftarTheme.typography.sectionHeading,
-            color = DaftarTheme.colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(Res.string.backup_intro_message),
-            style = DaftarTheme.typography.supportingBody,
-            color = DaftarTheme.colors.muted,
-        )
+        DaftarNotePanel(icon = DaftarIcons.Shield) {
+            Text(stringResource(Res.string.backup_intro_message))
+        }
         PrimaryButton(onClick = { onIntent(ExportIntent.Continue) }, fullWidth = true) {
             Text(stringResource(Res.string.backup_intro_continue))
         }
@@ -207,18 +199,14 @@ private fun PasswordBody(state: ExportUiState, onIntent: (ExportIntent) -> Unit)
             helper = if (state.confirmMismatch) stringResource(Res.string.backup_confirm_mismatch) else null,
             invalid = state.confirmMismatch,
         )
-        DaftarNotePanel(tone = DaftarNoteTone.Warning) {
+        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
             Text(
                 text = stringResource(Res.string.backup_password_warning),
                 style = DaftarTheme.typography.supportingBody,
                 color = colors.ink,
             )
         }
-        Text(
-            text = stringResource(pickerNoteResource()),
-            style = DaftarTheme.typography.supportingBody,
-            color = colors.muted,
-        )
+        DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(pickerNoteResource())) }
         PrimaryButton(onClick = { onIntent(ExportIntent.Submit) }, fullWidth = true) {
             Text(stringResource(Res.string.backup_submit))
         }

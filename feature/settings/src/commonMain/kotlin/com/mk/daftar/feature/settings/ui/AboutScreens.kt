@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.component.DaftarMark
+import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
+import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.navigation.LeaveRequest
@@ -24,7 +26,6 @@ import com.mk.daftar.core.navigation.LocalNavigator
 import com.mk.daftar.feature.settings.AppBuildInfo
 import com.mk.daftar.feature.settings.resources.Res
 import com.mk.daftar.feature.settings.resources.about_build
-import com.mk.daftar.feature.settings.resources.about_delete_body
 import com.mk.daftar.feature.settings.resources.about_delete_title
 import com.mk.daftar.feature.settings.resources.about_font_alexandria
 import com.mk.daftar.feature.settings.resources.about_font_rubik
@@ -32,13 +33,8 @@ import com.mk.daftar.feature.settings.resources.about_license_texts
 import com.mk.daftar.feature.settings.resources.about_licenses
 import com.mk.daftar.feature.settings.resources.about_local
 import com.mk.daftar.feature.settings.resources.about_notices_title
-import com.mk.daftar.feature.settings.resources.about_source
-import com.mk.daftar.feature.settings.resources.about_source_alexandria
-import com.mk.daftar.feature.settings.resources.about_source_rubik
 import com.mk.daftar.feature.settings.resources.about_title
 import com.mk.daftar.feature.settings.resources.about_version
-import com.mk.daftar.feature.settings.resources.settings_about_open
-import com.mk.daftar.feature.settings.resources.settings_privacy_body
 import com.mk.daftar.feature.settings.resources.settings_privacy_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -101,38 +97,47 @@ fun AboutContent(
                 color = DaftarTheme.colors.muted,
             )
         }
-        InfoRow(label = stringResource(Res.string.about_version), value = info.versionName)
-        InfoRow(label = stringResource(Res.string.about_build), value = info.buildNumber)
-        DaftarSettingRow(
-            title = stringResource(Res.string.settings_privacy_title),
-            subtitle = stringResource(Res.string.settings_privacy_body),
-            trailing = DaftarSettingTrailing.Link(
-                stringResource(Res.string.settings_about_open),
-                onClick = { onOpenSource(PRIVACY_POLICY_URL) },
-            ),
-        )
-        DaftarSettingRow(
-            title = stringResource(Res.string.about_delete_title),
-            subtitle = stringResource(Res.string.about_delete_body),
-            trailing = DaftarSettingTrailing.Link(
-                stringResource(Res.string.settings_about_open),
-                onClick = { onOpenSource(ACCOUNT_DELETION_URL) },
-            ),
-        )
+        DaftarSettingGroup {
+            DaftarSettingRow(
+                title = stringResource(Res.string.about_version),
+                leadingIcon = DaftarIcons.Info,
+                trailing = DaftarSettingTrailing.Value("⁦${info.versionName}⁩"),
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.about_build),
+                leadingIcon = DaftarIcons.Grid4,
+                trailing = DaftarSettingTrailing.Value("⁦${info.buildNumber}⁩"),
+                showDivider = false,
+            )
+        }
+        DaftarSettingGroup {
+            DaftarSettingRow(
+                title = stringResource(Res.string.settings_privacy_title),
+                leadingIcon = DaftarIcons.Shield,
+                trailing = DaftarSettingTrailing.Chevron { onOpenSource(PRIVACY_POLICY_URL) },
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.about_delete_title),
+                leadingIcon = DaftarIcons.Alert,
+                trailing = DaftarSettingTrailing.Chevron { onOpenSource(ACCOUNT_DELETION_URL) },
+                showDivider = false,
+            )
+        }
 
         SectionTitle(stringResource(Res.string.about_licenses))
-        LicenseEntry(
-            name = stringResource(Res.string.about_font_alexandria),
-            sourceLabel = stringResource(Res.string.about_source),
-            sourceName = stringResource(Res.string.about_source_alexandria),
-            onOpen = { onOpenSource(ALEXANDRIA_SOURCE) },
-        )
-        LicenseEntry(
-            name = stringResource(Res.string.about_font_rubik),
-            sourceLabel = stringResource(Res.string.about_source),
-            sourceName = stringResource(Res.string.about_source_rubik),
-            onOpen = { onOpenSource(RUBIK_SOURCE) },
-        )
+        DaftarSettingGroup {
+            DaftarSettingRow(
+                title = stringResource(Res.string.about_font_alexandria),
+                leadingIcon = DaftarIcons.Book,
+                trailing = DaftarSettingTrailing.Chevron { onOpenSource(ALEXANDRIA_SOURCE) },
+            )
+            DaftarSettingRow(
+                title = stringResource(Res.string.about_font_rubik),
+                leadingIcon = DaftarIcons.Book,
+                trailing = DaftarSettingTrailing.Chevron { onOpenSource(RUBIK_SOURCE) },
+                showDivider = false,
+            )
+        }
 
         if (licenseTexts.isNotEmpty()) {
             SectionTitle(stringResource(Res.string.about_license_texts))
@@ -146,33 +151,6 @@ private fun LicenseTextBlock(license: LicenseText) {
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
         Text(license.title, style = DaftarTheme.typography.supportingBody, color = DaftarTheme.colors.ink)
         Text(license.text, style = DaftarTheme.typography.fineText, color = DaftarTheme.colors.muted)
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String) {
-    val colors = DaftarTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = DaftarTheme.typography.settingTitle, color = colors.ink)
-        // Figures and version numbers stay left-to-right inside the Arabic layout.
-        Text("⁦$value⁩", style = DaftarTheme.typography.fineText, color = colors.ink)
-    }
-}
-
-@Composable
-private fun LicenseEntry(name: String, sourceLabel: String, sourceName: String, onOpen: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
-        Text(name, style = DaftarTheme.typography.supportingBody, color = DaftarTheme.colors.ink)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(sourceLabel, style = DaftarTheme.typography.fineText, color = DaftarTheme.colors.muted)
-            DaftarTextButton(onClick = onOpen) {
-                Text(sourceName)
-            }
-        }
     }
 }
 

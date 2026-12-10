@@ -57,11 +57,9 @@ import com.mk.daftar.feature.gold.resources.thndr_break_even_none
 import com.mk.daftar.feature.gold.resources.thndr_break_even_note
 import com.mk.daftar.feature.gold.resources.thndr_break_even_title
 import com.mk.daftar.feature.gold.resources.thndr_buy
-import com.mk.daftar.feature.gold.resources.thndr_calc_card_body
 import com.mk.daftar.feature.gold.resources.thndr_calc_card_title
 import com.mk.daftar.feature.gold.resources.thndr_card_empty_body
 import com.mk.daftar.feature.gold.resources.thndr_card_empty_title
-import com.mk.daftar.feature.gold.resources.thndr_card_price_note
 import com.mk.daftar.feature.gold.resources.thndr_card_subtitle
 import com.mk.daftar.feature.gold.resources.thndr_card_unvalued
 import com.mk.daftar.feature.gold.resources.thndr_common_load_failed
@@ -236,8 +234,7 @@ fun ThndrGoldContent(
                         }
                         DaftarLedgerRow(
                             title = stringResource(Res.string.thndr_calc_card_title),
-                            subtitle = stringResource(Res.string.thndr_calc_card_body),
-                            icon = DaftarIcons.Investments,
+                            icon = DaftarIcons.Calculator,
                             onClick = { onIntent(ThndrGoldIntent.OpenCalculator) },
                         )
                         if (state.trades.isEmpty()) {
@@ -409,7 +406,6 @@ internal fun ThndrGoldListCard(
                     color = if (hidden) colors.muted else profit.resultSign().color(),
                 )
             }
-            Text(stringResource(Res.string.thndr_card_price_note), style = typography.fineText, color = colors.muted)
         }
     }
 }

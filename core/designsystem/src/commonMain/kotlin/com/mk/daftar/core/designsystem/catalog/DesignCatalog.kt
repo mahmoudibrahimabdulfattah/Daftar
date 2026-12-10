@@ -498,6 +498,9 @@ private fun BrandSection() {
             DaftarIcon(DaftarIcons.Zakat, contentDescription = null)
             DaftarIcon(DaftarIcons.Calculator, contentDescription = null)
             DaftarIcon(DaftarIcons.Compare, contentDescription = null)
+            DaftarIcon(DaftarIcons.Trash, contentDescription = null)
+            DaftarIcon(DaftarIcons.Phone, contentDescription = null)
+            DaftarIcon(DaftarIcons.Numerals, contentDescription = null)
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.md),

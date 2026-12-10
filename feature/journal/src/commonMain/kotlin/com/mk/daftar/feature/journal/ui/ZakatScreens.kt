@@ -94,12 +94,10 @@ import com.mk.daftar.feature.journal.resources.zakat_error_date_invalid
 import com.mk.daftar.feature.journal.resources.zakat_error_date_required
 import com.mk.daftar.feature.journal.resources.zakat_error_note_long
 import com.mk.daftar.feature.journal.resources.zakat_for_year
-import com.mk.daftar.feature.journal.resources.zakat_heading
 import com.mk.daftar.feature.journal.resources.zakat_note
 import com.mk.daftar.feature.journal.resources.zakat_payment_help
 import com.mk.daftar.feature.journal.resources.zakat_prefill_help
 import com.mk.daftar.feature.journal.resources.zakat_record
-import com.mk.daftar.feature.journal.resources.zakat_recording_only
 import com.mk.daftar.feature.journal.resources.zakat_save
 import com.mk.daftar.feature.journal.resources.zakat_title
 import com.mk.daftar.feature.journal.resources.zakat_unassigned
@@ -171,17 +169,6 @@ fun ZakatListContent(
                 )
             },
         ) {
-            Text(
-                text = stringResource(Res.string.zakat_heading),
-                style = typography.screenHeading,
-                color = colors.ink,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
-            Text(
-                text = stringResource(Res.string.zakat_recording_only),
-                style = typography.fineText,
-                color = colors.muted,
-            )
             state.pendingRoute?.let {
                 RevealPrompt(
                     onReveal = { onIntent(ZakatListIntent.RevealAndOpen) },
@@ -203,7 +190,7 @@ fun ZakatListContent(
                     message = stringResource(Res.string.zakat_empty_message),
                     actionLabel = stringResource(Res.string.zakat_add),
                     onAction = { onIntent(ZakatListIntent.OpenAdd) },
-                    icon = DaftarIcons.Heart,
+                    icon = DaftarIcons.Zakat,
                 )
 
                 JournalPhase.Ready -> {
@@ -213,7 +200,7 @@ fun ZakatListContent(
                             DaftarLedgerRow(
                                 title = journalDateText(payment.paidOn, months),
                                 subtitle = if (state.hidden) null else payment.note,
-                                icon = DaftarIcons.Heart,
+                                icon = DaftarIcons.Zakat,
                                 onClick = { onIntent(ZakatListIntent.OpenPayment(payment.id)) },
                                 value = {
                                     DaftarAmount(
@@ -547,7 +534,7 @@ private fun ZakatForm(
         invalid = reveal && errors.note != null,
         enabled = editable,
     )
-    DaftarNotePanel(tone = DaftarNoteTone.Context) {
+    DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
         Text(stringResource(Res.string.zakat_payment_help))
     }
     if (!state.isNew) {

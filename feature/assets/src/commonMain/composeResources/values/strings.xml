@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assets_title">Assets</string>
-    <string name="assets_subtitle">Every balance in its place.</string>
-    <string name="assets_note_manual">Manually recorded balances. Daftar does not connect to your bank accounts.</string>
-    <string name="assets_hidden_note">Values, weights and notes are hidden. Tap the eye to reveal.</string>
+    <string name="assets_note_manual">Manual balances. Daftar never connects to your banks.</string>
+    <string name="assets_hidden_note">Values hidden. Tap the eye to show.</string>
     <string name="assets_show_values">Show values</string>
     <string name="assets_hide_values">Hide values</string>
     <string name="assets_state_visible">Visible</string>
     <string name="assets_state_hidden">Hidden</string>
     <string name="assets_masked_value">Hidden</string>
     <string name="assets_no_records">No records</string>
-    <string name="assets_incomplete">Valuation incomplete. Categories without a price show a dash.</string>
+    <string name="assets_incomplete">Valuation incomplete: categories without a price show a dash.</string>
     <string name="assets_failed">Your records could not be read. Nothing was changed.</string>
     <string name="assets_fx_attribution">Rates By Exchange Rate API</string>
     <string name="assets_gold">Gold</string>
