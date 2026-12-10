@@ -495,7 +495,7 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
             ) {
                 DaftarAmount(
                     amount = sale?.netProfit?.thndrSignedMoney(),
-                    unit = if (sale == null) egp else "$egp · ${sale.profitPercent?.thndrSignedPercent() ?: "—"}%",
+                    unit = sale?.let { "$egp · \u2066${it.profitPercent?.thndrSignedPercent() ?: "—"}%\u2069" } ?: egp,
                     style = typography.heroAmount,
                     color = sign.color(),
                 )
@@ -504,7 +504,7 @@ private fun ThndrTradeForm(state: ThndrTradeUiState, editable: Boolean, onIntent
                 Text(
                     text = comparisonText(comparison, state.draft.date, hidden = false, hiddenText = ""),
                     style = typography.fineText,
-                    color = colors.muted,
+                    color = comparisonColor(comparison, hidden = false),
                 )
             }
         }

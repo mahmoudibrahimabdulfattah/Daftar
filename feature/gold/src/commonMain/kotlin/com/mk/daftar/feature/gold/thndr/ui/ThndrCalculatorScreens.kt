@@ -263,7 +263,7 @@ fun ThndrCalculatorContent(
                     ) {
                         DaftarAmount(
                             amount = (sell.netProfit ?: sell.profitPerGram).thndrSignedMoney(),
-                            unit = "$egp · ${sell.profitPercent.thndrSignedPercent()}%",
+                            unit = "$egp · \u2066${sell.profitPercent.thndrSignedPercent()}%\u2069",
                             style = typography.heroAmount,
                             color = sign.color(),
                         )
