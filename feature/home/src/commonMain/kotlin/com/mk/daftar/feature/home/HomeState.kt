@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.NavKey
 import com.mk.daftar.core.domain.refresh.PriceAsset
 import com.mk.daftar.core.domain.storage.StorageError
 import com.mk.daftar.core.domain.usecase.FirstRunGuideState
+import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthSeries
 import com.mk.daftar.core.ui.mvi.UiEffect
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
@@ -36,7 +38,14 @@ data class HomeUiState(
     val firstRun: FirstRunGuideState = FirstRunGuideState.Unknown,
     /** The vault has records but no recovery key, so Home suggests creating one. */
     val recoveryKeyMissing: Boolean = false,
-) : UiState
+    /** The chart range the owner chose. Month until they pick another. */
+    val range: NetWorthRange = NetWorthRange.MONTH,
+    /** The history of the last read range; null while loading, locked or failed. See [chartSeries]. */
+    val series: NetWorthSeries? = null,
+) : UiState {
+    /** The series of the chosen [range] only: right after a switch the old range's series is never shown. */
+    val chartSeries: NetWorthSeries? get() = series?.takeIf { it.range == range }
+}
 
 /** A year awaiting confirmation: its Hijri key and the Gregorian year of its Ramadan. Never an amount. */
 data class ZakatDueYear(val hijriYear: Int, val gregorianYear: Int)
@@ -45,6 +54,9 @@ sealed interface HomeIntent : UiIntent {
     data object ToggleValues : HomeIntent
 
     data object Refresh : HomeIntent
+
+    /** The range selector under the chart. */
+    data class SelectRange(val range: NetWorthRange) : HomeIntent
 
     /** Home became visible: read again whether a recovery key exists. */
     data object CheckRecoveryKey : HomeIntent

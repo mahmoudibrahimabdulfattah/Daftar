@@ -29,6 +29,13 @@
     <string name="section_notes">Notes and warnings</string>
     <string name="section_balance">Balance and allocation</string>
     <string name="section_quotes">Quotes</string>
+    <string name="section_home">Home chart</string>
+    <string name="catalog_chart_title">Your chart starts today</string>
+    <string name="catalog_chart_body">A new point every day</string>
+    <string name="catalog_chart_previous">Previous point</string>
+    <string name="catalog_chart_next">Next point</string>
+    <string name="catalog_chart_period">this month</string>
+    <string name="catalog_chart_summary">Net worth this month, from 1,200K to 1,240K, up 3.3%</string>
     <string name="section_pin">PIN and keypad</string>
     <string name="section_states">Empty, result and loading</string>
     <string name="section_confirm">Confirmations</string>

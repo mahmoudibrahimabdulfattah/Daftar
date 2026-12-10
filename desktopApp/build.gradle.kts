@@ -89,6 +89,8 @@ kotlin {
             implementation(projects.core.domain)
             implementation(projects.feature.auth)
             implementation(projects.feature.settings)
+            implementation(projects.feature.home)
+            implementation(projects.core.model)
         }
     }
 }
