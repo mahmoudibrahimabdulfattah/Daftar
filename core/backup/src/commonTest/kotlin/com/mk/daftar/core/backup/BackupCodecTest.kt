@@ -117,6 +117,15 @@ class BackupCodecTest {
     }
 
     @Test
+    fun goldenVersionSixVectorStillDecodesWithNoHistory() = runTest {
+        val decoded = assertIs<Outcome.Success<DecodedBackup>>(
+            codec.decode(GOLDEN_VECTOR_V6_HEX.hexToBytes(), pw()),
+        ).data
+        assertEquals(BackupFixtures.minimalSnapshot(), decoded.snapshot)
+        assertTrue(decoded.snapshot.netWorthPoints.isEmpty())
+    }
+
+    @Test
     fun goldenVectorIsReproducedByTheFixedInputs() = runTest {
         val salt = ByteArray(16) { it.toByte() }
         val nonce = ByteArray(24) { (0x20 + it).toByte() }
@@ -194,6 +203,7 @@ class BackupCodecTest {
                 "zakatYears",
                 "investmentAccounts",
                 "thndrGoldTrades",
+                "netWorthPoints",
             ),
             root.keys,
         )
@@ -360,8 +370,8 @@ class BackupCodecTest {
                 "fad8ba59a7434a2dca1c4edc45bd5abdea0fbf871645f9e055c3f278168387a7e8b8fbea3198dc65c4e66f714f3baafd92" +
                 "321745418104995063cb2c47a0233706f06243ac628d398b236494ec33435b"
 
-/** Version-six vector: [BackupFixtures.minimalSnapshot] under the fixed salt and nonce, as version five writes it. */
-        const val GOLDEN_VECTOR_HEX: String =
+/** Frozen version-six vector, kept so that version-six backups still decode. It was [BackupFixtures.minimalSnapshot] under the fixed salt and nonce, as version six wrote it. */
+        const val GOLDEN_VECTOR_V6_HEX: String =
             "4446545242414b00000101010001000000000003012010000102030405060708090a0b0c0d0e0f18202122232425262728" +
                 "292a2b2c2d2e2f303132333435363700000227f4222d42449dacacda3b44d13135cff4fe0b7d7ca990f73737eb9c080263" +
                 "d24df3d8973042c0d9ea1673ba03640ad912cd6ef2d8cd1a4ebee801b224d5ac0fb15720f8bfc12c0d5a15f77f45f492e0" +
@@ -375,5 +385,21 @@ class BackupCodecTest {
                 "7ee8972fae245a5dd61f979c503ee7d389afb875b3081c8062ed6592fb2c12158e5a541a15b1271b10f4c36f3be9c7010b" +
                 "fad8ba59a7434a2dca1c4edc45bd5abdea0fbf871645f9e055c3f278168387a7e8b8fbea3198dc65c4e66f714f3baafd92" +
                 "321745418104995063cb2c47a02337f231b41af9e4c84b6eea48f3e1a25fac"
+
+        /** Version-seven vector: [BackupFixtures.minimalSnapshot] under the fixed salt and nonce, as version seven writes it. */
+        const val GOLDEN_VECTOR_HEX: String =
+            "4446545242414b00000101010001000000000003012010000102030405060708090a0b0c0d0e0f1820212223242526272829" +
+                "2a2b2c2d2e2f30313233343536370000023bf4222d42449dacacda3b44d13135cff4fe0a7d7ca990f73737eb9c080263d24d" +
+                "f3d8973042c0d9ea1673ba03640ad912cd6ef2d8cd1a4ebee801b224d5ac0fb15720f8bfc12c0d5a15f77f45f492e09befa4" +
+                "90c1af5b4c6edef05fa9ae1fb014bfebae6c64575e9b95012302435392c65549ecceb0d4d88233498e65d907d7c17c4d4afe" +
+                "0d0f604f88303e4b71456803f7f04d8ece4c55514b66273e95c6c4b6246d49296fa51113edcfeb0cba0cf6560d50b6cc6401" +
+                "70fa7cd413c55ef65b3364774675c51838df9b1c710205c63e6458fe5300810da05693ff0652a92e2e1363a6a0064b3ae060" +
+                "933984f37d381ccc3087bef46efe6f30aac551f24ee40ae2460a9b287a0f97f4b207efa21e08436604917eb538bf326973ff" +
+                "b8f91f29458180bfafd836e9382c01c49cc60802b0b0e47a07ae8eeaa1a00b2106948ce29931f83f1defc2257000cc6202d4" +
+                "1e7a95327676bb361db603708c10499a66a74a5919f317e2503f819c392ec3dcbdd5a65cb6b7ea9a47914f3ec7721425ffde" +
+                "11cc953c28b1b03dc76522470c19ce56ffdb7956ee2560adf3e41be566b4c87b0417ca279a4f821f7ee8972fae245a5dd61f" +
+                "979c503ee7d389afb875b3081c8062ed6592fb2c12158e5a541a15b1271b10f4c36f3be9c7010bfad8ba59a7434a2dca1c4e" +
+                "dc45bd5abdea0fbf871645f9e055c3f278168387a7e8b8fbea3198dc65c4e66f714f3baafd92321745418104995063cb2c47" +
+                "a023669e84310170f88676068f51867e189f03b28e3046d0055f7c66822ec0b6fb3a8142d0fbf6"
     }
 }

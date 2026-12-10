@@ -103,9 +103,9 @@ class BackupZakatYearsTest {
         val text = BackupJson.encodeToString(PayloadDocumentV1.serializer(), versionOne)
         val decoded = assertIs<Outcome.Success<DecodedBackup>>(decodeText(text)).data
         assertEquals(
-            base.copy(investmentAccounts = emptyList(), thndrGoldTrades = emptyList()),
+            base.copy(investmentAccounts = emptyList(), thndrGoldTrades = emptyList(), netWorthPoints = emptyList()),
             decoded.snapshot,
-            "a version 1 backup holds no investments or Thndr gold trades",
+            "a version 1 backup holds no investments, Thndr gold trades or net-worth history",
         )
         assertEquals(emptyList(), decoded.snapshot.zakatYears)
         assertEquals(null, decoded.snapshot.zakatTrackingStartYear)

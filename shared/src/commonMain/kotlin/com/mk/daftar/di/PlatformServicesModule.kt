@@ -11,6 +11,7 @@ import com.mk.daftar.core.domain.repository.UserPreferencesRepository
 import com.mk.daftar.core.domain.security.RecoveryKeyStatus
 import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSession
+import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
 import com.mk.daftar.core.security.BiometricPrompter
 import com.mk.daftar.core.security.RecoveryState
 import com.mk.daftar.core.security.VaultSecurity
@@ -25,6 +26,7 @@ import com.mk.daftar.gate.VaultAuthGateway
 import com.mk.daftar.gate.VaultSettingsSecurityGateway
 import com.mk.daftar.lifecycle.InactivityMonitor
 import com.mk.daftar.lifecycle.VaultLifecycleCoordinator
+import com.mk.daftar.refresh.NetWorthRecorder
 import com.mk.daftar.refresh.SessionPriceRefresh
 import com.mk.daftar.refresh.ZakatTrackingRefresh
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +109,15 @@ val platformServicesModule: Module = module {
             ensure = get(),
             days = get(),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+        )
+    }
+    single {
+        NetWorthRecorder(
+            session = get<VaultSession>(),
+            valuations = get<ObservePortfolioValuationUseCase>().invoke(),
+            history = get(),
+            clock = get(),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         )
     }
     single {

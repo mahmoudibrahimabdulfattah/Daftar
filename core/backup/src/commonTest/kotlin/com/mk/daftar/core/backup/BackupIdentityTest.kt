@@ -130,6 +130,7 @@ class BackupIdentityTest {
             zakatYears = document.zakatYears,
             investmentAccounts = document.investmentAccounts,
             thndrGoldTrades = document.thndrGoldTrades,
+            netWorthPoints = document.netWorthPoints,
         )
     }
 
@@ -156,7 +157,7 @@ class BackupIdentityTest {
             zakatYears = version.zakatYears,
         )
 
-        val current = v2.toV3().toV4().toV5().toCurrent()
+        val current = v2.toV3().toV4().toV5().toV6().toCurrent()
 
         assertEquals(null, current.banks.single().institutionId)
         assertEquals(false, current.banks.single().identityReviewed)
@@ -201,6 +202,6 @@ class BackupIdentityTest {
             zakatTrackingStartYear = null,
             zakatYears = emptyList(),
         )
-        return document.toV3().toV4().toV5().toCurrent().remoteQuotes.single()
+        return document.toV3().toV4().toV5().toV6().toCurrent().remoteQuotes.single()
     }
 }

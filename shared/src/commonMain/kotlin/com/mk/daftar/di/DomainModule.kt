@@ -36,6 +36,7 @@ import com.mk.daftar.core.domain.usecase.ObserveGoldHoldingUseCase
 import com.mk.daftar.core.domain.usecase.ObserveGoldHoldingsUseCase
 import com.mk.daftar.core.domain.usecase.ObserveInvestmentUseCase
 import com.mk.daftar.core.domain.usecase.ObserveInvestmentsUseCase
+import com.mk.daftar.core.domain.usecase.ObserveNetWorthHistoryUseCase
 import com.mk.daftar.core.domain.usecase.ObservePersonalNoteUseCase
 import com.mk.daftar.core.domain.usecase.ObservePersonalNotesUseCase
 import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
@@ -123,6 +124,7 @@ val domainModule = module {
     factoryOf(::ObserveSelectedQuotesUseCase)
     factoryOf(::ObserveQuoteSnapshotUseCase)
     factoryOf(::ObservePortfolioValuationUseCase)
+    factoryOf(::ObserveNetWorthHistoryUseCase)
     factoryOf(::ObserveFirstRunGuideUseCase)
     factoryOf(::CompleteFirstRunGuideUseCase)
     factoryOf(::ObserveZakatEstimateUseCase)

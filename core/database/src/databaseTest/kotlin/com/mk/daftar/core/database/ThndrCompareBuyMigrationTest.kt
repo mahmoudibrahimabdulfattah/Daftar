@@ -123,7 +123,7 @@ class ThndrCompareBuyMigrationTest {
         db.close()
 
         withRawConnection(path) { connection ->
-            assertEquals(6L, connection.scalarLong("PRAGMA user_version"))
+            assertEquals(7L, connection.scalarLong("PRAGMA user_version"))
             assertEquals(before, rows(connection).take(before.size), "existing rows are byte-identical")
             assertEquals(
                 0L,

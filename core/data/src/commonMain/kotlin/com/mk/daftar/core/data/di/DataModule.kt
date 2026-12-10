@@ -12,6 +12,7 @@ import com.mk.daftar.core.data.repository.FirstRunGuideRecordRepository
 import com.mk.daftar.core.data.repository.GoldRecordRepository
 import com.mk.daftar.core.data.repository.InvestmentRecordRepository
 import com.mk.daftar.core.data.repository.JournalRecordRepository
+import com.mk.daftar.core.data.repository.NetWorthHistoryRecordRepository
 import com.mk.daftar.core.data.repository.PriceRecordRepository
 import com.mk.daftar.core.data.repository.ThndrGoldRecordRepository
 import com.mk.daftar.core.data.repository.TradingSettingsRecordRepository
@@ -33,6 +34,7 @@ import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.InvestmentDraftIds
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.JournalRepository
+import com.mk.daftar.core.domain.repository.NetWorthHistoryRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.repository.TradingSettingsRepository
@@ -84,6 +86,7 @@ val dataModule: Module = module {
         InvestmentDraftIds { InvestmentAccountId(ids.nextId()) }
     }
     single<ThndrGoldRepository> { ThndrGoldRecordRepository(get<DaftarVaultSession>().host) }
+    single<NetWorthHistoryRepository> { NetWorthHistoryRecordRepository(get<DaftarVaultSession>().host) }
     single<JournalRepository> { JournalRecordRepository(get<DaftarVaultSession>().host) }
     single<ZakatYearRepository> { ZakatYearRecordRepository(get<DaftarVaultSession>().host) }
     single<PriceRepository> {

@@ -10,6 +10,7 @@ import com.mk.daftar.core.database.schema.ValidationTriggersV3
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
 import com.mk.daftar.core.database.schema.ValidationTriggersV5
 import com.mk.daftar.core.database.schema.ValidationTriggersV6
+import com.mk.daftar.core.database.schema.ValidationTriggersV7
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
@@ -54,6 +55,7 @@ internal object DaftarSchemaCallback : RoomDatabase.Callback() {
         ValidationTriggersV4.statements.forEach { connection.execute(it) }
         ValidationTriggersV5.statements.forEach { connection.execute(it) }
         ValidationTriggersV6.statements.forEach { connection.execute(it) }
+        ValidationTriggersV7.statements.forEach { connection.execute(it) }
     }
 
     override fun onOpen(connection: SQLiteConnection) {
@@ -64,13 +66,14 @@ internal object DaftarSchemaCallback : RoomDatabase.Callback() {
             ValidationTriggersV4.VERSION to ValidationTriggersV4.triggerNames,
             ValidationTriggersV5.VERSION to ValidationTriggersV5.triggerNames,
             ValidationTriggersV6.VERSION to ValidationTriggersV6.triggerNames,
+            ValidationTriggersV7.VERSION to ValidationTriggersV7.triggerNames,
         )
         val expected = versions.sumOf { it.second.size }.toLong()
         val present = connection.scalarLong(
             "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND (" +
                 versions.joinToString(" OR ") { "name LIKE 'daftar_v${it.first}_%'" } + ")",
         )
-        check(present == expected) { "validation triggers do not match schema version ${ValidationTriggersV6.VERSION}" }
+        check(present == expected) { "validation triggers do not match schema version ${ValidationTriggersV7.VERSION}" }
     }
 }
 

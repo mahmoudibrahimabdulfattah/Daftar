@@ -31,6 +31,8 @@ import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.model.InvestmentAccountId
 import com.mk.daftar.core.model.MerchantSide
 import com.mk.daftar.core.model.Money
+import com.mk.daftar.core.model.NetWorthBucket
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.NoteId
 import com.mk.daftar.core.model.PersonalNote
 import com.mk.daftar.core.model.PriceQuote
@@ -49,20 +51,42 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 /*
- * The portable payload, schema version 6. It is plain UTF-8 JSON with the property order below, so one snapshot always
+ * The portable payload, schema version 7. It is plain UTF-8 JSON with the property order below, so one snapshot always
  * serializes to the same bytes. Decimals are canonical plain strings, timestamps are Instant.toString() text, dates are
  * ISO text, and enums are their constant names. Nothing here is a database column or a device key.
  *
- * Version 6 adds the buy a Thndr gold sale is compared with. Version 5 adds the Thndr gold ledger: one purchase or sale per entry, with its exact fee and total. Version 4 added
+ * Version 7 adds the net-worth history: one total per recorded hour or day. Version 6 adds the buy a Thndr gold sale is compared with. Version 5 adds the Thndr gold ledger: one purchase or sale per entry, with its exact fee and total. Version 4 added
  * the simple investment accounts: one EGP value per broker account, with its provider, value date and conversion
- * provenance. Versions 1 to 5 are kept as their own frozen documents, so old backups still decode and
+ * provenance. Versions 1 to 6 are kept as their own frozen documents, so old backups still decode and
  * re-encode to their own bytes. A version 1 payload has no declarations and no tracking start, and its payments have no
  * year. A version 2 payload has no identity and no FX basis. A version 3 payload has no investment accounts. A version 4
- * payload has no Thndr gold trades. A version 5 trade has no comparison buy.
+ * payload has no Thndr gold trades. A version 5 trade has no comparison buy. A version 6 payload has no net-worth history.
  */
 
 @Serializable
 internal class PayloadDocument(
+    val schemaVersion: Int,
+    val exportedAt: String,
+    val appVersion: String,
+    val preferences: PreferencesPayload,
+    val goldHoldings: List<GoldPayload>,
+    val banks: List<BankPayload>,
+    val bankAccounts: List<BankAccountPayload>,
+    val cashBalances: List<CashPayload>,
+    val zakatPayments: List<ZakatPayload>,
+    val personalNotes: List<NotePayload>,
+    val remoteQuotes: List<RemoteQuotePayload>,
+    val manualQuotes: List<ManualQuotePayload>,
+    val zakatTrackingStartYear: Int?,
+    val zakatYears: List<ZakatYearPayload>,
+    val investmentAccounts: List<InvestmentPayload>,
+    val thndrGoldTrades: List<ThndrGoldTradePayload>,
+    val netWorthPoints: List<NetWorthPointPayload>,
+)
+
+/** The frozen version-six document: the shape before the net-worth history. */
+@Serializable
+internal class PayloadDocumentV6(
     val schemaVersion: Int,
     val exportedAt: String,
     val appVersion: String,
@@ -325,6 +349,15 @@ internal class InvestmentPayload(
     val convertedFromCashId: String?,
 )
 
+/** One net-worth point: [kind] is HOUR or DAY, times are Instant text and [total] is canonical EGP text. */
+@Serializable
+internal class NetWorthPointPayload(
+    val kind: String,
+    val bucketStart: String,
+    val total: String,
+    val recordedAt: String,
+)
+
 /**
  * One Thndr gold trade. [revision] is the storage revision. Decimals are canonical text, [kind] is BUY or SELL and
  * [tradedOn] is ISO text. [compareBuyId] is set only on a sale. [fee] and [total] must equal what the model derives from the three inputs.
@@ -400,6 +433,11 @@ internal fun BackupSnapshot.toDocument(exportedAt: Instant, appVersion: String):
     zakatYears = zakatYears.sortedBy { it.hijriYear }.map { it.toPayload() },
     investmentAccounts = investmentAccounts.sortedBy { it.value.id.value }.map { it.toPayload() },
     thndrGoldTrades = thndrGoldTrades.sortedBy { it.value.id.value }.map { it.toPayload() },
+    netWorthPoints = netWorthPoints.sortedWith(
+        compareBy({
+            it.bucket.name
+        }, { it.bucketStart }),
+    ).map { it.toPayload() },
 )
 
 /** A version-one document as version two: no declarations, no tracking start, and unassigned payments. */
@@ -493,9 +531,9 @@ internal fun PayloadDocumentV4.toV5(): PayloadDocumentV5 = PayloadDocumentV5(
     thndrGoldTrades = emptyList(),
 )
 
-/** A version-five document as the current shape. A version-five trade has no comparison buy. */
-internal fun PayloadDocumentV5.toCurrent(): PayloadDocument = PayloadDocument(
-    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+/** A version-five document as version six. A version-five trade has no comparison buy. */
+internal fun PayloadDocumentV5.toV6(): PayloadDocumentV6 = PayloadDocumentV6(
+    schemaVersion = 6,
     exportedAt = exportedAt,
     appVersion = appVersion,
     preferences = preferences,
@@ -516,6 +554,27 @@ internal fun PayloadDocumentV5.toCurrent(): PayloadDocument = PayloadDocument(
             it.feePercent, it.fee, it.total, compareBuyId = null,
         )
     },
+)
+
+/** A version-six document as the current shape. A version-six payload has no net-worth history. */
+internal fun PayloadDocumentV6.toCurrent(): PayloadDocument = PayloadDocument(
+    schemaVersion = BackupFormat.PAYLOAD_SCHEMA_VERSION,
+    exportedAt = exportedAt,
+    appVersion = appVersion,
+    preferences = preferences,
+    goldHoldings = goldHoldings,
+    banks = banks,
+    bankAccounts = bankAccounts,
+    cashBalances = cashBalances,
+    zakatPayments = zakatPayments,
+    personalNotes = personalNotes,
+    remoteQuotes = remoteQuotes,
+    manualQuotes = manualQuotes,
+    zakatTrackingStartYear = zakatTrackingStartYear,
+    zakatYears = zakatYears,
+    investmentAccounts = investmentAccounts,
+    thndrGoldTrades = thndrGoldTrades,
+    netWorthPoints = emptyList(),
 )
 
 private fun RemoteQuotePayloadV2.toV3(): RemoteQuotePayload {
@@ -568,12 +627,27 @@ internal fun PayloadDocument.toSnapshot(): BackupSnapshot {
             zakatTrackingStartYear = zakatTrackingStartYear,
             investmentAccounts = investmentAccounts.map { it.toModel() },
             thndrGoldTrades = thndrGoldTrades.map { it.toModel() },
+            netWorthPoints = netWorthPoints.map { it.toModel() },
         )
     } catch (failure: IllegalArgumentException) {
         // A model constructor refused the value. The message could name a record, so it is dropped here.
         throw CorruptPayloadException()
     }
 }
+
+private fun NetWorthPoint.toPayload(): NetWorthPointPayload = NetWorthPointPayload(
+    kind = bucket.name,
+    bucketStart = bucketStart.text(),
+    total = total.toPlainString(),
+    recordedAt = recordedAt.text(),
+)
+
+private fun NetWorthPointPayload.toModel(): NetWorthPoint = NetWorthPoint(
+    bucket = enumByName<NetWorthBucket>(kind),
+    bucketStart = bucketStart.instant(),
+    total = decimal(total),
+    recordedAt = recordedAt.instant(),
+)
 
 private fun GoldHolding.toPayload(): GoldPayload = GoldPayload(
     id = id.value,

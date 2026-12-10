@@ -198,3 +198,16 @@ data class ZakatTrackingEntity(
     @PrimaryKey @ColumnInfo(name = "id") val id: Int,
     @ColumnInfo(name = "tracking_start_year") val trackingStartYear: Int,
 )
+
+/*
+ * Schema version 7. One row per recorded net-worth bucket. [kind] is HOUR or DAY and [bucketStart] the epoch
+ * milliseconds of the local hour or day start. The key is both columns, because the first hour of a day starts at the
+ * same instant as the day. [total] is canonical EGP text, never negative; [recordedAt] is epoch milliseconds.
+ */
+@Entity(tableName = "net_worth_points", primaryKeys = ["kind", "bucket_start"])
+data class NetWorthPointEntity(
+    @ColumnInfo(name = "kind") val kind: String,
+    @ColumnInfo(name = "bucket_start") val bucketStart: Long,
+    @ColumnInfo(name = "total") val total: String,
+    @ColumnInfo(name = "recorded_at") val recordedAt: Long,
+)

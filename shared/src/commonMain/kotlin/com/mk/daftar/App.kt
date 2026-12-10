@@ -47,6 +47,7 @@ import com.mk.daftar.core.ui.shell.LocalDesktopLayout
 import com.mk.daftar.gate.VaultGate
 import com.mk.daftar.lifecycle.InactivityMonitor
 import com.mk.daftar.platform.applyAppLanguage
+import com.mk.daftar.refresh.NetWorthRecorder
 import com.mk.daftar.refresh.ZakatTrackingRefresh
 import com.mk.daftar.shared.resources.Res
 import com.mk.daftar.shared.resources.app_name
@@ -80,6 +81,8 @@ fun App(
     LaunchedEffect(refresh) { refresh.start() }
     val zakatTracking: ZakatTrackingRefresh = koinInject()
     LaunchedEffect(zakatTracking) { zakatTracking.start() }
+    val netWorth: NetWorthRecorder = koinInject()
+    LaunchedEffect(netWorth) { netWorth.start() }
     val preferences = rememberUserPreferences()
     val mode = preferences?.themeMode ?: ThemeMode.SYSTEM
     val dark = when (mode) {

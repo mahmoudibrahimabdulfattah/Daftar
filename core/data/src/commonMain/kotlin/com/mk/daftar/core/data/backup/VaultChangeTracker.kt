@@ -21,8 +21,9 @@ import kotlinx.coroutines.flow.merge
 
 /**
  * Reports every committed change to backed-up data. Room's invalidation tracker fires after a write transaction commits,
- * for the ten record tables and the manual prices. The price cache (`remote_quotes`) is left out on purpose: a quote
- * refresh is not a change the owner made. Backed-up preferences are a separate committed read, so they are compared by
+ * for the record tables and the manual prices. The price cache (`remote_quotes`) is left out on purpose: a quote
+ * refresh is not a change the owner made. The net-worth history (`net_worth_points`) is left out too: it is written
+ * by the app every hour, and a point alone must never schedule an upload. It still travels inside the next backup. Backed-up preferences are a separate committed read, so they are compared by
  * value. Both streams are live only while a session is open.
  */
 internal class VaultChangeTracker(
@@ -52,7 +53,7 @@ internal class VaultChangeTracker(
         .drop(1)
         .map { }
 
-    private companion object {
+    internal companion object {
         val TABLES = arrayOf(
             "gold_holdings",
             "banks",
