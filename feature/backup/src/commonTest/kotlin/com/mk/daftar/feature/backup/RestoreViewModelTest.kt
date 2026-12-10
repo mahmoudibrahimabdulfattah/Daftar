@@ -17,8 +17,13 @@ import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.domain.repository.AppLanguage
 import com.mk.daftar.core.domain.repository.InactivityTimeout
 import com.mk.daftar.core.domain.repository.ThemeMode
+import com.mk.daftar.core.domain.storage.Stored
 import com.mk.daftar.core.model.Bank
 import com.mk.daftar.core.model.BankId
+import com.mk.daftar.core.model.Decimal
+import com.mk.daftar.core.model.GoldTradeKind
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.security.RecoveryKeyFormat
 import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.feature.backup.restore.RestoreDraftRegistry
@@ -47,6 +52,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 class RestoreViewModelTest {
 
@@ -150,7 +156,7 @@ class RestoreViewModelTest {
         )
     }
 
-    private fun backup(banks: Int = 1): DecodedBackup {
+    private fun backup(banks: Int = 1, thndrTrades: Int = 0): DecodedBackup {
         val created = Instant.parse("2026-10-10T09:00:00Z")
         val bank = Bank(BankId("bank-1"), "Bank", created, created)
         return DecodedBackup(
@@ -164,6 +170,21 @@ class RestoreViewModelTest {
                 personalNotes = emptyList(),
                 remoteQuotes = emptyList(),
                 manualQuotes = emptyList(),
+                thndrGoldTrades = List(thndrTrades) { index ->
+                    Stored(
+                        ThndrGoldTrade.create(
+                            id = ThndrGoldTradeId("trade-${index + 1}"),
+                            kind = GoldTradeKind.BUY,
+                            tradedOn = LocalDate(2026, 10, 1),
+                            pricePerGram = Decimal.parseCanonical("6836"),
+                            grams = Decimal.parseCanonical("1"),
+                            feePercent = Decimal.parseCanonical("1.5"),
+                            createdAt = created,
+                            updatedAt = created,
+                        ),
+                        1,
+                    )
+                },
             ),
             exportedAt = Instant.parse("2026-10-12T09:45:00Z"),
             appVersion = "1.0",
@@ -240,6 +261,13 @@ class RestoreViewModelTest {
         assertEquals(listOf("correct horse battery"), h.decryptor.passwords)
         assertEquals("", h.vm.state.value.password)
         assertEquals(3, h.vm.state.value.summary?.banks)
+    }
+
+    @Test
+    fun theReviewCountsThndrGoldTrades() = runTest(dispatcher) {
+        val h = harness(decrypt = Outcome.Success(backup(thndrTrades = 2)))
+        reviewReached(h)
+        assertEquals(2, h.vm.state.value.summary?.thndrGoldTrades)
     }
 
     @Test

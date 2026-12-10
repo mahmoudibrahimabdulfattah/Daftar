@@ -77,6 +77,7 @@ data class RestoreSummary(
     val personalNotes: Int,
     val remoteQuotes: Int,
     val manualQuotes: Int,
+    val thndrGoldTrades: Int = 0,
 )
 
 data class RestoreUiState(

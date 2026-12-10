@@ -101,6 +101,7 @@ import com.mk.daftar.feature.backup.resources.restore_review_heading_empty
 import com.mk.daftar.feature.backup.resources.restore_review_no_merge
 import com.mk.daftar.feature.backup.resources.restore_review_validated
 import com.mk.daftar.feature.backup.resources.restore_review_warning
+import com.mk.daftar.feature.backup.resources.restore_thndr_trade_count
 import com.mk.daftar.feature.backup.resources.restore_title
 import com.mk.daftar.feature.backup.resources.restore_use_password
 import com.mk.daftar.feature.backup.resources.restore_use_recovery
@@ -358,6 +359,15 @@ private fun ReviewBody(state: RestoreUiState, deviceEmpty: Boolean, onIntent: (R
             CountLine(
                 pluralStringResource(Res.plurals.restore_note_count, summary.personalNotes, summary.personalNotes),
             )
+            if (summary.thndrGoldTrades > 0) {
+                CountLine(
+                    pluralStringResource(
+                        Res.plurals.restore_thndr_trade_count,
+                        summary.thndrGoldTrades,
+                        summary.thndrGoldTrades,
+                    ),
+                )
+            }
         }
         if (deviceEmpty) {
             DaftarNotePanel(tone = DaftarNoteTone.Context) {

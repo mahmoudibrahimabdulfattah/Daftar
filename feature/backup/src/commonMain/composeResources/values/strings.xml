@@ -71,6 +71,10 @@
         <item quantity="one">1 note</item>
         <item quantity="other">%1$d notes</item>
     </plurals>
+    <plurals name="restore_thndr_trade_count">
+        <item quantity="one">1 Thndr gold trade</item>
+        <item quantity="other">%1$d Thndr gold trades</item>
+    </plurals>
     <string name="restore_pin_heading">A PIN for your restored notebook</string>
     <string name="restore_pin_new_label">New PIN · 6 or more digits</string>
     <string name="restore_pin_confirm_label">Confirm PIN</string>

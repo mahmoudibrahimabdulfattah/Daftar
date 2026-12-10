@@ -416,6 +416,7 @@ private fun DecodedBackup.summary(): RestoreSummary = RestoreSummary(
     personalNotes = snapshot.personalNotes.size,
     remoteQuotes = snapshot.remoteQuotes.size,
     manualQuotes = snapshot.manualQuotes.size,
+    thndrGoldTrades = snapshot.thndrGoldTrades.size,
 )
 
 /**
