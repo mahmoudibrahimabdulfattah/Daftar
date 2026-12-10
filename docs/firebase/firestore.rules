@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Optional encrypted cloud backups. Default deny. Owners read and write only their own control document and the
-// three fixed backup slots; the server rules bound storage without trusting a client-kept count.
+// four fixed backup slots (three manual, one automatic); the server rules bound storage without trusting a
+// client-kept count.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -14,7 +15,8 @@ service cloud.firestore {
     }
 
     function isSlot(slot) {
-      return slot in ['0', '1', '2'];
+      // '0', '1', '2' are the manual slots; 'auto' is the one automatic copy. Every slot is bounded the same way.
+      return slot in ['0', '1', '2', 'auto'];
     }
 
     function isUuid(value) {

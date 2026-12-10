@@ -201,6 +201,13 @@ data object CloudRoute : NavKey
 @Serializable
 data object CloudUploadRoute : NavKey
 
+/**
+ * Sets the backup password for automatic backup, or changes it when [changePassword] is set. Reached from the cloud
+ * screen; it needs the current PIN, so it opens only over an unlocked vault.
+ */
+@Serializable
+data class AutoBackupSetupRoute(val changePassword: Boolean = false) : NavKey
+
 /** The four top-level destinations, in display order. Each owns an independent back stack rooted at its key. */
 enum class TopLevelDestination(val route: NavKey) {
     HOME(HomeRoute),

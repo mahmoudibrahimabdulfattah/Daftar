@@ -82,7 +82,7 @@ Protect your records and backups
 
 Your records are stored encrypted on your device behind a separate Daftar PIN, with biometric unlock on supported devices. The app locks immediately when it enters the background, blocks screenshots and covers its content in recent apps.
 
-Export an encrypted .dftar file, or choose optional encrypted cloud backups with Google sign-in. Backups use a separate password of at least 12 characters, distinct from your app PIN. Encryption happens before an upload you request. There is no automatic sync, and no account is needed to use your notebook on your device.
+Export an encrypted .dftar file, or choose optional encrypted cloud backups with Google sign-in. Backups use a separate password of at least 12 characters, distinct from your app PIN. Encryption happens on your device before anything is uploaded. On Android, once you sign in with Google and set a backup password, Daftar uploads an encrypted backup automatically after your changes while you stay signed in; signing out stops it. No account is needed to use your notebook on your device.
 
 The Android app uses Firebase for crash reports, usage analytics and update checks. Your balances and notes are not added to crash reports or analytics. The privacy policy explains what data is sent.
 

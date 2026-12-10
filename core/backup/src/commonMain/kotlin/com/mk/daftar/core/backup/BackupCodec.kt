@@ -306,6 +306,7 @@ class BackupCodec(
         override suspend fun key(): Outcome<ByteArray, BackupError> =
             when (val derived = deriveKey(password, salt, profile)) {
                 is Outcome.Failure -> Outcome.Failure(derived.error)
+
                 is Outcome.Success -> try {
                     Outcome.Success(derived.data.use { it.copyOf() })
                 } finally {

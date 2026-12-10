@@ -74,6 +74,8 @@ internal class GenerationRestoreEngine(
     private val staging: StagingFactory,
     private val lockSession: suspend () -> Unit,
     private val preferencesPayload: (BackupPreferences) -> String,
+    /** Runs once the replacement has taken effect, so anything bound to the previous vault is erased. */
+    private val afterCommit: suspend () -> Unit = {},
 ) : RestoreEngine {
 
     /** One restore at a time. [commit] holds it, so no staging can overlap a replacement. */
@@ -128,6 +130,7 @@ internal class GenerationRestoreEngine(
                         is Outcome.Failure -> Outcome.Failure(RestoreFailure.RecoveryRequired)
 
                         is Outcome.Success -> if (now.data.active == target.generation) {
+                            afterCommit()
                             Outcome.Success(Unit)
                         } else {
                             eraseStaged(target.generation)
@@ -139,6 +142,7 @@ internal class GenerationRestoreEngine(
             // The replacement has taken effect. Remaining work is recorded in the pointer, so a failure here is
             // completed at the next start rather than reported as a failed restore.
             store.finishPendingWork()
+            afterCommit()
             Outcome.Success(Unit)
         }
     }

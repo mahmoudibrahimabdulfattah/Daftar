@@ -1,6 +1,7 @@
 package com.mk.daftar.core.security.di
 
 import com.mk.daftar.core.security.Aead
+import com.mk.daftar.core.security.AutoBackupCredentials
 import com.mk.daftar.core.security.LibsodiumAead
 import com.mk.daftar.core.security.LibsodiumPinKdf
 import com.mk.daftar.core.security.LibsodiumSecureRandom
@@ -25,6 +26,7 @@ internal val securityCoreModule: Module = module {
     single<SecureRandom> { LibsodiumSecureRandom() }
     single { VaultGenerations(get(), get(), get(), get(), get(), get(), get()) }
     single<VaultSecurity> { get<VaultGenerations>().security }
+    single<AutoBackupCredentials> { get<VaultGenerations>().autoBackup }
 }
 
 /**

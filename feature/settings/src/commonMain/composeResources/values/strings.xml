@@ -29,7 +29,7 @@
     <string name="settings_about_open">Open</string>
     <string name="settings_about_title">About Daftar</string>
     <string name="settings_about_body">Version ⁦%1$s⁩</string>
-    <string name="settings_footer">Records on device · no auto-sync · encrypted backup upload by choice</string>
+    <string name="settings_footer">Records encrypted on device · optional encrypted cloud backups</string>
     <string name="settings_privacy_title">Privacy policy</string>
     <string name="settings_privacy_body">How we use data</string>
     <string name="settings_unavailable">Security settings are unavailable right now.</string>
@@ -101,7 +101,7 @@
     <string name="about_source">Source</string>
     <string name="about_source_alexandria">Alexandria project</string>
     <string name="about_source_rubik">Rubik project</string>
-    <string name="about_local">Records on device · no auto-sync · encrypted backup upload by choice</string>
+    <string name="about_local">Records encrypted on device · optional encrypted cloud backups</string>
     <string name="about_delete_title">Cloud account deletion information</string>
     <string name="about_delete_body">Ways to delete your account and cloud backups</string>
     <string name="settings_cloud_title">Backups on Google</string>
@@ -148,4 +148,34 @@
     <string name="settings_restore_confirm_note">Daftar will lock, then open the restore screen.</string>
     <string name="settings_restore_save_first">Save a backup first</string>
     <string name="settings_restore_without_saving">Restore without saving</string>
+
+    <!-- Automatic backup setup -->
+    <string name="autosetup_setup_title">Automatic backup</string>
+    <string name="autosetup_change_title">Change automatic backup password</string>
+    <string name="autosetup_intro">After setup, Daftar uploads an encrypted backup about five minutes after your last saved change, or sooner when you leave the app. Uploads may use mobile data. Your device securely stores a key derived from your backup password. Keep the password: you will need it to restore on another device.</string>
+    <string name="autosetup_intro_delay">Connection, battery and usage limits may delay uploads. Sign out to stop automatic backup; uploaded copies remain.</string>
+    <string name="autosetup_existing">This account already has backups. If this is a new phone, restore one first from Settings, then set this up.</string>
+    <string name="autosetup_existing_auto">An automatic backup is already stored. Setting up here replaces it. Restore it first if you need it.</string>
+    <string name="autosetup_password_label">Backup password</string>
+    <string name="autosetup_confirm_label">Confirm backup password</string>
+    <string name="autosetup_password_hint">At least 12 characters. It need not match older manual backups.</string>
+    <string name="autosetup_password_short">Use at least 12 characters.</string>
+    <string name="autosetup_password_long">This password is too long.</string>
+    <string name="autosetup_password_invalid">This password contains characters that cannot be used.</string>
+    <string name="autosetup_confirm_mismatch">The passwords do not match.</string>
+    <string name="autosetup_password_warning">Keep this password. Without it, and without a recovery key, an automatic backup cannot be opened.</string>
+    <string name="autosetup_continue">Continue</string>
+    <string name="autosetup_replace">Replace it and continue</string>
+    <string name="autosetup_pin_heading">Confirm with your PIN</string>
+    <string name="autosetup_pin_label">Current PIN</string>
+    <string name="autosetup_working">Setting up automatic backup…</string>
+    <string name="autosetup_done_heading">Automatic backup is on</string>
+    <string name="autosetup_done_body">Your first encrypted backup is prepared now and uploads shortly. It stays on while you are signed in.</string>
+    <string name="autosetup_done">Done</string>
+    <string name="autosetup_error_throttled">Too many attempts. Try again later.</string>
+    <string name="autosetup_error_not_signed_in">Sign in again to set up automatic backup.</string>
+    <string name="autosetup_error_hardware">This device cannot protect the backup key in hardware, so automatic backup is unavailable.</string>
+    <string name="autosetup_error_memory">There is not enough memory to set this up. Close other apps and try again.</string>
+    <string name="autosetup_error_locked">The vault locked. Unlock it and try again.</string>
+    <string name="autosetup_error_failed">Automatic backup could not be set up. Nothing was changed.</string>
 </resources>

@@ -6,6 +6,7 @@ import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudDownload
 import com.mk.daftar.core.domain.cloud.CloudError
 import com.mk.daftar.core.domain.cloud.CloudSignInHandoff
+import com.mk.daftar.core.domain.cloud.UnsupportedAutomaticBackup
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -40,7 +41,7 @@ class CloudViewModelTest {
     }
 
     private fun TestScope.model(repository: FakeCloudRepository, mode: CloudMode = CloudMode.SETTINGS): CloudViewModel {
-        val viewModel = CloudViewModel(repository, mode)
+        val viewModel = CloudViewModel(repository, UnsupportedAutomaticBackup, mode)
         advanceUntilIdle()
         return viewModel
     }

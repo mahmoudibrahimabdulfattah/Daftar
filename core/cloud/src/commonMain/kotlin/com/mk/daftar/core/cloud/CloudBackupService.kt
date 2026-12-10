@@ -31,6 +31,14 @@ object CloudSlotPlanner {
     }
 }
 
+/** What an automatic upload transaction decided. */
+private sealed interface AutoDecision {
+    data class Stored(val version: CloudBackupVersion) : AutoDecision
+    data object Conflict : AutoDecision
+    data object NeedsControl : AutoDecision
+    data object Deleting : AutoDecision
+}
+
 /** What an upload transaction decided, so the caller reports exactly what the server did. */
 internal sealed interface UploadDecision {
     data class Stored(val slot: Int, val revision: Long) : UploadDecision
@@ -56,7 +64,7 @@ class CloudBackupService(private val store: CloudStore, private val random: Clou
         }.let { Outcome.Success(it) }
     }
 
-    /** Reads the account state and the three slots, without writing anything. */
+    /** Reads the account state and the four slots, without writing anything. */
     suspend fun listing(uid: String, account: CloudAccount): Outcome<CloudListing, CloudError> = guarded {
         val read = store.runTransaction(uid) { tx ->
             val control = tx.readControl()
@@ -68,9 +76,14 @@ class CloudBackupService(private val store: CloudStore, private val random: Clou
             } else {
                 (0 until CloudBackupLimits.SLOT_COUNT).map { slot -> tx.readSlot(slot)?.toVersion(slot) }
             }
-            ReadResult(state, versions)
+            val automatic = if (versions.isEmpty() || control == null || state == CloudAccountState.DELETING) {
+                null
+            } else {
+                tx.readSlot(CloudBackupLimits.AUTO_SLOT)?.toVersion(CloudBackupLimits.AUTO_SLOT)
+            }
+            ReadResult(state, versions, automatic)
         }
-        Outcome.Success(CloudListing(account, read.state, read.versions))
+        Outcome.Success(CloudListing(account, read.state, read.versions, read.automatic))
     }
 
     /** The control revision now, used to decide whether an uncertain write may be retried. */
@@ -231,11 +244,79 @@ class CloudBackupService(private val store: CloudStore, private val random: Clou
             // Resuming an interrupted deletion: the marker is already set and no backup can remain, so nothing else is read.
             // Without a control document nothing was ever uploaded, and the rules refuse slot reads.
             if (control == null || control.accountState() == CloudAccountState.DELETING) return@runTransaction
-            val slots = (0 until CloudBackupLimits.SLOT_COUNT).map { tx.readSlot(it) }
+            val slots = (0..CloudBackupLimits.AUTO_SLOT).map { tx.readSlot(it) }
             tx.writeControl(ControlRecord(DELETING, control.revision + 1))
             slots.forEachIndexed { slot, record -> if (record != null) tx.deleteSlot(slot) }
         }
         Outcome.Success(Unit)
+    }
+
+    /**
+     * Stores [ciphertext] in the automatic slot, replacing only that slot, in one transaction with the revision
+     * increment. The transaction reads the control document and the automatic slot only. It is a compare-and-set:
+     * the copy must still be [expectedBackupId] (null: no copy), unless [takeover] allows replacing whatever is there.
+     * A write is idempotent by [backupId], so an uncertain commit is reconciled by running the same transaction again
+     * before anything newer is sent: a stored copy with this id is success, and a different one is [CloudError.OTHER_WRITER].
+     */
+    suspend fun uploadAutomatic(
+        uid: String,
+        backupId: String,
+        ciphertext: ByteArray,
+        sha256: String,
+        expectedBackupId: String?,
+        takeover: Boolean,
+    ): Outcome<CloudBackupVersion, CloudError> {
+        var outcome = attemptAutomatic(uid, backupId, ciphertext, sha256, expectedBackupId, takeover)
+        if ((outcome as? Outcome.Failure)?.error == CloudError.UNKNOWN_OUTCOME) {
+            outcome = attemptAutomatic(uid, backupId, ciphertext, sha256, expectedBackupId, takeover)
+        }
+        return outcome
+    }
+
+    private suspend fun attemptAutomatic(
+        uid: String,
+        backupId: String,
+        ciphertext: ByteArray,
+        sha256: String,
+        expectedBackupId: String?,
+        takeover: Boolean,
+    ): Outcome<CloudBackupVersion, CloudError> = guarded {
+        val decision = store.runTransaction(uid) { tx ->
+            val control = tx.readControl() ?: return@runTransaction AutoDecision.NeedsControl
+            if (control.accountState() != CloudAccountState.ACTIVE) return@runTransaction AutoDecision.Deleting
+            val current = tx.readSlot(CloudBackupLimits.AUTO_SLOT)
+            if (current?.backupId == backupId) {
+                return@runTransaction AutoDecision.Stored(current.toVersion(CloudBackupLimits.AUTO_SLOT))
+            }
+            if (!takeover && current?.backupId != expectedBackupId) return@runTransaction AutoDecision.Conflict
+            tx.writeSlot(
+                CloudBackupLimits.AUTO_SLOT,
+                SlotRecord(
+                    backupId = backupId,
+                    formatVersion = CloudBackupLimits.FORMAT_VERSION.toLong(),
+                    size = ciphertext.size.toLong(),
+                    sha256 = sha256,
+                    createdAtMillis = null,
+                    ciphertext = ciphertext,
+                ),
+            )
+            tx.writeControl(ControlRecord(ACTIVE, control.revision + 1))
+            AutoDecision.Stored(
+                CloudBackupVersion(
+                    CloudBackupLimits.AUTO_SLOT,
+                    backupId,
+                    ciphertext.size,
+                    sha256,
+                    createdAtMillis = null,
+                ),
+            )
+        }
+        when (decision) {
+            is AutoDecision.Stored -> Outcome.Success(decision.version)
+            AutoDecision.Conflict -> Outcome.Failure(CloudError.OTHER_WRITER)
+            AutoDecision.NeedsControl -> Outcome.Failure(CloudError.NOT_SIGNED_IN)
+            AutoDecision.Deleting -> Outcome.Failure(CloudError.DELETING)
+        }
     }
 
     /** Random bytes for version identifiers. Returns null when the platform RNG is unavailable. */
@@ -256,7 +337,11 @@ class CloudBackupService(private val store: CloudStore, private val random: Clou
 
     private enum class DeleteDecision { DELETED, CHANGED, DELETING }
 
-    private class ReadResult(val state: CloudAccountState, val versions: List<CloudBackupVersion?>)
+    private class ReadResult(
+        val state: CloudAccountState,
+        val versions: List<CloudBackupVersion?>,
+        val automatic: CloudBackupVersion?,
+    )
 
     private companion object {
         const val UUID_BYTES = 16

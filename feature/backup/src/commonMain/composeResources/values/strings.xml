@@ -102,7 +102,7 @@
     <string name="restore_failed_choose_other">Choose another file</string>
     <string name="restore_close">Close</string>
     <string name="restore_erase_digit">Delete digit</string>
-    <string name="cloud_upload_retention">Keeps your latest three cloud backups. Uploading another replaces the oldest.</string>
+    <string name="cloud_upload_retention">Keeps your latest three manual cloud backups. A new manual backup replaces the oldest manual one.</string>
     <string name="cloud_upload_signin_intro">Sign in to upload. Restoring still requires the backup password.</string>
     <string name="cloud_upload_preparing">Preparing your backup…</string>
     <string name="cloud_upload_committing">Uploading…</string>

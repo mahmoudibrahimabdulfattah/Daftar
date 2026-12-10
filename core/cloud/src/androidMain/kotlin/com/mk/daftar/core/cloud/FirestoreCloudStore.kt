@@ -71,7 +71,7 @@ private class FirestoreCloudTransaction(private val transaction: Transaction, pr
     }
 
     override fun readSlot(slot: Int): SlotRecord? {
-        val snapshot = transaction.get(root.collection(BACKUPS).document(slot.toString()))
+        val snapshot = transaction.get(root.collection(BACKUPS).document(cloudSlotName(slot)))
         if (!snapshot.exists()) return null
         return SlotRecord(
             backupId = snapshot.getString("backupId").orEmpty(),
@@ -98,7 +98,7 @@ private class FirestoreCloudTransaction(private val transaction: Transaction, pr
     override fun writeSlot(slot: Int, record: SlotRecord) {
         val ciphertext = checkNotNull(record.ciphertext) { "A backup write needs ciphertext" }
         transaction.set(
-            root.collection(BACKUPS).document(slot.toString()),
+            root.collection(BACKUPS).document(cloudSlotName(slot)),
             mapOf<String, Any>(
                 "backupId" to record.backupId,
                 "formatVersion" to record.formatVersion,
@@ -111,7 +111,7 @@ private class FirestoreCloudTransaction(private val transaction: Transaction, pr
     }
 
     override fun deleteSlot(slot: Int) {
-        transaction.delete(root.collection(BACKUPS).document(slot.toString()))
+        transaction.delete(root.collection(BACKUPS).document(cloudSlotName(slot)))
     }
 
     private companion object {

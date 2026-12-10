@@ -14,6 +14,9 @@ import com.mk.daftar.core.backup.RestoreFilePicker
 import com.mk.daftar.core.backup.StagedCiphertext
 import com.mk.daftar.core.backup.StagedRestore
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupError
+import com.mk.daftar.core.domain.cloud.AutomaticBackupStatus
 import com.mk.daftar.core.domain.repository.AppLanguage
 import com.mk.daftar.core.domain.repository.InactivityTimeout
 import com.mk.daftar.core.domain.repository.ThemeMode
@@ -26,6 +29,7 @@ import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.security.RecoveryKeyFormat
 import com.mk.daftar.core.security.SecretBytes
+import com.mk.daftar.feature.backup.restore.MemoryStagedCiphertext
 import com.mk.daftar.feature.backup.restore.RestoreDraftRegistry
 import com.mk.daftar.feature.backup.restore.RestoreEffect
 import com.mk.daftar.feature.backup.restore.RestoreIntent
@@ -44,6 +48,8 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -132,26 +138,58 @@ class RestoreViewModelTest {
         override suspend fun discard(staged: StagedRestore) = Unit
     }
 
+    /** Records the password a restore hands to automatic backup. Anything it is given is wiped, as the real one does. */
+    private class RecordingAutomatic : AutomaticBackup {
+        val offered = mutableListOf<String>()
+        override val status: StateFlow<AutomaticBackupStatus> = MutableStateFlow(AutomaticBackupStatus())
+
+        override fun start() = Unit
+
+        override suspend fun enroll(
+            pin: ByteArray,
+            password: ByteArray,
+            replaceExisting: Boolean,
+        ): Outcome<Unit, AutomaticBackupError> = Outcome.Failure(AutomaticBackupError.UNSUPPORTED)
+
+        override suspend fun changePassword(pin: ByteArray, password: ByteArray): Outcome<Unit, AutomaticBackupError> =
+            Outcome.Failure(AutomaticBackupError.UNSUPPORTED)
+
+        override suspend fun takeOver() = Unit
+
+        override fun offerRestoredPassword(password: ByteArray) {
+            offered += password.decodeToString()
+            password.fill(0)
+        }
+
+        override fun recoveryChanged() = Unit
+
+        override suspend fun disable() = Unit
+    }
+
     private class Harness(
         decrypt: Outcome<DecodedBackup, BackupError>,
         pick: Outcome<StagedCiphertext?, BackupError>,
         decodeDispatcher: CoroutineDispatcher,
         content: ByteArray = ByteArray(64),
+        cloud: Boolean = false,
     ) {
         val file = FakeCiphertext(content)
+        private val handed: StagedCiphertext = if (cloud) MemoryStagedCiphertext(content) else file
+        val automatic = RecordingAutomatic()
         val decryptor = FakeDecryptor(decrypt)
         val engine = FakeEngine()
         val drafts = RestoreDraftRegistry()
         val vm = RestoreViewModel(
             picker = FakePicker(
                 when (pick) {
-                    is Outcome.Success -> if (pick.data != null) Outcome.Success(file) else pick
+                    is Outcome.Success -> if (pick.data != null) Outcome.Success(handed) else pick
                     is Outcome.Failure -> pick
                 },
             ),
             decryptor = decryptor,
             engine = engine,
             drafts = drafts,
+            automatic = automatic,
             decodeDispatcher = decodeDispatcher,
         )
     }
@@ -195,7 +233,8 @@ class RestoreViewModelTest {
         decrypt: Outcome<DecodedBackup, BackupError> = Outcome.Success(backup()),
         pick: Outcome<StagedCiphertext?, BackupError> = Outcome.Success(FakeCiphertext()),
         content: ByteArray = ByteArray(64),
-    ) = Harness(decrypt, pick, dispatcher, content)
+        cloud: Boolean = false,
+    ) = Harness(decrypt, pick, dispatcher, content, cloud)
 
     private fun TestScope.settle() = advanceUntilIdle()
 
@@ -652,5 +691,62 @@ class RestoreViewModelTest {
         )
         reviewReached(h)
         assertEquals(RestorePhase.Failed(RestoreProblem.InsufficientMemory), h.vm.phase())
+    }
+
+    @Test
+    fun aCloudRestoreHandsItsPasswordToAutomaticBackupOnlyAfterTheCommit() = runTest(dispatcher) {
+        val h = harness(cloud = true)
+        h.engine.commitGate = CompletableDeferred()
+        confirmationReached(h)
+        h.vm.onIntent(RestoreIntent.ConfirmReplacement)
+        settle()
+        assertEquals(RestorePhase.Committing, h.vm.phase())
+        assertTrue(h.automatic.offered.isEmpty())
+
+        h.engine.commitGate?.complete(Unit)
+        settle()
+        assertEquals(RestorePhase.Complete, h.vm.phase())
+        assertEquals(listOf("correct horse battery"), h.automatic.offered)
+    }
+
+    @Test
+    fun aRecoveryKeyRestoreNeverOffersAPassword() = runTest(dispatcher) {
+        val h = harness(cloud = true)
+        h.vm.onIntent(RestoreIntent.ChooseFile)
+        settle()
+        h.vm.onIntent(RestoreIntent.ToggleRecoveryKey)
+        h.vm.typePassword(RecoveryKeyFormat.format(ByteArray(RecoveryKeyFormat.SECRET_BYTES) { 4 }))
+        h.vm.onIntent(RestoreIntent.SubmitPassword)
+        settle()
+        h.vm.onIntent(RestoreIntent.ContinueToPin)
+        h.vm.typePin("123456")
+        h.vm.onIntent(RestoreIntent.SubmitPin)
+        h.vm.typePin("123456")
+        h.vm.onIntent(RestoreIntent.SubmitPin)
+        settle()
+        h.vm.onIntent(RestoreIntent.ConfirmReplacement)
+        settle()
+        assertEquals(RestorePhase.Complete, h.vm.phase())
+        assertTrue(h.automatic.offered.isEmpty())
+    }
+
+    @Test
+    fun aFileTheOwnerPickedNeverOffersAPassword() = runTest(dispatcher) {
+        val h = harness(cloud = false)
+        confirmationReached(h)
+        h.vm.onIntent(RestoreIntent.ConfirmReplacement)
+        settle()
+        assertEquals(RestorePhase.Complete, h.vm.phase())
+        assertTrue(h.automatic.offered.isEmpty())
+    }
+
+    @Test
+    fun aFailedCommitDropsThePasswordWithoutOfferingIt() = runTest(dispatcher) {
+        val h = harness(cloud = true)
+        h.engine.commitResult = Outcome.Failure(RestoreFailure.NotReplaced)
+        confirmationReached(h)
+        h.vm.onIntent(RestoreIntent.ConfirmReplacement)
+        settle()
+        assertTrue(h.automatic.offered.isEmpty())
     }
 }

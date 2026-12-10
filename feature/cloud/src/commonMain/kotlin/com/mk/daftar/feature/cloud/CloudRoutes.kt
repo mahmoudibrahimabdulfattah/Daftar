@@ -2,6 +2,7 @@ package com.mk.daftar.feature.cloud
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.mk.daftar.core.navigation.AutoBackupSetupRoute
 import com.mk.daftar.core.navigation.CloudUploadRoute
 import com.mk.daftar.core.navigation.LocalNavigator
 
@@ -13,6 +14,7 @@ fun CloudRouteScreen(modifier: Modifier = Modifier) {
         mode = CloudMode.SETTINGS,
         onRestore = {},
         onOpenUpload = { navigator.goTo(CloudUploadRoute) },
+        onOpenAutoSetup = { change -> navigator.goTo(AutoBackupSetupRoute(changePassword = change)) },
         onBack = { navigator.goBack() },
         modifier = modifier,
     )

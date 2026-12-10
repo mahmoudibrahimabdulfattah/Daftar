@@ -5,6 +5,7 @@ import com.mk.daftar.core.common.Outcome
 import com.mk.daftar.core.common.SystemMonotonicTime
 import com.mk.daftar.core.data.session.VaultAuthenticator
 import com.mk.daftar.core.datastore.DaftarPreferencesDataSource
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
 import com.mk.daftar.core.domain.refresh.PriceRefreshController
 import com.mk.daftar.core.domain.repository.UserPreferencesRepository
 import com.mk.daftar.core.domain.security.RecoveryKeyStatus
@@ -62,6 +63,8 @@ val platformServicesModule: Module = module {
             authenticator = get<VaultAuthenticator>(),
             session = get<VaultSession>(),
             prompter = get<BiometricPrompter>(),
+            // A new recovery key changes the container of every later automatic backup: the prepared file is rebuilt.
+            onRecoveryChanged = { get<AutomaticBackup>().recoveryChanged() },
         )
     }
     single {

@@ -3,6 +3,7 @@ package com.mk.daftar.core.data.di
 import com.mk.daftar.core.backup.BackupSnapshotSource
 import com.mk.daftar.core.backup.RestoreEngine
 import com.mk.daftar.core.data.backup.VaultBackupSnapshotReader
+import com.mk.daftar.core.data.backup.VaultChangeTracker
 import com.mk.daftar.core.data.ids.IdGenerator
 import com.mk.daftar.core.data.ids.UuidV4Generator
 import com.mk.daftar.core.data.repository.BankRecordRepository
@@ -37,12 +38,15 @@ import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.repository.TradingSettingsRepository
 import com.mk.daftar.core.domain.repository.UserPreferencesRepository
 import com.mk.daftar.core.domain.repository.ZakatYearRepository
+import com.mk.daftar.core.domain.session.VaultChangeSource
+import com.mk.daftar.core.domain.session.VaultReplacementHook
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.domain.update.UpdateSnoozeRepository
 import com.mk.daftar.core.model.InvestmentAccountId
 import com.mk.daftar.core.network.FxNetworkDataSource
 import com.mk.daftar.core.network.GoldNetworkDataSource
 import com.mk.daftar.core.security.PostCommitInstaller
+import com.mk.daftar.core.security.SessionLeases
 import com.mk.daftar.core.security.VaultGenerations
 import com.mk.daftar.core.security.VaultSecurity
 import kotlin.time.Clock
@@ -94,6 +98,10 @@ val dataModule: Module = module {
     single<FirstRunGuideRepository> { FirstRunGuideRecordRepository(get()) }
     single<UpdateSnoozeRepository> { UpdateSnoozeRecordRepository(get()) }
     single<BackupSnapshotSource> { VaultBackupSnapshotReader(get<DaftarVaultSession>().host, get()) }
+    single<VaultChangeSource> {
+        VaultChangeTracker(get<VaultSession>(), get<DaftarVaultSession>().host, get())
+    }
+    single<SessionLeases> { get<DaftarVaultSession>() }
     single<PostCommitInstaller> { RestorePreferencesInstaller(get()) }
     single<RestoreEngine> {
         val session = get<DaftarVaultSession>()
@@ -103,6 +111,8 @@ val dataModule: Module = module {
             staging = RoomStagingFactory(generations, get(), Dispatchers.IO),
             lockSession = { session.lock() },
             preferencesPayload = RestorePreferences::encode,
+            // Resolved at call time, so a build without automatic backup simply has no hook.
+            afterCommit = { getOrNull<VaultReplacementHook>()?.vaultReplaced() },
         )
     }
 }

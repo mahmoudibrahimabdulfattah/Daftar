@@ -210,6 +210,20 @@ internal class VaultSessionEngine<L : Any, DB : Any>(
         }
     }
 
+    /** Runs [block] with the open session's lease. Returns [EngineOp.Locked] without running it when nothing is open. */
+    suspend fun <T> runLeased(block: suspend (L) -> T): EngineOp<T> {
+        val session = gate.withLock { visible.value } ?: return EngineOp.Locked
+        return try {
+            val value = session.scope.async { block(session.lease) }.await()
+            if (isCurrent(session.generation)) EngineOp.Done(value) else EngineOp.Ended
+        } catch (error: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            EngineOp.Ended
+        } catch (error: Throwable) {
+            EngineOp.Failed(error)
+        }
+    }
+
     /** Observes [read] for the open session. Emits [VaultRead.Locked] or [VaultRead.Loading] otherwise. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun <T> observe(read: (DB) -> Flow<T>): Flow<VaultRead<T>> =

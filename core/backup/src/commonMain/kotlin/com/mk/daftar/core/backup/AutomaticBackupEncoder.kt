@@ -12,9 +12,19 @@ import kotlin.time.Instant
  *
  * The caller owns [AutoBackupDerivation] and closes it when the preparation ends. The encoder never keeps it.
  */
-class AutomaticBackupEncoder(private val codec: BackupCodec) {
+interface AutomaticBackupEncoder {
     /** Returns the complete file, or the reason nothing was written. */
     suspend fun encode(
+        snapshot: BackupSnapshot,
+        derivation: AutoBackupDerivation,
+        exportedAt: Instant,
+        appVersion: String,
+    ): Outcome<ByteArray, BackupError>
+}
+
+/** The production encoder: the frozen `.dftar` codec, keyed by the enrollment's cached derivation. */
+class CodecAutomaticBackupEncoder(private val codec: BackupCodec) : AutomaticBackupEncoder {
+    override suspend fun encode(
         snapshot: BackupSnapshot,
         derivation: AutoBackupDerivation,
         exportedAt: Instant,

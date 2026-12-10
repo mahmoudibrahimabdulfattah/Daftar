@@ -16,6 +16,6 @@ import org.koin.dsl.navigation3.navigation
  */
 @OptIn(KoinExperimentalAPI::class)
 val cloudFeatureModule: Module = module {
-    viewModel { params -> CloudViewModel(repository = get(), mode = params.get()) }
+    viewModel { params -> CloudViewModel(repository = get(), automatic = get(), mode = params.get()) }
     navigation<CloudRoute> { CloudRouteScreen() }
 }

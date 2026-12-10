@@ -7,6 +7,7 @@ import com.mk.daftar.core.cloud.CloudBackupService
 import com.mk.daftar.core.cloud.CloudRandom
 import com.mk.daftar.core.cloud.CloudStore
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
 import com.mk.daftar.core.domain.cloud.CloudAccountGateway
 import com.mk.daftar.core.domain.cloud.CloudBackupRepository
 import com.mk.daftar.core.security.PasswordCrypto
@@ -19,7 +20,7 @@ import org.koin.dsl.module
  * gateway and the platform store come from the platform modules, so the graph fails loudly when either is missing.
  */
 fun cloudModule(appVersion: String): Module = module {
-    includes(platformCloudModule)
+    includes(platformCloudModule(appVersion))
     single<CloudRandom> {
         val crypto: PasswordCrypto = get()
         CloudRandom { size -> (crypto.randomBytes(size) as? Outcome.Success)?.data }
@@ -33,9 +34,10 @@ fun cloudModule(appVersion: String): Module = module {
             encryptor = get<BackupEncryptor>(),
             appVersion = appVersion,
             clock = Clock.System,
+            automatic = get<AutomaticBackup>(),
         )
     }
 }
 
 /** The Firestore transport for this platform. */
-internal expect val platformCloudModule: Module
+internal expect fun platformCloudModule(appVersion: String): Module

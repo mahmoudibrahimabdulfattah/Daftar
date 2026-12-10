@@ -36,6 +36,12 @@ sealed interface AutoBackupError {
     /** The lease is not the current unlocked session. */
     data object SessionRequired : AutoBackupError
 
+    /** The PIN given for authorization is wrong. It counts toward the persistent backoff like an unlock attempt. */
+    data object WrongPin : AutoBackupError
+
+    /** PIN attempts are blocked until [retryAfter] has elapsed. */
+    data class Throttled(val retryAfter: kotlin.time.Duration) : AutoBackupError
+
     /** The Firebase UID is not a plausible UID. */
     data object InvalidUid : AutoBackupError
 
@@ -68,13 +74,15 @@ interface AutoBackupCredentials {
     /**
      * Derives a key for [password] with a fresh random salt, seals it under the dedicated key and commits the record
      * atomically, replacing any earlier enrollment. [password] is UTF-8 bytes and is wiped before this returns. Returns
-     * the enrollment ID in hex.
+     * the enrollment ID in hex. Authorization is either a session proven with the PIN, or [pin] checked here through the
+     * same attempt and backoff coordinator as unlock (a biometric session passes the PIN this way). The caller owns [pin].
      */
     suspend fun enroll(
         lease: KeyLease,
         password: ByteArray,
         uid: String,
         kdf: AutoBackupKdf,
+        pin: SecretBytes? = null,
     ): Outcome<String, AutoBackupError>
 
     /** Unseals the cached derivation for [uid] in the session of [lease]. The caller closes it when finished. */
@@ -244,9 +252,17 @@ internal class AutoBackupOperations(
         password: ByteArray,
         uid: String,
         kdf: AutoBackupKdf,
+        pin: SecretBytes?,
     ): Outcome<String, AutoBackupError> {
         try {
-            if (lease.proof != UnlockProof.Pin) return Outcome.Failure(AutoBackupError.PinRequired)
+            if (pin != null) {
+                when (val checked = session.verifyCurrentPin(pin)) {
+                    is Outcome.Failure -> return Outcome.Failure(checked.error.toAutoBackupError())
+                    is Outcome.Success -> Unit
+                }
+            } else if (lease.proof != UnlockProof.Pin) {
+                return Outcome.Failure(AutoBackupError.PinRequired)
+            }
             if (!AutoBackupRecordCodec.isValidUid(uid)) return Outcome.Failure(AutoBackupError.InvalidUid)
             val params = KdfParams(kdf.memoryKiB, kdf.passes, KdfPolicy.LANES)
             if (!KdfPolicy.allows(
@@ -378,5 +394,7 @@ internal fun SecurityError.toAutoBackupError(): AutoBackupError = when (this) {
     SecurityError.DeviceKeyUnavailable, SecurityError.UnsupportedHardware -> AutoBackupError.HardwareKeyUnavailable
     SecurityError.CorruptState -> AutoBackupError.Corrupt
     SecurityError.SessionSuperseded -> AutoBackupError.SessionRequired
+    SecurityError.AuthenticationFailed -> AutoBackupError.WrongPin
+    is SecurityError.Throttled -> AutoBackupError.Throttled(retryAfter)
     else -> AutoBackupError.Security(this)
 }

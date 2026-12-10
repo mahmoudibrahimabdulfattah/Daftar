@@ -11,6 +11,8 @@ import com.mk.daftar.core.backup.RestoreFilePicker
 import com.mk.daftar.core.backup.StagedCiphertext
 import com.mk.daftar.core.backup.StagedRestore
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
+import com.mk.daftar.core.domain.cloud.UnsupportedAutomaticBackup
 import com.mk.daftar.core.security.PinEntryBuffer
 import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.ui.mvi.MviViewModel
@@ -35,6 +37,7 @@ class RestoreViewModel(
     private val decryptor: BackupDecryptor,
     private val engine: RestoreEngine,
     private val drafts: RestoreDraftRegistry,
+    private val automatic: AutomaticBackup = UnsupportedAutomaticBackup,
     private val decodeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : MviViewModel<RestoreUiState, RestoreIntent, RestoreEffect>(RestoreUiState()) {
 
@@ -51,6 +54,12 @@ class RestoreViewModel(
 
     /** The verified staged restore, present only between the staging and the commit. */
     private var staged: StagedRestore? = null
+
+    /**
+     * The password that just opened a cloud backup, kept only until the restore commits so automatic backup can continue
+     * with it. Never kept for a file the owner picked, for a recovery key or after a failure.
+     */
+    private var restoredPassword: ByteArray? = null
 
     private var work: Job? = null
     private val unregister: () -> Unit = drafts.register { onIntent(RestoreIntent.PrivacyInvalidated) }
@@ -126,6 +135,8 @@ class RestoreViewModel(
         val file = ciphertext ?: return fail(RestoreProblem.FileUnavailable)
         val recoveryKey = currentState.password.takeIf { currentState.usingRecoveryKey }
         val password = if (recoveryKey == null) currentState.password.encodeToByteArray() else ByteArray(0)
+        val fromCloud = file is MemoryStagedCiphertext && recoveryKey == null
+        val keptPassword = if (fromCloud) password.copyOf() else null
         reduce { copy(phase = RestorePhase.Decrypting, password = "", usingRecoveryKey = false) }
         work = viewModelScope.launch {
             var standardProfile = false
@@ -142,6 +153,7 @@ class RestoreViewModel(
             } catch (cancelled: CancellationException) {
                 file.discard()
                 if (ciphertext === file) ciphertext = null
+                keptPassword?.fill(0)
                 throw cancelled
             } catch (failure: Exception) {
                 Outcome.Failure(BackupError.ResourceUnavailable)
@@ -155,10 +167,15 @@ class RestoreViewModel(
                 if (ciphertext === file) ciphertext = null
             }
             when (outcome) {
-                is Outcome.Failure -> fail(outcome.error.toProblem(standardProfile))
+                is Outcome.Failure -> {
+                    keptPassword?.fill(0)
+                    fail(outcome.error.toProblem(standardProfile))
+                }
 
                 is Outcome.Success -> {
                     val backup = outcome.data
+                    restoredPassword?.fill(0)
+                    restoredPassword = keptPassword
                     decoded = backup
                     reduce { copy(phase = RestorePhase.Review, summary = backup.summary()) }
                 }
@@ -266,7 +283,13 @@ class RestoreViewModel(
         val committed = withContext(NonCancellable) { engine.commit(restore) }
         staged = null
         when (committed) {
-            is Outcome.Success -> reduce { copy(phase = RestorePhase.Complete, summary = null) }
+            is Outcome.Success -> {
+                // The restored vault keeps backing up with the password that opened it: no second prompt.
+                restoredPassword?.let { automatic.offerRestoredPassword(it) }
+                restoredPassword = null
+                reduce { copy(phase = RestorePhase.Complete, summary = null) }
+            }
+
             is Outcome.Failure -> fail(committed.error.toProblem())
         }
     }
@@ -380,6 +403,8 @@ class RestoreViewModel(
 
     private fun fail(problem: RestoreProblem) {
         dropPin()
+        restoredPassword?.fill(0)
+        restoredPassword = null
         reduce { copy(phase = RestorePhase.Failed(problem), password = "", summary = null, pinCount = 0) }
     }
 
@@ -402,6 +427,8 @@ class RestoreViewModel(
         ciphertext = null
         decoded = null
         staged = null
+        restoredPassword?.fill(0)
+        restoredPassword = null
     }
 }
 

@@ -20,6 +20,7 @@ import com.mk.daftar.core.security.KeyLease
 import com.mk.daftar.core.security.RecoveryState
 import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.security.SecurityError
+import com.mk.daftar.core.security.SessionLeases
 import com.mk.daftar.core.security.VaultGeneration
 import com.mk.daftar.core.security.VaultGenerations
 import com.mk.daftar.core.security.VaultSecurity
@@ -75,7 +76,8 @@ class DaftarVaultSession internal constructor(
     ids: IdGenerator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     sessionDispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : VaultSession {
+) : VaultSession,
+    SessionLeases {
 
     private val engine = VaultSessionEngine<KeyLease, DaftarDatabase>(
         openDatabase = ::openDatabase,
@@ -92,6 +94,11 @@ class DaftarVaultSession internal constructor(
 
     override suspend fun lock() {
         engine.lock()
+    }
+
+    override suspend fun <T> withLease(block: suspend (KeyLease) -> T): T? = when (val op = engine.runLeased(block)) {
+        is EngineOp.Done -> op.value
+        else -> null
     }
 
     /** Runs one authentication: [attempt] unlocks or creates the vault and returns its lease, or the reason it did not. */

@@ -261,13 +261,14 @@ class VaultGenerations internal constructor(
             password: ByteArray,
             uid: String,
             kdf: AutoBackupKdf,
+            pin: SecretBytes?,
         ): Outcome<String, AutoBackupError> = when (val operations = target()) {
             is Outcome.Failure -> {
                 password.fill(0)
                 Outcome.Failure(operations.error)
             }
 
-            is Outcome.Success -> operations.data.enroll(lease, password, uid, kdf)
+            is Outcome.Success -> operations.data.enroll(lease, password, uid, kdf, pin)
         }
 
         override suspend fun unseal(lease: KeyLease, uid: String): Outcome<AutoBackupDerivation, AutoBackupError> =

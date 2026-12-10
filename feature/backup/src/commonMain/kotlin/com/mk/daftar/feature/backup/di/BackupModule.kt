@@ -32,6 +32,12 @@ val backupFeatureModule: Module = module {
     single { RestoreHandoff() }
     single { HandoffRestoreFilePicker(handoff = get(), delegate = get<RestoreFilePicker>()) }
     viewModel {
-        RestoreViewModel(picker = get<HandoffRestoreFilePicker>(), decryptor = get(), engine = get(), drafts = get())
+        RestoreViewModel(
+            picker = get<HandoffRestoreFilePicker>(),
+            decryptor = get(),
+            engine = get(),
+            drafts = get(),
+            automatic = get(),
+        )
     }
 }

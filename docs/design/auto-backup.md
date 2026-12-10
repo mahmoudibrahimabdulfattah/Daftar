@@ -338,3 +338,71 @@ Three reasons:
 1. The Arabic default includes both **دفتر** and **Daftar**, covering both brand spellings.
 2. Assets/wealth and zakat explain the product and distinguish it from generic notebook apps.
 3. Both are concise, relevant and within Play’s 30-character limit, without keyword stuffing. [Google Play metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842?hl=en-GB).
+
+## Amendments (owner decision 10 Dec 2026, design lead review)
+
+**Approve always-on Android backup and conditional passwordless recovery. Do not promise “Gmail alone always restores everything.”** Block Store supports same-phone reinstall when Google Backup is enabled and supported new-device restore flows; credentials can still be missing. [Google’s guide](https://developer.android.com/identity/block-store)
+
+Reviewed the requested sources and both branch commits. No files changed.
+**A — Amend automatic backup**
+Cloud enrollment remains optional; once enrolled, automatic backup has **no switch**. Signing out stops it. Before sign-in, disclose automatic uploads, mobile-data use and credential escrow. After sign-in, list existing backups first: offer restore before creating anything that could overwrite them. Otherwise, require one confirmed password of at least 12 characters and current-PIN authorization. Cancellation leaves setup incomplete. Existing signed-in users receive this setup prompt.
+Start immediately after credential enrollment or completed restore. Resume automatically thereafter; password entry is required again after credential loss or explicit sign-out. Preserve three manual slots plus `auto`, conflict detection, and explicit takeover between devices. Deleting `auto` must also disconnect backup to prevent recreation.
+“Always” means every committed change becomes durably pending until reflected in the latest acknowledged snapshot; snapshots coalesce changes, without preserving every intermediate state. Prepare immediately while unlocked. Upload after five quiet minutes, with a maximum five-minute debounce wait during continuous editing and a five-minute dispatch floor. Remove the 12-upload daily cutoff; retain bounded exponential retries and visible quota delays.
+Each upload currently requires at least two writes. Spark’s project-wide 20,000 writes/day, 50,000 reads/day, 1 GiB storage and 10 GiB/month egress cannot guarantee unlimited freshness. Keep the 768 KiB cap; avoid rereading all ciphertext slots. [Firestore quotas](https://firebase.google.com/docs/firestore/quotas)
+**Add WorkManager now**, using unique, network-constrained work that uploads only staged ciphertext. Without it, process death postpones transmission until reopening. Neither approach can prepare while locked, defeat force-stop, or guarantee immediate execution offline/in Doze. Preserve immediate locking; show “unlock required” when preparation was interrupted. Review merged permissions and amend AGENTS.md accordingly. [WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent)
+**B — Block Store**
+Store a versioned record containing the **32-byte Argon2id-derived backup key**, salt, actual KDF parameters, Firebase project/UID, source vault ID and enrollment ID. Use `daftar.auto.v1.<hash(project|UID|vaultId|enrollmentId)>`. Never store the password, PIN, database key or recovery private key. An additional random wrapper stored alongside its wrapped key adds no protection.
+Keep the local hardware-sealed credential and frozen v1/v2 containers. Preserve master’s newer low-memory KDF support when integrating the branch’s encoder and fail-closed recovery lookup. Add a narrowly scoped derived-key restore API.
+Require `isEndToEndEncryptionAvailable()==true` before writing with `shouldBackupToCloud=true`. False/error means password-based automatic backup continues, but no escrow secret is written. Recheck on resume/write; remove escrow when unavailable. **Release requires verified fail-closed behavior after screen-lock removal, including while Daftar is stopped.** A successful `storeBytes` confirms local storage, not completed cloud backup.
+Keep key-name plus payload ≤1,024 bytes: Google’s guide says 4 KB, but the reference says 1,024; both allow 16 entries. [API reference](https://developers.google.com/android/reference/com/google/android/gms/auth/blockstore/BlockstoreClient)
+Write after enrollment; verify local readback. On password change, PIN-authorize, generate new salt/key/enrollment, stage new escrow, then replace `auto`; retain crash-recovery state until acknowledgement and retire the old entry. Cloud escrow propagation is asynchronous: stale escrow must fall back to the password.
+Sign-out/account switch cancels work, erases local credentials/queue and calls `deleteBytes`; uploaded backups remain. Account deletion additionally atomically deletes all four slots with the deleting marker before deleting Auth. Retry cleanup failures; never promise immediate remote erasure or revocation of copied keys.
+Fresh install: authenticate Firebase, retrieve matching entries, validate UID/project and enrollment salt/KDF against the downloaded header, then authenticate/decrypt the latest automatic backup. Missing/mismatched credentials invoke password/recovery-key fallback; never silently restore an older copy as “latest.” Import into a new hardware-protected vault with a new PIN, then reseal/rebind enrollment. Never unlock an existing vault through escrow.
+Accept this **explicit AGENTS.md exception**: Google holds E2E-encrypted credential escrow under Android’s screen-lock recovery model; Firebase receives no plaintext decryption credential. Compromise of that recovery path or a restored device can expose backups. Database/OS-backup exclusions remain.
+**C — Required copy**
+Update both policy languages/date, store listing, Play Data safety rationale, `settings_footer`, `about_local`, `cloud_manual_note` and restore guidance. Disclose retention, Android-only escrow, fallback, delays, and no cross-device merging. Remove “keys never leave your device” and unconditional password-required claims.
+| English | العربية |
+|---|---|
+| Sign in and set up automatic backup | سجّل الدخول وأعدّ النسخ التلقائي |
+| Set backup password | عيّن كلمة مرور النسخ الاحتياطي |
+| Automatic backup is on while signed in | النسخ التلقائي مفعّل أثناء تسجيل الدخول |
+| Last uploaded: %1$s · Changes pending | آخر رفع: ⁦%1$s⁩ · تغييرات معلّقة |
+| Google stores an end-to-end encrypted recovery credential protected by your screen lock. Keep your backup password. | تحفظ ⁦Google⁩ بيانات استعادة مشفّرة من طرف إلى طرف ويحميها قفل الشاشة. احتفظ بكلمة مرور النسخ الاحتياطي. |
+| Quick restore unavailable. Enter your backup password. | الاستعادة السريعة غير متاحة. أدخل كلمة مرور النسخ الاحتياطي. |
+| Sign out to stop automatic backup. Uploaded copies remain. | سجّل الخروج لإيقاف النسخ التلقائي. تبقى النسخ المرفوعة. |
+**D — Acceptance**
+Run the complete existing matrix plus rules/device tests: revision tracking, deletion, upload races, quota, lock interruption, UID mismatch, rotation, stale escrow, hardware refusal and fallback.
+On real Play-distributed phones, use synthetic records: save/edit/delete, background immediately, reconnect after offline, kill/reboot/force-stop. Independently download/decrypt `auto` and compare contents/revisions—not merely timestamps. Verify Google Backup completion, then test same-phone reinstall and a reset second phone restored during setup using the old screen lock. Confirm passwordless recovery of those latest edits, new-PIN creation, and unchanged database-backup exclusions.
+
+## Built (10 Dec 2026)
+
+What shipped in the automatic backup PR, and where it differs from the text above.
+
+- Scope: Android uploads only. Desktop lists, downloads and deletes the `auto` slot (four REST slots) and uploads
+  manually. iOS is unchanged. Block Store escrow is not built; the credential sits behind `AutoBackupCredentials` so it
+  can be added later.
+- Schedule: quiet time and maximum wait are both five minutes, so the maximum wait governs. The upload is due five
+  minutes after the first pending change. The dispatch floor is also five minutes. A retry time stands alone and is not
+  stretched by the floor. A deliberate take-over skips the floor. The first backup and an unreconciled in-flight file
+  keep it.
+- Retries: 1, 5, 15 then 60 minutes, with up to 20% jitter (integer percent, because common code bans `Double`). A quota
+  refusal pauses for 24 hours. There is no daily cutoff.
+- Empty vault: a file built from a vault with no records never replaces an existing automatic copy, even after the
+  "replace" choice. It pauses as "another device".
+- Pending changes: Room invalidation of eleven tables plus the backed-up preferences. Price-cache refreshes do not count.
+  To close the window between a data commit and the persisted counter, each prepared file records a keyed digest of the
+  vault content, the acknowledged upload keeps it, and every unlock compares the vault with it. A difference with nothing
+  pending is counted as a change. The digest is keyed with the enrollment key, so it is not a bare hash of the records.
+- Seams added: `SessionLeases` (the key lease stays inside the session engine), `VaultReplacementHook` (a restore erases
+  the queue and credential), and a PIN argument on `AutoBackupCredentials.enroll` so a biometric session enrolls after a
+  PIN check that counts toward the backoff.
+- `AutomaticBackupEncoder` is an interface; `CodecAutomaticBackupEncoder` is the production implementation.
+  `keyLeaseForTests()` in `core:security` exists for tests that only pass a lease on.
+- Restore: a cloud restore opened with a password offers it to the engine after the commit. The first PIN unlock enrolls
+  with it and marks a take-over. A recovery-key restore, a picked file, a failed commit and a biometric unlock never
+  enroll. The offer is dropped after 15 minutes.
+- Manifest: WorkManager's `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` and `SystemForegroundService` are removed. The
+  merged permissions stay `INTERNET`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `ACCESS_NETWORK_STATE` and `WAKE_LOCK`.
+- Rules: `isSlot` allows `0`, `1`, `2` and `auto`, with the same size cap and revision rule. Not deployed.
+- Tests: `AutomaticBackupEngineTest`, `CloudBackupServiceAutomaticTest`, `AutomaticBackupWorkDeviceTest`,
+  `AutoBackupSetupViewModelTest`, and the hand-off cases in `RestoreViewModelTest`.

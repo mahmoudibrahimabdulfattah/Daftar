@@ -38,6 +38,9 @@ import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
+import com.mk.daftar.core.domain.cloud.AutomaticBackupActivity
+import com.mk.daftar.core.domain.cloud.AutomaticBackupSetup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupStatus
 import com.mk.daftar.core.domain.cloud.CloudAccountState
 import com.mk.daftar.core.domain.cloud.CloudBackupVersion
 import com.mk.daftar.core.domain.cloud.CloudDownload
@@ -55,6 +58,25 @@ import com.mk.daftar.feature.cloud.resources.Res
 import com.mk.daftar.feature.cloud.resources.cloud_ago_days
 import com.mk.daftar.feature.cloud.resources.cloud_ago_today
 import com.mk.daftar.feature.cloud.resources.cloud_ago_yesterday
+import com.mk.daftar.feature.cloud.resources.cloud_auto_change_password
+import com.mk.daftar.feature.cloud.resources.cloud_auto_failed
+import com.mk.daftar.feature.cloud.resources.cloud_auto_last
+import com.mk.daftar.feature.cloud.resources.cloud_auto_last_pending
+import com.mk.daftar.feature.cloud.resources.cloud_auto_needs_setup
+import com.mk.daftar.feature.cloud.resources.cloud_auto_offline
+import com.mk.daftar.feature.cloud.resources.cloud_auto_on
+import com.mk.daftar.feature.cloud.resources.cloud_auto_other_writer
+import com.mk.daftar.feature.cloud.resources.cloud_auto_oversize
+import com.mk.daftar.feature.cloud.resources.cloud_auto_preparing
+import com.mk.daftar.feature.cloud.resources.cloud_auto_quota
+import com.mk.daftar.feature.cloud.resources.cloud_auto_setup
+import com.mk.daftar.feature.cloud.resources.cloud_auto_sign_in
+import com.mk.daftar.feature.cloud.resources.cloud_auto_stop_note
+import com.mk.daftar.feature.cloud.resources.cloud_auto_tag
+import com.mk.daftar.feature.cloud.resources.cloud_auto_take_over
+import com.mk.daftar.feature.cloud.resources.cloud_auto_title
+import com.mk.daftar.feature.cloud.resources.cloud_auto_unlock
+import com.mk.daftar.feature.cloud.resources.cloud_auto_uploading
 import com.mk.daftar.feature.cloud.resources.cloud_back
 import com.mk.daftar.feature.cloud.resources.cloud_cancel
 import com.mk.daftar.feature.cloud.resources.cloud_changed
@@ -62,6 +84,7 @@ import com.mk.daftar.feature.cloud.resources.cloud_create
 import com.mk.daftar.feature.cloud.resources.cloud_date_unknown
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account
 import com.mk.daftar.feature.cloud.resources.cloud_delete_account_confirm
+import com.mk.daftar.feature.cloud.resources.cloud_delete_auto_confirm
 import com.mk.daftar.feature.cloud.resources.cloud_delete_version
 import com.mk.daftar.feature.cloud.resources.cloud_delete_version_confirm
 import com.mk.daftar.feature.cloud.resources.cloud_deleted_partial
@@ -75,6 +98,7 @@ import com.mk.daftar.feature.cloud.resources.cloud_intro
 import com.mk.daftar.feature.cloud.resources.cloud_latest
 import com.mk.daftar.feature.cloud.resources.cloud_loading
 import com.mk.daftar.feature.cloud.resources.cloud_manual_note
+import com.mk.daftar.feature.cloud.resources.cloud_manual_title
 import com.mk.daftar.feature.cloud.resources.cloud_offline
 import com.mk.daftar.feature.cloud.resources.cloud_quota
 import com.mk.daftar.feature.cloud.resources.cloud_reauth
@@ -82,6 +106,7 @@ import com.mk.daftar.feature.cloud.resources.cloud_recovery_note
 import com.mk.daftar.feature.cloud.resources.cloud_refresh
 import com.mk.daftar.feature.cloud.resources.cloud_retention
 import com.mk.daftar.feature.cloud.resources.cloud_sign_in_apple
+import com.mk.daftar.feature.cloud.resources.cloud_sign_in_auto
 import com.mk.daftar.feature.cloud.resources.cloud_sign_in_google
 import com.mk.daftar.feature.cloud.resources.cloud_sign_out
 import com.mk.daftar.feature.cloud.resources.cloud_signed_out_note
@@ -91,7 +116,6 @@ import com.mk.daftar.feature.cloud.resources.cloud_unavailable
 import com.mk.daftar.feature.cloud.resources.cloud_unknown_outcome
 import com.mk.daftar.feature.cloud.resources.cloud_unverified
 import com.mk.daftar.feature.cloud.resources.cloud_version_size
-import com.mk.daftar.feature.cloud.resources.cloud_version_title
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_account
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_browser_failed
 import com.mk.daftar.feature.cloud.resources.desktop_cloud_browser_intro
@@ -120,6 +144,7 @@ fun CloudScreen(
     onOpenUpload: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAutoSetup: (changePassword: Boolean) -> Unit = {},
 ) {
     val viewModel: CloudViewModel = koinViewModel(parameters = { parametersOf(mode) })
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -128,6 +153,7 @@ fun CloudScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             CloudEffect.OpenUpload -> onOpenUpload()
+            is CloudEffect.OpenAutoSetup -> onOpenAutoSetup(effect.changePassword)
             is CloudEffect.RestoreReady -> onRestore(effect.download)
         }
     }
@@ -221,6 +247,10 @@ private fun SignedOutBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) 
                 stringResource(
                     if (state.provider == CloudProvider.APPLE) {
                         Res.string.cloud_sign_in_apple
+                    } else if (state.auto.setup != AutomaticBackupSetup.UNSUPPORTED &&
+                        state.mode == CloudMode.SETTINGS
+                    ) {
+                        Res.string.cloud_sign_in_auto
                     } else {
                         Res.string.cloud_sign_in_google
                     },
@@ -241,6 +271,7 @@ private fun EmptyBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
         )
         if (state.confirmAccountDelete) AccountConfirmation(onIntent)
         if (state.canUpload) {
+            AutoBackupSection(state, onIntent)
             IntroText(stringResource(Res.string.cloud_retention))
             IntroText(stringResource(Res.string.cloud_manual_note))
             PrimaryButton(
@@ -261,6 +292,7 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
         state.pendingVersion?.let { version -> VersionConfirmation(version, onIntent) }
         if (state.confirmAccountDelete) AccountConfirmation(onIntent)
         if (state.canUpload) {
+            AutoBackupSection(state, onIntent)
             IntroText(stringResource(Res.string.cloud_retention))
             IntroText(stringResource(Res.string.cloud_manual_note))
         }
@@ -272,7 +304,7 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
                 RecoveryVersionRow(row = row, enabled = state.busy == null, onIntent = onIntent)
             }
         } else {
-            state.versions.forEach { version ->
+            state.versions.sortedByDescending { it.createdAtMillis ?: Long.MIN_VALUE }.forEach { version ->
                 VersionRow(version = version, state = state, onIntent = onIntent)
             }
         }
@@ -293,7 +325,7 @@ private fun VersionsBody(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
 private fun VersionRow(version: CloudBackupVersion, state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
     val kibibytes = ((version.size + KIBIBYTE - 1) / KIBIBYTE).toString()
     DaftarSettingRow(
-        title = stringResource(Res.string.cloud_version_title, version.slot + 1),
+        title = versionTitle(version),
         subtitle = stringResource(Res.string.cloud_version_size, kibibytes),
         trailing = DaftarSettingTrailing.Link(
             text = stringResource(Res.string.cloud_delete_version),
@@ -331,6 +363,7 @@ private fun RecoveryVersionRow(row: RecoveryVersion, enabled: Boolean, onIntent:
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (row.latest) DaftarStatusTag(label = stringResource(Res.string.cloud_latest))
+                    if (row.version.isAutomatic) DaftarStatusTag(label = stringResource(Res.string.cloud_auto_tag))
                 }
                 if (created != null) {
                     Text(text = agoText(daysAgo(created, now)), style = typography.rowSubtitle, color = colors.muted)
@@ -342,6 +375,96 @@ private fun RecoveryVersionRow(row: RecoveryVersion, enabled: Boolean, onIntent:
         }
         HorizontalDivider(color = colors.line, thickness = 1.dp)
     }
+}
+
+@Composable
+private fun versionTitle(version: CloudBackupVersion): String = if (version.isAutomatic) {
+    stringResource(Res.string.cloud_auto_title)
+} else {
+    stringResource(Res.string.cloud_manual_title, version.slot + 1)
+}
+
+/**
+ * The automatic backup block: what it is doing now, when it last uploaded, how to set it up or change its password,
+ * and how it is stopped. Nothing here carries a balance or a record.
+ */
+@Composable
+private fun AutoBackupSection(state: CloudUiState, onIntent: (CloudIntent) -> Unit) {
+    if (!state.autoOffered) return
+    val auto = state.auto
+    Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
+        when (auto.setup) {
+            AutomaticBackupSetup.NEEDS_SETUP -> {
+                DaftarNotePanel(tone = DaftarNoteTone.Context) {
+                    Text(
+                        text = stringResource(Res.string.cloud_auto_needs_setup),
+                        style = DaftarTheme.typography.supportingBody,
+                        color = DaftarTheme.colors.ink,
+                    )
+                }
+                PrimaryButton(
+                    onClick = { onIntent(CloudIntent.OpenAutoSetup(changePassword = false)) },
+                    fullWidth = true,
+                    enabled = state.busy == null,
+                ) {
+                    Text(stringResource(Res.string.cloud_auto_setup))
+                }
+            }
+
+            AutomaticBackupSetup.ENROLLED -> {
+                Text(
+                    text = stringResource(Res.string.cloud_auto_on),
+                    style = DaftarTheme.typography.sectionHeading,
+                    color = DaftarTheme.colors.ink,
+                    modifier = Modifier.semantics { heading() },
+                )
+                autoStatusLine(auto)?.let { IntroText(it) }
+                if (auto.activity == AutomaticBackupActivity.OTHER_WRITER) {
+                    OutlineButton(
+                        onClick = { onIntent(CloudIntent.TakeOver) },
+                        fullWidth = true,
+                        enabled = state.busy == null,
+                    ) {
+                        Text(stringResource(Res.string.cloud_auto_take_over))
+                    }
+                }
+                OutlineButton(
+                    onClick = { onIntent(CloudIntent.OpenAutoSetup(changePassword = true)) },
+                    fullWidth = true,
+                    enabled = state.busy == null,
+                ) {
+                    Text(stringResource(Res.string.cloud_auto_change_password))
+                }
+                IntroText(stringResource(Res.string.cloud_auto_stop_note))
+            }
+
+            AutomaticBackupSetup.SIGNED_OUT, AutomaticBackupSetup.UNSUPPORTED -> Unit
+        }
+    }
+}
+
+/** The one-line status: what the uploader waits for, then the last upload and pending changes. Null when idle and clean. */
+@Composable
+private fun autoStatusLine(auto: AutomaticBackupStatus): String? {
+    val last = auto.lastUploadedAtMillis?.let { stampText(it) }
+    val activity = when (auto.activity) {
+        AutomaticBackupActivity.PREPARING -> stringResource(Res.string.cloud_auto_preparing)
+        AutomaticBackupActivity.UPLOADING -> stringResource(Res.string.cloud_auto_uploading)
+        AutomaticBackupActivity.WAITING_FOR_CONNECTION -> stringResource(Res.string.cloud_auto_offline)
+        AutomaticBackupActivity.UNLOCK_REQUIRED -> stringResource(Res.string.cloud_auto_unlock)
+        AutomaticBackupActivity.QUOTA_DELAY -> stringResource(Res.string.cloud_auto_quota)
+        AutomaticBackupActivity.OTHER_WRITER -> stringResource(Res.string.cloud_auto_other_writer)
+        AutomaticBackupActivity.OVERSIZE -> stringResource(Res.string.cloud_auto_oversize)
+        AutomaticBackupActivity.SIGN_IN_REQUIRED -> stringResource(Res.string.cloud_auto_sign_in)
+        AutomaticBackupActivity.FAILED -> stringResource(Res.string.cloud_auto_failed)
+        AutomaticBackupActivity.IDLE -> null
+    }
+    val lastLine = when {
+        last == null -> null
+        auto.changesPending -> stringResource(Res.string.cloud_auto_last_pending, last)
+        else -> stringResource(Res.string.cloud_auto_last, last)
+    }
+    return listOfNotNull(activity, lastLine).takeIf { it.isNotEmpty() }?.joinToString("\n")
 }
 
 @Composable
@@ -371,8 +494,10 @@ private fun VersionConfirmation(version: CloudBackupVersion, onIntent: (CloudInt
         )
     }
     DaftarConfirmationContent(
-        title = stringResource(Res.string.cloud_version_title, version.slot + 1),
-        message = stringResource(Res.string.cloud_delete_version_confirm),
+        title = versionTitle(version),
+        message = stringResource(
+            if (version.isAutomatic) Res.string.cloud_delete_auto_confirm else Res.string.cloud_delete_version_confirm,
+        ),
         primaryLabel = stringResource(Res.string.cloud_cancel),
         onPrimaryClick = { onIntent(CloudIntent.DismissConfirmation) },
         destructiveLabel = stringResource(Res.string.cloud_delete_version),
@@ -590,6 +715,7 @@ private fun problemMessage(error: CloudError): org.jetbrains.compose.resources.S
     CloudError.UNVERIFIED -> Res.string.cloud_unverified
     CloudError.REAUTH_REQUIRED -> Res.string.cloud_reauth
     CloudError.UNAVAILABLE -> Res.string.cloud_unavailable
+    CloudError.OTHER_WRITER -> Res.string.cloud_auto_other_writer
     CloudError.NOT_SIGNED_IN, CloudError.OVERSIZE, CloudError.DELETING, CloudError.FAILED -> Res.string.cloud_failed
     CloudError.TIMED_OUT -> Res.string.desktop_cloud_timeout
     CloudError.BROWSER_UNAVAILABLE -> Res.string.desktop_cloud_browser_failed

@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 class FakeCloudStore : CloudStore {
     var control: ControlRecord? = null
-    val slots: Array<SlotRecord?> = arrayOfNulls(3)
+    val slots: Array<SlotRecord?> = arrayOfNulls(4)
     var serverClock: Long = 1_000
     var writeCount: Int = 0
     var transactionCount: Int = 0

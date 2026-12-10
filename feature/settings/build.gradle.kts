@@ -18,6 +18,7 @@ kotlin {
         commonMain.dependencies {
             // PIN buffers and security outcomes cross the gateway. The feature never reaches core:data.
             implementation(projects.core.security)
+            implementation(projects.core.backup)
             implementation(projects.core.common)
             implementation(projects.core.navigation)
             implementation(projects.core.domain)

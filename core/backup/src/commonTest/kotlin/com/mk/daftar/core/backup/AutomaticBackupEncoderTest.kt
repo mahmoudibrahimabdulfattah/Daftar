@@ -43,7 +43,7 @@ class AutomaticBackupEncoderTest {
 
     private suspend fun automatic(codec: BackupCodec, derivation: AutoBackupDerivation): ByteArray =
         assertIs<Outcome.Success<ByteArray>>(
-            AutomaticBackupEncoder(codec).encode(
+            CodecAutomaticBackupEncoder(codec).encode(
                 BackupFixtures.snapshot(),
                 derivation,
                 BackupFixtures.exportedAt,
@@ -144,7 +144,7 @@ class AutomaticBackupEncoderTest {
         assertEquals(
             BackupError.ResourceUnavailable,
             assertIs<Outcome.Failure<BackupError>>(
-                AutomaticBackupEncoder(
+                CodecAutomaticBackupEncoder(
                     failing,
                 ).encode(BackupFixtures.snapshot(), derivation(), BackupFixtures.exportedAt, "1.0"),
             ).error,
@@ -161,7 +161,7 @@ class AutomaticBackupEncoderTest {
         assertEquals(
             BackupError.ResourceUnavailable,
             assertIs<Outcome.Failure<BackupError>>(
-                AutomaticBackupEncoder(
+                CodecAutomaticBackupEncoder(
                     BackupCodec(crypto),
                 ).encode(BackupFixtures.snapshot(), wrongParameters, BackupFixtures.exportedAt, "1.0"),
             ).error,
@@ -171,7 +171,7 @@ class AutomaticBackupEncoderTest {
         assertEquals(
             BackupError.ResourceUnavailable,
             assertIs<Outcome.Failure<BackupError>>(
-                AutomaticBackupEncoder(
+                CodecAutomaticBackupEncoder(
                     BackupCodec(crypto),
                 ).encode(BackupFixtures.snapshot(), closed, BackupFixtures.exportedAt, "1.0"),
             ).error,

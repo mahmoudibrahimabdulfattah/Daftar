@@ -26,7 +26,7 @@ class SlotRecord(
 interface CloudTransaction {
     fun readControl(): ControlRecord?
 
-    /** Reads slot [slot], which is 0, 1 or 2. */
+    /** Reads slot [slot]: 0, 1 or 2 manual, or [com.mk.daftar.core.domain.cloud.CloudBackupLimits.AUTO_SLOT]. */
     fun readSlot(slot: Int): SlotRecord?
 
     fun writeControl(record: ControlRecord)
@@ -54,6 +54,11 @@ enum class CloudStoreFailure {
     /** The commit reached the server or timed out, so it may or may not have been applied. */
     UNKNOWN_OUTCOME,
 }
+
+/** The document id of [slot]: the digit of a manual slot, or `auto` for the automatic copy. */
+fun cloudSlotName(slot: Int): String = if (slot == CLOUD_AUTO_SLOT) "auto" else slot.toString()
+
+private const val CLOUD_AUTO_SLOT = 3
 
 class CloudStoreException(val failure: CloudStoreFailure) : RuntimeException(failure.name)
 
