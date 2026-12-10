@@ -381,8 +381,8 @@ What shipped in the automatic backup PR, and where it differs from the text abov
 - Scope: Android uploads only. Desktop lists, downloads and deletes the `auto` slot (four REST slots) and uploads
   manually. iOS is unchanged. Block Store escrow is not built; the credential sits behind `AutoBackupCredentials` so it
   can be added later.
-- Schedule: quiet time and maximum wait are both five minutes, so the maximum wait governs. The upload is due five
-  minutes after the first pending change. The dispatch floor is also five minutes. A retry time stands alone and is not
+- Schedule (owner decision, 11 Dec 2026: uploads follow a change within seconds): quiet time 3 seconds, maximum wait
+  10 seconds after the first pending change, dispatch floor 15 seconds. A retry time stands alone and is not
   stretched by the floor. A deliberate take-over skips the floor. The first backup and an unreconciled in-flight file
   keep it.
 - Retries: 1, 5, 15 then 60 minutes, with up to 20% jitter (integer percent, because common code bans `Double`). A quota

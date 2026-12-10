@@ -54,8 +54,9 @@ backups.
 ## Spark limits and manual cleanup
 
 - Free quotas are shared by the project: 1 GiB stored, 50,000 reads, 20,000 writes and 20,000 deletes per day.
-  Four maximum-size versions use 3 MiB per user before overhead. Automatic backup writes at most one document per
-  five minutes of changes, so a busy day stays far below the write quota for a single user.
+  Four maximum-size versions use 3 MiB per user before overhead. Automatic backup uploads within seconds of a change: a
+  3-second quiet time folds bursts of saves, and uploads are at least 15 seconds apart, so even an hour of continuous
+  editing stays under 250 writes for a single user.
 - There is no automatic cleanup after an app is abandoned, after the Firebase account is deleted externally, or after
   account loss. Manual procedure: block the UID in Authentication, delete its four documents under `backups` (`0`, `1`, `2`, `auto`), then
   delete the Authentication user. Do not promise immediate erasure from provider-internal retention.

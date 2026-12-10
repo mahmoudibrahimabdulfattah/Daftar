@@ -135,7 +135,7 @@
     <!-- Automatic backup setup -->
     <string name="autosetup_setup_title">Automatic backup</string>
     <string name="autosetup_change_title">Change automatic backup password</string>
-    <string name="autosetup_intro">After setup, Daftar uploads an encrypted backup about five minutes after your last saved change, or sooner when you leave the app. Uploads may use mobile data. Your device securely stores a key derived from your backup password. Keep the password: you will need it to restore on another device.</string>
+    <string name="autosetup_intro">After setup, Daftar uploads an encrypted backup within seconds of every saved change. Uploads may use mobile data. Your device securely stores a key derived from your backup password. Keep the password: you will need it to restore on another device.</string>
     <string name="autosetup_intro_delay">Connection, battery and usage limits may delay uploads. Sign out to stop automatic backup; uploaded copies remain.</string>
     <string name="autosetup_existing">This account already has backups. If this is a new phone, restore one first from Settings, then set this up.</string>
     <string name="autosetup_existing_auto">An automatic backup is already stored. Setting up here replaces it. Restore it first if you need it.</string>
