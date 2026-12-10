@@ -78,9 +78,9 @@
     <string name="restore_pin_mismatch">The PINs do not match. Enter the new PIN again.</string>
     <string name="restore_pin_continue">Continue</string>
     <string name="restore_pin_confirm">Confirm</string>
-    <string name="restore_confirm_heading">Replace Daftar data?</string>
+    <string name="restore_confirm_heading">Replace this device’s data?</string>
     <string name="restore_confirm_body">All current data will be replaced. Export a copy first if you want to keep it.</string>
-    <string name="restore_confirm_action">Confirm replace &amp; restore</string>
+    <string name="restore_confirm_action">Replace data and restore backup</string>
     <string name="restore_preparing_heading">Preparing the restore</string>
     <string name="restore_preparing_message">A new encrypted database is written and verified before anything is replaced.</string>
     <string name="restore_committing_heading">Restoring</string>
@@ -127,4 +127,5 @@
     <string name="restore_review_heading_empty">We found your data</string>
     <string name="restore_empty_note">This phone is empty, so nothing will be deleted.</string>
     <string name="restore_confirm_action_empty">Restore data</string>
+    <string name="restore_confirm_body_dated">The backup dated %1$s will replace Daftar’s data on this device. Any local data missing from the backup will be lost.</string>
 </resources>

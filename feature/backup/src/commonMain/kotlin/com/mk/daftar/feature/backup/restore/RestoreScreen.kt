@@ -65,6 +65,7 @@ import com.mk.daftar.feature.backup.resources.restore_complete_message
 import com.mk.daftar.feature.backup.resources.restore_confirm_action
 import com.mk.daftar.feature.backup.resources.restore_confirm_action_empty
 import com.mk.daftar.feature.backup.resources.restore_confirm_body
+import com.mk.daftar.feature.backup.resources.restore_confirm_body_dated
 import com.mk.daftar.feature.backup.resources.restore_confirm_heading
 import com.mk.daftar.feature.backup.resources.restore_decrypting_message
 import com.mk.daftar.feature.backup.resources.restore_empty_note
@@ -194,9 +195,16 @@ fun RestoreContent(
                                     Res.string.restore_confirm_heading
                                 },
                             ),
-                            message = stringResource(
-                                if (deviceEmpty) Res.string.restore_empty_note else Res.string.restore_confirm_body,
-                            ),
+                            message = when {
+                                deviceEmpty -> stringResource(Res.string.restore_empty_note)
+
+                                state.summary != null -> stringResource(
+                                    Res.string.restore_confirm_body_dated,
+                                    state.summary.exportedAt.localDateText(),
+                                )
+
+                                else -> stringResource(Res.string.restore_confirm_body)
+                            },
                             primaryLabel = stringResource(Res.string.restore_cancel),
                             onPrimaryClick = { onIntent(RestoreIntent.CancelReplacement) },
                             destructiveLabel = stringResource(

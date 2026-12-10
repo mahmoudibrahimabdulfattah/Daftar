@@ -379,8 +379,14 @@ class AuthViewModel(
      */
     private fun biometricUnlock() {
         val state = currentState
-        if (state.phase != AuthPhase.Unlock || state.busy != null || !state.biometricReady) return
+        val fromRecovery = state.phase == AuthPhase.Recovery
+        if ((state.phase != AuthPhase.Unlock && !fromRecovery) || state.busy != null || !state.biometricReady) return
         if (state.retrySeconds != null || work?.isActive == true) return
+        // The forgotten-PIN card: the prompt runs over the lock screen, so a cancel lands on the PIN, not on recovery.
+        if (fromRecovery) {
+            entry.clear()
+            reduce { copy(phase = AuthPhase.Unlock, enteredCount = 0, error = null) }
+        }
         promptBiometrics(consumesAutomaticAttempt = false)
     }
 

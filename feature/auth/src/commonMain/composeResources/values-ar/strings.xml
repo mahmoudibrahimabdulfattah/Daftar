@@ -30,10 +30,9 @@
     <string name="auth_biometric_not_enrolled">أكمل بالرمز وفعّلها لاحقًا.</string>
     <string name="auth_busy_enrolling">جارٍ تفعيل البصمة…</string>
     <string name="auth_recovery_heading">افتح بياناتك من جديد</string>
-    <string name="auth_recovery_body">لا نستطيع معرفة رمزك، لكن يمكنك الرجوع إلى بياناتك بإحدى هذه الطرق.</string>
-    <string name="auth_recovery_backup_warning">بدون أيٍّ منها لا يمكن فتح البيانات. لا نحذف شيئًا تلقائيًا.</string>
-    <string name="auth_try_pin_again">المحاولة بالرمز مرة أخرى</string>
-    <string name="auth_restore_backup">استعادة من نسخة احتياطية</string>
+    <string name="auth_recovery_body">نسيت رمز الدخول؟ اختر طريقة للعودة إلى بياناتك.</string>
+    <string name="auth_recovery_backup_warning">بدون رمز الدخول أو إحدى هذه الطرق، لا يمكن فتح البيانات. لا نحذف شيئًا تلقائيًا.</string>
+    <string name="auth_try_pin_again">حاول برمز الدخول مرة أخرى</string>
     <string name="auth_unavailable_heading">تعذّر فتح دفتر</string>
     <string name="auth_unavailable_hardware">هذا الجهاز لا يدعم الحماية المطلوبة.</string>
     <string name="auth_unavailable_key">مفتاح الحماية على هذا الجهاز غير متاح.</string>
@@ -65,7 +64,7 @@
     <string name="p25_pin_biometric_unavailable">البصمة غير متاحة الآن. استخدم رمز دفتر.</string>
     <string name="p25_pin_biometric_locked">البصمة متوقفة مؤقتًا. استخدم رمز دفتر.</string>
     <string name="p25_pin_biometric_disabled">افتح دفتر بالرمز، ثم فعّل البصمة من الإعدادات.</string>
-    <string name="auth_recovery_use_key">مفتاح الاسترداد</string>
+    <string name="auth_recovery_use_key">استخدم مفتاح الاسترداد</string>
     <string name="auth_recovery_key_heading">أدخل مفتاح الاسترداد</string>
     <string name="auth_recovery_key_body">اكتب المفتاح المكوّن من ⁦32⁩ حرفًا ورقمًا كما حفظته. لا تهم الشُرَط ولا حالة الحروف.</string>
     <string name="auth_recovery_key_label">مفتاح الاسترداد</string>
@@ -82,9 +81,8 @@
     <string name="auth_memory_unlock">ما زالت خزنتك مقفلة. لم تتغير بياناتك.</string>
     <string name="auth_memory_try_again">إعادة المحاولة</string>
     <string name="auth_memory_cancel">إلغاء</string>
-    <string name="auth_recovery_use_key_body">تبقى بياناتك كما هي وتختار رمزًا جديدًا.</string>
-    <string name="auth_recovery_restore_body">من Google أو ملف، بكلمة مرور النسخة. تعود بياناتك حتى تاريخ النسخة.</string>
-    <string name="auth_recovery_biometric_note">يمكنك الفتح بالبصمة إذا كانت مفعّلة. تغيير رمز الدخول يتطلب الرمز الحالي.</string>
+    <string name="auth_recovery_use_key_body">أدخل مفتاحك المكوّن من ⁦32⁩ خانة لاختيار رمز دخول جديد. تبقى بياناتك كما هي.</string>
+    <string name="auth_recovery_biometric_note">يمكنك فتح بياناتك بالبصمة. تغيير رمز الدخول يتطلب الرمز الحالي.</string>
     <string name="auth_welcome_heading">أهلًا بك في «دفتر»</string>
     <string name="auth_welcome_body">دفتر خاص لثروتك: الذهب والحسابات والنقد، مشفّر على هذا الجهاز وحده.</string>
     <string name="auth_welcome_question">هل استخدمت «دفتر» من قبل؟</string>
@@ -101,4 +99,11 @@
     <string name="auth_source_file_title">ملف محفوظ</string>
     <string name="auth_source_file_body">ملف نسخة احتياطية ينتهي اسمه بـ ⁦.dftar⁩، على الهاتف أو Drive أو البريد.</string>
     <string name="auth_source_note">ستحتاج كلمة مرور النسخة التي اخترتها عند إنشائها. هي ليست رمز فتح التطبيق.</string>
+    <string name="auth_recovery_biometric_title">افتح «دفتر» بالبصمة</string>
+    <string name="auth_recovery_google_title">استعد نسخة من حساب Google</string>
+    <string name="auth_recovery_google_body">ابحث عن نسخة محفوظة في حسابك. تحتاج كلمة مرور النسخة، وهي غير رمز الدخول. ستحلّ النسخة محلّ بيانات هذا الجهاز كما كانت في تاريخها.</string>
+    <string name="auth_recovery_file_title">استعد نسخة من ملف</string>
+    <string name="auth_recovery_file_body">اختر ملف ⁦.dftar⁩ وأدخل كلمة مرور النسخة، وهي غير رمز الدخول. ستحلّ النسخة محلّ بيانات هذا الجهاز كما كانت في تاريخها.</string>
+    <string name="auth_recovery_google_note">تسجيل الدخول إلى Google وحده لا يفتح بياناتك ولا يغيّر رمز الدخول.</string>
+    <string name="auth_recovery_key_hint">يمكنك استخدام مفتاح الاسترداد بدل كلمة مرور النسخة إذا كانت النسخة تدعمه.</string>
 </resources>

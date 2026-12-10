@@ -204,7 +204,7 @@ sealed interface AuthIntent : UiIntent {
     /** "Not now" on the offer: creates a PIN-only vault. */
     data object SkipBiometrics : AuthIntent
 
-    /** The biometric key on the lock screen, tapped explicitly. */
+    /** The biometric key on the lock screen or the forgotten-PIN card, tapped explicitly. */
     data object BiometricUnlock : AuthIntent
 
     /** Forgot PIN? */

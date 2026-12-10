@@ -102,9 +102,9 @@
     <string name="restore_pin_mismatch">الرمزان غير متطابقين. أعد إدخال الرمز الجديد.</string>
     <string name="restore_pin_continue">متابعة</string>
     <string name="restore_pin_confirm">تأكيد</string>
-    <string name="restore_confirm_heading">استبدال بيانات دفتر؟</string>
+    <string name="restore_confirm_heading">استبدال بيانات هذا الجهاز؟</string>
     <string name="restore_confirm_body">ستُستبدل البيانات الحالية بالكامل. صدّر نسخة منها أولًا إذا أردت الاحتفاظ بها.</string>
-    <string name="restore_confirm_action">تأكيد الاستبدال والاستعادة</string>
+    <string name="restore_confirm_action">استبدل البيانات واستعد النسخة</string>
     <string name="restore_preparing_heading">تجهيز الاستعادة</string>
     <string name="restore_preparing_message">تُكتب قاعدة جديدة مشفّرة ثم يُتحقق منها قبل أي استبدال.</string>
     <string name="restore_committing_heading">جارٍ الاستعادة</string>
@@ -151,4 +151,5 @@
     <string name="restore_review_heading_empty">وجدنا بياناتك</string>
     <string name="restore_empty_note">هذا الهاتف فارغ، فلن يُحذف أي شيء.</string>
     <string name="restore_confirm_action_empty">استعادة البيانات</string>
+    <string name="restore_confirm_body_dated">ستحلّ نسخة بتاريخ ⁦%1$s⁩ محلّ بيانات «دفتر» على هذا الجهاز. ستفقد أي بيانات محلية غير موجودة في النسخة.</string>
 </resources>
