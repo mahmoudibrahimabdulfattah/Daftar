@@ -5,6 +5,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.FirebaseApp
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
 import com.mk.daftar.core.security.androidSecurityConfigurationModule
 import com.mk.daftar.di.initKoin
 import com.mk.daftar.lifecycle.VaultLifecycleCoordinator
@@ -34,6 +35,8 @@ class DaftarApplication : Application() {
         // Cloud backups are optional: App Check is installed only when Firebase is configured in this build.
         if (FirebaseApp.getApps(this).isNotEmpty()) installCloudAppCheck()
         vaultLifecycle.start()
+        // Always-on automatic backup: watches changes, the vault session and the account for the life of the process.
+        GlobalContext.get().get<AutomaticBackup>().start()
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_STOP) vaultLifecycle.processStopped()

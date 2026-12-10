@@ -2,8 +2,8 @@
 
 Scope: Android and desktop (macOS, Windows), Google sign-in, Firebase Auth and Firestore on the Spark plan. Android
 release builds also use Crashlytics, Google Analytics (screen names only, no advertising ID) and Remote Config (update
-prompts). No Storage, Functions or billing account. Backups are the encrypted `.dftar` file, stored as raw bytes in three fixed
-slots per user. Firebase never sees a backup password, vault PIN, database key or decrypted content.
+prompts). No Storage, Functions or billing account. Backups are the encrypted `.dftar` file, stored as raw bytes in four fixed
+slots per user: three manual and one automatic. Firebase never sees a backup password, vault PIN, database key or decrypted content.
 
 ## Values the code expects
 
@@ -19,7 +19,8 @@ slots per user. Firebase never sees a backup password, vault PIN, database key o
   same rules. Without the file desktop builds report cloud backups as unavailable.
 - Firestore: one default database, Standard edition, production (locked) mode. Choose the region deliberately.
 - Firestore document layout: `users/{uid}` (`schemaVersion`, `state`, `revision`, `updatedAt`) and
-  `users/{uid}/backups/{slot}` with `slot` in `0`, `1`, `2`.
+  `users/{uid}/backups/{slot}` with `slot` in `0`, `1`, `2` (manual) and `auto` (the automatic copy,
+  written by the Android app after the owner sets a backup password; the same 768 KiB cap and revision rule apply).
 
 ## Deploy rules and index exemptions
 
@@ -40,7 +41,7 @@ the policy with every change, keep it in step with [`../store/play-console.md`](
 
     firebase emulators:exec --only firestore "npm --prefix tests test"
 
-The tests cover cross-UID access, the fourth slot, nested documents, invalid types and lengths, digest format, the
+The tests cover cross-UID access, the fifth slot, the automatic slot, nested documents, invalid types and lengths, digest format, the
 atomic revision check and the deleting state. Run them against the emulator before each deploy.
 
 ## App Check
@@ -53,9 +54,10 @@ backups.
 ## Spark limits and manual cleanup
 
 - Free quotas are shared by the project: 1 GiB stored, 50,000 reads, 20,000 writes and 20,000 deletes per day.
-  Three maximum-size versions use 2.25 MiB per user before overhead.
+  Four maximum-size versions use 3 MiB per user before overhead. Automatic backup writes at most one document per
+  five minutes of changes, so a busy day stays far below the write quota for a single user.
 - There is no automatic cleanup after an app is abandoned, after the Firebase account is deleted externally, or after
-  account loss. Manual procedure: block the UID in Authentication, delete its three documents under `backups`, then
+  account loss. Manual procedure: block the UID in Authentication, delete its four documents under `backups` (`0`, `1`, `2`, `auto`), then
   delete the Authentication user. Do not promise immediate erasure from provider-internal retention.
 - An interrupted account deletion is finished by signing in again and choosing "Finish account deletion".
 

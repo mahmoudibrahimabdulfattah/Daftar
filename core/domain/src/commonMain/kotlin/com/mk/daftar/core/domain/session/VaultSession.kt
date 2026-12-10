@@ -29,3 +29,14 @@ interface VaultSession {
      */
     suspend fun lock()
 }
+
+/** Reports each committed change to backed-up data of the open vault, so automatic backup can mark it pending. */
+interface VaultChangeSource {
+    /** Emits once per committed relevant change while a session is open. Price-cache refreshes never emit. */
+    val changes: kotlinx.coroutines.flow.Flow<Unit>
+}
+
+/** Told when a restore replaced the vault, so anything bound to the previous vault is erased. */
+fun interface VaultReplacementHook {
+    suspend fun vaultReplaced()
+}

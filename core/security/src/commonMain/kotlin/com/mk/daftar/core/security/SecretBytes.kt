@@ -24,6 +24,9 @@ class SecretBytes private constructor(val size: Int, private var bytes: ByteArra
     companion object {
         /** Takes ownership of [bytes]. The caller must not keep or reuse the array. */
         internal fun owned(bytes: ByteArray): SecretBytes = SecretBytes(bytes.size, bytes)
+
+        /** A private copy of [bytes], which the caller keeps and wipes itself. */
+        fun copyOf(bytes: ByteArray): SecretBytes = SecretBytes(bytes.size, bytes.copyOf())
     }
 }
 

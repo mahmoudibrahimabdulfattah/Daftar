@@ -1,6 +1,7 @@
 package com.mk.daftar.core.backup
 
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.security.AutoBackupDerivation
 import com.mk.daftar.core.security.PasswordCrypto
 import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.security.SecurityError
@@ -42,14 +43,50 @@ interface BackupEncryptor {
 }
 
 /**
- * Encrypts a snapshot into the version-one `.dftar` bytes and back. A fresh salt and nonce are drawn for every
- * export, and the Argon2id key is derived from the password for that salt only. The codec never writes a file and
- * never keeps the password, the key or the plaintext after it returns.
+ * What the vault says about its recovery key when a container is written. A failed read is never treated as
+ * absence: [Failed] stops the export, so recovery protection is never silently omitted.
+ */
+sealed interface RecoveryPublicKeyLookup {
+    /** Confirmed: the vault has no recovery key, so the container is version one. */
+    data object Absent : RecoveryPublicKeyLookup
+
+    /** The vault's recovery public key: the container is version two, sealed to it. */
+    class Present(val publicKey: ByteArray) : RecoveryPublicKeyLookup
+
+    /** The lookup failed. Nothing is written, since writing version one would downgrade protection. */
+    data object Failed : RecoveryPublicKeyLookup
+}
+
+/**
+ * Where the password-derived key of one container comes from. A typed export derives it from the password for a fresh
+ * salt; an automatic export reuses the cached derivation of its enrollment. Both feed the same writer.
+ */
+internal interface KeyMaterial {
+    /** The salt the key is derived for. It is written in the header, so it is not secret. */
+    val salt: ByteArray
+
+    /** The Argon2id profile the key is derived with. It is written in the header. */
+    val profile: BackupKdfProfile
+
+    /** A fresh copy of the 32-byte key, which the writer wipes, or the reason it is unavailable. */
+    suspend fun key(): Outcome<ByteArray, BackupError>
+
+    /** Releases any input the material holds. Called exactly once, when the writer finishes. */
+    fun release()
+}
+
+/**
+ * Encrypts a snapshot into the `.dftar` bytes and back. A typed export draws a fresh salt and nonce for every export,
+ * and derives the Argon2id key from the password for that salt only. The codec never writes a file and never keeps the
+ * password, the key or the plaintext after it returns.
  */
 class BackupCodec(
     private val crypto: PasswordCrypto,
-    /** The vault's recovery public key, read at export time. With one, exports use the version-two container. */
-    private val recoveryPublicKey: suspend () -> ByteArray? = { null },
+    /**
+     * Read at export time. [RecoveryPublicKeyLookup.Present] gives the version-two container; [RecoveryPublicKeyLookup.Failed]
+     * stops the export.
+     */
+    private val recoveryLookup: suspend () -> RecoveryPublicKeyLookup = { RecoveryPublicKeyLookup.Absent },
 ) : BackupEncryptor,
     BackupDecryptor {
 
@@ -65,105 +102,174 @@ class BackupCodec(
         try {
             val salt = random(BackupFormat.SALT_BYTES) ?: return Outcome.Failure(BackupError.ResourceUnavailable)
             val nonce = random(BackupFormat.NONCE_BYTES) ?: return Outcome.Failure(BackupError.ResourceUnavailable)
-            val publicKey = recoveryPublicKey()
-            val standard =
-                writeAt(snapshot, password, exportedAt, appVersion, salt, nonce, publicKey, BackupKdfProfile.STANDARD)
+            val lookup = recoveryLookup()
+            val standard = writeContainer(
+                snapshot,
+                PasswordKeyMaterial(salt, password.copyOf(), BackupKdfProfile.STANDARD),
+                nonce,
+                exportedAt,
+                appVersion,
+                lookup,
+            )
             if (standard !is Outcome.Failure || standard.error != BackupError.InsufficientMemory) return standard
             // Standard could not allocate its memory: one LowMemory attempt with the same salt and nonce. The file
             // records the profile it was written with, so the reader derives with exactly that profile.
-            return writeAt(
+            return writeContainer(
                 snapshot,
-                password,
+                PasswordKeyMaterial(salt, password.copyOf(), BackupKdfProfile.LOW_MEMORY),
+                nonce,
                 exportedAt,
                 appVersion,
-                salt,
-                nonce,
-                publicKey,
-                BackupKdfProfile.LOW_MEMORY,
+                lookup,
             )
         } finally {
             password.fill(0)
         }
     }
 
-    /** One export attempt at [profile]. The caller owns [password] and wipes it, so a retry still has it. */
-    private suspend fun writeAt(
+    /**
+     * Encrypts with a cached derivation, for automatic backups. The salt and profile are the enrollment's, and the
+     * payload nonce is fresh. The container is the same frozen format, so it opens with the password reader or the
+     * recovery key.
+     */
+    internal suspend fun encodeWithDerivation(
         snapshot: BackupSnapshot,
-        password: ByteArray,
+        derivation: AutoBackupDerivation,
         exportedAt: Instant,
         appVersion: String,
-        salt: ByteArray,
-        nonce: ByteArray,
-        publicKey: ByteArray?,
-        profile: BackupKdfProfile,
-    ): Outcome<ByteArray, BackupError> = if (publicKey == null) {
-        writePlain(snapshot, password, exportedAt, appVersion, salt, nonce, profile)
-    } else {
-        writeWithRecovery(snapshot, password, exportedAt, appVersion, salt, nonce, publicKey, profile)
+    ): Outcome<ByteArray, BackupError> {
+        if (derivation.salt.size != BackupFormat.SALT_BYTES ||
+            !BackupFormat.isReadableProfile(derivation.kdf.memoryKiB.toLong(), derivation.kdf.passes.toLong()) ||
+            derivation.key.isWiped
+        ) {
+            return Outcome.Failure(BackupError.ResourceUnavailable)
+        }
+        val nonce = random(BackupFormat.NONCE_BYTES) ?: return Outcome.Failure(BackupError.ResourceUnavailable)
+        return writeContainer(
+            snapshot,
+            CachedKeyMaterial(derivation),
+            nonce,
+            exportedAt,
+            appVersion,
+            recoveryLookup(),
+        )
     }
 
     /**
-     * The version-two export: a random backup key encrypts the payload, and is wrapped under the password key and sealed
-     * to the recovery public key. Each unwrap is proved before the file is returned.
+     * The one writer of both export paths: version one or version two by [lookup]. A failed lookup writes nothing. The
+     * material is released when the write ends.
      */
-    private suspend fun writeWithRecovery(
+    private suspend fun writeContainer(
         snapshot: BackupSnapshot,
-        password: ByteArray,
+        material: KeyMaterial,
+        nonce: ByteArray,
         exportedAt: Instant,
         appVersion: String,
-        salt: ByteArray,
+        lookup: RecoveryPublicKeyLookup,
+    ): Outcome<ByteArray, BackupError> = try {
+        when (lookup) {
+            RecoveryPublicKeyLookup.Absent -> writeVersionOne(snapshot, material, nonce, exportedAt, appVersion)
+
+            is RecoveryPublicKeyLookup.Present ->
+                writeVersionTwo(snapshot, material, nonce, exportedAt, appVersion, lookup.publicKey)
+
+            RecoveryPublicKeyLookup.Failed -> Outcome.Failure(BackupError.ResourceUnavailable)
+        }
+    } finally {
+        material.release()
+    }
+
+    /** The version-one container: the payload is encrypted under the password-derived key. */
+    private suspend fun writeVersionOne(
+        snapshot: BackupSnapshot,
+        material: KeyMaterial,
         nonce: ByteArray,
-        publicKey: ByteArray,
-        profile: BackupKdfProfile,
+        exportedAt: Instant,
+        appVersion: String,
     ): Outcome<ByteArray, BackupError> {
-        if (snapshot.recordCount > BackupFormat.MAX_RECORDS) return Outcome.Failure(BackupError.TooManyRecords)
-        val plaintext = BackupJson.encodeToString(
-            PayloadDocument.serializer(),
-            snapshot.toDocument(exportedAt, appVersion),
-        ).encodeToByteArray()
+        val plaintext = when (val payload = payloadOf(snapshot, exportedAt, appVersion)) {
+            is Outcome.Failure -> return Outcome.Failure(payload.error)
+            is Outcome.Success -> payload.data
+        }
         try {
-            if (plaintext.size > BackupFormat.MAX_PLAINTEXT_BYTES) return Outcome.Failure(BackupError.TooLarge)
+            val key = when (val derived = material.key()) {
+                is Outcome.Failure -> return Outcome.Failure(derived.error)
+                is Outcome.Success -> derived.data
+            }
+            try {
+                val header = BackupHeader(
+                    salt = material.salt,
+                    nonce = nonce,
+                    ciphertextLength = plaintext.size + BackupFormat.TAG_BYTES,
+                    memoryKiB = material.profile.memoryKiB,
+                    passes = material.profile.passes,
+                ).encode()
+                val ciphertext = crypto.sealWithKey(key, nonce, header, plaintext)
+                return Outcome.Success(header + ciphertext)
+            } finally {
+                key.fill(0)
+            }
+        } finally {
+            plaintext.fill(0)
+        }
+    }
+
+    /**
+     * The version-two container: a random backup key encrypts the payload, and is wrapped under the password key and
+     * sealed to the recovery public key. Each unwrap is proved before the file is returned.
+     */
+    private suspend fun writeVersionTwo(
+        snapshot: BackupSnapshot,
+        material: KeyMaterial,
+        nonce: ByteArray,
+        exportedAt: Instant,
+        appVersion: String,
+        publicKey: ByteArray,
+    ): Outcome<ByteArray, BackupError> {
+        val plaintext = when (val payload = payloadOf(snapshot, exportedAt, appVersion)) {
+            is Outcome.Failure -> return Outcome.Failure(payload.error)
+            is Outcome.Success -> payload.data
+        }
+        try {
             val backupKey = random(BackupFormat.KEY_BYTES) ?: return Outcome.Failure(BackupError.ResourceUnavailable)
             try {
                 val wrapNonce =
                     random(BackupFormat.NONCE_BYTES) ?: return Outcome.Failure(BackupError.ResourceUnavailable)
-                val passwordKey = when (val derived = deriveKey(password, salt, profile)) {
+                val passwordKey = when (val derived = material.key()) {
                     is Outcome.Failure -> return Outcome.Failure(derived.error)
                     is Outcome.Success -> derived.data
                 }
                 val prefix = BackupHeaderV2(
-                    salt = salt,
+                    salt = material.salt,
                     nonce = nonce,
                     wrapNonce = wrapNonce,
                     wrappedKey = ByteArray(0),
                     recoverySealed = null,
                     ciphertextLength = 0,
-                    memoryKiB = profile.memoryKiB,
-                    passes = profile.passes,
+                    memoryKiB = material.profile.memoryKiB,
+                    passes = material.profile.passes,
                 ).prefix()
                 val wrapped = try {
-                    crypto.seal(passwordKey, wrapNonce, prefix, backupKey)
+                    crypto.sealWithKey(passwordKey, wrapNonce, prefix, backupKey)
                 } finally {
-                    passwordKey.wipe()
+                    passwordKey.fill(0)
                 }
                 val sealed = when (val result = crypto.sealToRecovery(backupKey, publicKey)) {
                     is Outcome.Failure -> return Outcome.Failure(BackupError.ResourceUnavailable)
                     is Outcome.Success -> result.data
                 }
-                if (sealed.size !=
-                    BackupHeaderV2.SEALED_KEY_BYTES
-                ) {
+                if (sealed.size != BackupHeaderV2.SEALED_KEY_BYTES) {
                     return Outcome.Failure(BackupError.ResourceUnavailable)
                 }
                 val header = BackupHeaderV2(
-                    salt = salt,
+                    salt = material.salt,
                     nonce = nonce,
                     wrapNonce = wrapNonce,
                     wrappedKey = wrapped,
                     recoverySealed = sealed,
                     ciphertextLength = plaintext.size + BackupFormat.TAG_BYTES,
-                    memoryKiB = profile.memoryKiB,
-                    passes = profile.passes,
+                    memoryKiB = material.profile.memoryKiB,
+                    passes = material.profile.passes,
                 ).encode()
                 val ciphertext = crypto.sealWithKey(backupKey, nonce, header, plaintext)
                 return Outcome.Success(header + ciphertext)
@@ -175,43 +281,56 @@ class BackupCodec(
         }
     }
 
-    /** The password-only export, container version one, at [profile]. */
-    private suspend fun writePlain(
+    /** The canonical JSON payload of [snapshot], with its limits checked before anything is encrypted. */
+    private fun payloadOf(
         snapshot: BackupSnapshot,
-        password: ByteArray,
         exportedAt: Instant,
         appVersion: String,
-        salt: ByteArray,
-        nonce: ByteArray,
-        profile: BackupKdfProfile,
     ): Outcome<ByteArray, BackupError> {
         if (snapshot.recordCount > BackupFormat.MAX_RECORDS) return Outcome.Failure(BackupError.TooManyRecords)
-        val json = snapshot.toDocument(exportedAt, appVersion).let { document ->
-            BackupJson.encodeToString(PayloadDocument.serializer(), document)
-        }
+        val json = BackupJson.encodeToString(PayloadDocument.serializer(), snapshot.toDocument(exportedAt, appVersion))
         val plaintext = json.encodeToByteArray()
-        try {
-            if (plaintext.size > BackupFormat.MAX_PLAINTEXT_BYTES) return Outcome.Failure(BackupError.TooLarge)
-            val key = when (val derived = deriveKey(password, salt, profile)) {
-                is Outcome.Failure -> return Outcome.Failure(derived.error)
-                is Outcome.Success -> derived.data
-            }
-            try {
-                val header = BackupHeader(
-                    salt = salt,
-                    nonce = nonce,
-                    ciphertextLength = plaintext.size + BackupFormat.TAG_BYTES,
-                    memoryKiB = profile.memoryKiB,
-                    passes = profile.passes,
-                ).encode()
-                val ciphertext = crypto.seal(key, nonce, header, plaintext)
-                return Outcome.Success(header + ciphertext)
-            } finally {
-                key.wipe()
-            }
-        } finally {
+        if (plaintext.size > BackupFormat.MAX_PLAINTEXT_BYTES) {
             plaintext.fill(0)
+            return Outcome.Failure(BackupError.TooLarge)
         }
+        return Outcome.Success(plaintext)
+    }
+
+    /** Key material from a password: each key call derives for the salt and returns a copy the writer wipes. */
+    private inner class PasswordKeyMaterial(
+        override val salt: ByteArray,
+        private val password: ByteArray,
+        override val profile: BackupKdfProfile,
+    ) : KeyMaterial {
+        override suspend fun key(): Outcome<ByteArray, BackupError> =
+            when (val derived = deriveKey(password, salt, profile)) {
+                is Outcome.Failure -> Outcome.Failure(derived.error)
+
+                is Outcome.Success -> try {
+                    Outcome.Success(derived.data.use { it.copyOf() })
+                } finally {
+                    derived.data.wipe()
+                }
+            }
+
+        override fun release() {
+            password.fill(0)
+        }
+    }
+
+    /** Key material from a cached derivation. The enrollment keeps its key; only per-export copies are wiped. */
+    private inner class CachedKeyMaterial(private val derivation: AutoBackupDerivation) : KeyMaterial {
+        override val salt: ByteArray = derivation.salt
+        override val profile: BackupKdfProfile = BackupKdfProfile(derivation.kdf.memoryKiB, derivation.kdf.passes)
+
+        override suspend fun key(): Outcome<ByteArray, BackupError> = if (derivation.key.isWiped) {
+            Outcome.Failure(BackupError.ResourceUnavailable)
+        } else {
+            Outcome.Success(derivation.key.use { it.copyOf() })
+        }
+
+        override fun release() = Unit
     }
 
     override suspend fun decryptWithRecoveryKey(
@@ -297,7 +416,14 @@ class BackupCodec(
     ): Outcome<ByteArray, BackupError> {
         try {
             require(salt.size == BackupFormat.SALT_BYTES && nonce.size == BackupFormat.NONCE_BYTES)
-            return writePlain(snapshot, password, exportedAt, appVersion, salt, nonce, profile)
+            return writeContainer(
+                snapshot,
+                PasswordKeyMaterial(salt, password.copyOf(), profile),
+                nonce,
+                exportedAt,
+                appVersion,
+                RecoveryPublicKeyLookup.Absent,
+            )
         } finally {
             password.fill(0)
         }

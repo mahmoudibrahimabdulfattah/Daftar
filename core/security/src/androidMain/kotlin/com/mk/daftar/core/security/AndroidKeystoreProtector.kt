@@ -128,6 +128,18 @@ internal class AndroidKeystoreProtector(private val alias: String, private val p
     /** Removes the key. Used only by device tests to clean up their own aliases. */
     suspend fun deleteKeyForTests() = withContext(Dispatchers.IO) { deleteKey() }
 
+    /** Removes this alias's key when its credential is erased. Idempotent. Never creates a key. */
+    suspend fun eraseKey(): Outcome<Unit, SecurityError> = withContext(Dispatchers.IO) {
+        try {
+            deleteKey()
+            Outcome.Success(Unit)
+        } catch (failure: GeneralSecurityException) {
+            Outcome.Failure(SecurityError.PersistenceFailure)
+        } catch (failure: RuntimeException) {
+            Outcome.Failure(SecurityError.PersistenceFailure)
+        }
+    }
+
     private fun usableKey(): Outcome<SecretKey, SecurityError> {
         val key = try {
             loadKey()

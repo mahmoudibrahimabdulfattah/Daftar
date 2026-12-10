@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cloud_title">Backups on Google</string>
-    <string name="cloud_intro">Sign-in gives access to your backups. Restoring still requires the backup password or your recovery key.</string>
+    <string name="cloud_intro">Sign in to back up automatically and to reach your backups. Restoring still requires the backup password or your recovery key.</string>
     <string name="cloud_sign_in_google">Continue with Google</string>
     <string name="cloud_sign_in_apple">Continue with Apple</string>
     <string name="cloud_signing_in">Signing in…</string>
     <string name="cloud_create">Create and upload backup</string>
-    <string name="cloud_retention">Keeps your latest three cloud backups. Uploading another replaces the oldest.</string>
-    <string name="cloud_manual_note">Uploads are manual only.</string>
+    <string name="cloud_retention">Keeps your latest three manual backups and one automatic backup. A new manual backup replaces the oldest manual one.</string>
+    <string name="cloud_manual_note">Manual backups are made only when you ask.</string>
     <string name="cloud_empty_title">No cloud backups yet</string>
-    <string name="cloud_version_title">Backup %1$d</string>
+    <string name="cloud_manual_title">Manual backup %1$d</string>
     <string name="cloud_version_size">⁦%1$s KiB⁩</string>
     <string name="cloud_download">Restore this</string>
     <string name="cloud_downloading">Downloading and verifying…</string>
@@ -21,7 +21,7 @@
     <string name="cloud_deleted_partial">Backups deleted. Finish deleting your account.</string>
     <string name="cloud_finish_deletion">Finish account deletion</string>
     <string name="cloud_sign_out">Sign out</string>
-    <string name="cloud_signed_out_note">Signing out keeps your uploaded backups and this device\'s data.</string>
+    <string name="cloud_signed_out_note">Signing out stops automatic backup. Your uploaded backups and this device\'s data stay.</string>
     <string name="cloud_unavailable">Backups on Google are not available in this build. Local data works as usual.</string>
     <string name="cloud_loading">Loading…</string>
     <string name="cloud_refresh">Refresh the list</string>
@@ -53,4 +53,25 @@
         <item quantity="one">1 day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <string name="cloud_auto_title">Automatic backup</string>
+    <string name="cloud_auto_tag">Automatic</string>
+    <string name="cloud_delete_auto_confirm">Delete the automatic backup? It is created again after your next change while you are signed in.</string>
+    <string name="cloud_auto_needs_setup">Automatic backup is not set up on this device. Set a backup password to start.</string>
+    <string name="cloud_auto_setup">Set backup password</string>
+    <string name="cloud_auto_on">Automatic backup is on while signed in</string>
+    <string name="cloud_auto_take_over">Use this device for automatic backup</string>
+    <string name="cloud_auto_change_password">Change automatic backup password</string>
+    <string name="cloud_auto_stop_note">Sign out to stop automatic backup. Uploaded copies remain.</string>
+    <string name="cloud_auto_preparing">Preparing backup…</string>
+    <string name="cloud_auto_uploading">Uploading backup…</string>
+    <string name="cloud_auto_offline">Waiting for a connection</string>
+    <string name="cloud_auto_unlock">Unlock Daftar to prepare the backup</string>
+    <string name="cloud_auto_quota">Cloud limit reached. Uploads resume later.</string>
+    <string name="cloud_auto_other_writer">Another device changed the automatic backup. Uploads are paused.</string>
+    <string name="cloud_auto_oversize">The backup is too large to upload automatically.</string>
+    <string name="cloud_auto_sign_in">Sign in again to resume automatic backup.</string>
+    <string name="cloud_auto_failed">The last upload failed. It will be retried.</string>
+    <string name="cloud_auto_last">Last uploaded: %1$s</string>
+    <string name="cloud_auto_last_pending">Last uploaded: %1$s · Changes pending</string>
+    <string name="cloud_sign_in_auto">Sign in and set up automatic backup</string>
 </resources>

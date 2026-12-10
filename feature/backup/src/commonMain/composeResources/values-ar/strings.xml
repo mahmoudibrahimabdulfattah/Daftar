@@ -130,7 +130,7 @@
     <string name="restore_failed_choose_other">اختيار ملف آخر</string>
     <string name="restore_close">إغلاق</string>
     <string name="restore_erase_digit">حذف رقم</string>
-    <string name="cloud_upload_retention">نحتفظ بآخر ثلاث نسخ سحابية. رفع نسخة جديدة يستبدل الأقدم.</string>
+    <string name="cloud_upload_retention">نحتفظ بآخر ثلاث نسخ يدوية سحابية. النسخة اليدوية الجديدة تستبدل أقدم نسخة يدوية.</string>
     <string name="cloud_upload_signin_intro">سجّل الدخول للرفع. تظل كلمة مرور النسخة مطلوبة للاستعادة.</string>
     <string name="cloud_upload_preparing">جارٍ تجهيز النسخة…</string>
     <string name="cloud_upload_committing">جارٍ الرفع…</string>

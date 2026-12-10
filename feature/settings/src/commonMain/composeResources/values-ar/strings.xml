@@ -29,7 +29,7 @@
     <string name="settings_about_open">فتح</string>
     <string name="settings_about_title">حول دفتر</string>
     <string name="settings_about_body">الإصدار ⁦%1$s⁩</string>
-    <string name="settings_footer">سجلاتك على جهازك · بلا مزامنة تلقائية · رفع نسخة مشفّرة بطلبك</string>
+    <string name="settings_footer">سجلاتك مشفّرة على جهازك · نسخ سحابية مشفّرة باختيارك</string>
     <string name="settings_privacy_title">سياسة الخصوصية</string>
     <string name="settings_privacy_body">كيف نستخدم البيانات</string>
     <string name="settings_unavailable">إعدادات الأمان غير متاحة الآن.</string>
@@ -104,7 +104,7 @@
     <string name="about_source">المصدر</string>
     <string name="about_source_alexandria">مشروع Alexandria</string>
     <string name="about_source_rubik">مشروع Rubik</string>
-    <string name="about_local">سجلاتك على جهازك · بلا مزامنة تلقائية · رفع نسخة مشفّرة بطلبك</string>
+    <string name="about_local">سجلاتك مشفّرة على جهازك · نسخ سحابية مشفّرة باختيارك</string>
     <string name="about_delete_title">معلومات حذف الحساب السحابي</string>
     <string name="about_delete_body">طرق حذف الحساب ونسخه السحابية</string>
     <string name="settings_cloud_title">النسخ الاحتياطية على Google</string>
@@ -151,4 +151,34 @@
     <string name="settings_restore_confirm_note">سيُقفل «دفتر» ثم تفتح شاشة الاستعادة.</string>
     <string name="settings_restore_save_first">حفظ نسخة أولًا</string>
     <string name="settings_restore_without_saving">استعادة دون حفظ</string>
+
+    <!-- Automatic backup setup -->
+    <string name="autosetup_setup_title">النسخ التلقائي</string>
+    <string name="autosetup_change_title">تغيير كلمة مرور النسخ التلقائي</string>
+    <string name="autosetup_intro">بعد الإعداد، يرفع «دفتر» نسخة مشفّرة بعد نحو خمس دقائق من آخر تغيير محفوظ، أو أسرع عند مغادرة التطبيق. قد يستخدم الرفع بيانات الهاتف. يحتفظ جهازك بأمان بمفتاح مشتق من كلمة مرور النسخ الاحتياطي. احتفظ بكلمة المرور، فستحتاج إليها للاستعادة على جهاز آخر.</string>
+    <string name="autosetup_intro_delay">قد يتأخر الرفع بسبب الاتصال أو البطارية أو حدود الاستخدام. سجّل الخروج لإيقاف النسخ التلقائي، وتبقى النسخ المرفوعة.</string>
+    <string name="autosetup_existing">في هذا الحساب نسخ احتياطية سابقة. إن كان هذا هاتفًا جديدًا فاستعد نسخة أولًا من الإعدادات، ثم أعدّ هذه الميزة.</string>
+    <string name="autosetup_existing_auto">توجد نسخة تلقائية محفوظة. الإعداد هنا يستبدلها. استعدها أولًا إن كنت تحتاج إليها.</string>
+    <string name="autosetup_password_label">كلمة مرور النسخ الاحتياطي</string>
+    <string name="autosetup_confirm_label">تأكيد كلمة المرور</string>
+    <string name="autosetup_password_hint">⁦12⁩ حرفًا على الأقل. لا يلزم أن تطابق النسخ اليدوية القديمة.</string>
+    <string name="autosetup_password_short">استخدم ⁦12⁩ حرفًا على الأقل.</string>
+    <string name="autosetup_password_long">كلمة المرور هذه طويلة جدًا.</string>
+    <string name="autosetup_password_invalid">تحتوي كلمة المرور على رموز لا يمكن استخدامها.</string>
+    <string name="autosetup_confirm_mismatch">كلمتا المرور غير متطابقتين.</string>
+    <string name="autosetup_password_warning">احتفظ بكلمة المرور. بدونها، ومن غير مفتاح استرداد، لا يمكن فتح النسخة التلقائية.</string>
+    <string name="autosetup_continue">متابعة</string>
+    <string name="autosetup_replace">استبدالها والمتابعة</string>
+    <string name="autosetup_pin_heading">أكّد برمز دخول «دفتر»</string>
+    <string name="autosetup_pin_label">رمز دخول «دفتر» الحالي</string>
+    <string name="autosetup_working">جارٍ إعداد النسخ التلقائي…</string>
+    <string name="autosetup_done_heading">النسخ التلقائي مفعّل</string>
+    <string name="autosetup_done_body">تُجهَّز أول نسخة مشفّرة الآن وتُرفع بعد قليل. يبقى النسخ مفعّلًا أثناء تسجيل الدخول.</string>
+    <string name="autosetup_done">تم</string>
+    <string name="autosetup_error_throttled">محاولات كثيرة. حاول لاحقًا.</string>
+    <string name="autosetup_error_not_signed_in">سجّل الدخول مجددًا لإعداد النسخ التلقائي.</string>
+    <string name="autosetup_error_hardware">لا يستطيع هذا الجهاز حماية مفتاح النسخ بالعتاد، فالنسخ التلقائي غير متاح.</string>
+    <string name="autosetup_error_memory">لا تكفي الذاكرة للإعداد. أغلق تطبيقات أخرى وحاول مجددًا.</string>
+    <string name="autosetup_error_locked">قُفل الدفتر. افتحه وحاول مجددًا.</string>
+    <string name="autosetup_error_failed">تعذّر إعداد النسخ التلقائي. لم يتغيّر شيء.</string>
 </resources>

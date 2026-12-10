@@ -2,6 +2,8 @@ package com.mk.daftar.feature.cloud
 
 import androidx.lifecycle.viewModelScope
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupSetup
 import com.mk.daftar.core.domain.cloud.CloudAccountState
 import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudBackupRepository
@@ -18,19 +20,24 @@ import kotlinx.coroutines.launch
  * network action. Results from a session that has since ended are dropped by the repository, so this view model only
  * mirrors what the repository reports.
  */
-class CloudViewModel(private val repository: CloudBackupRepository, mode: CloudMode) :
-    MviViewModel<CloudUiState, CloudIntent, CloudEffect>(
-        CloudUiState(
-            mode = mode,
-            availability = repository.availability,
-            provider = repository.provider,
-            signInHandoff = repository.signInHandoff,
-        ),
-    ) {
+class CloudViewModel(
+    private val repository: CloudBackupRepository,
+    private val automatic: AutomaticBackup,
+    mode: CloudMode,
+) : MviViewModel<CloudUiState, CloudIntent, CloudEffect>(
+    CloudUiState(
+        mode = mode,
+        availability = repository.availability,
+        provider = repository.provider,
+        signInHandoff = repository.signInHandoff,
+        auto = automatic.status.value,
+    ),
+) {
     private var work: Job? = null
     private var uploadOpened = false
 
     init {
+        viewModelScope.launch { automatic.status.collect { status -> reduce { copy(auto = status) } } }
         if (repository.availability == CloudAvailability.UNAVAILABLE) {
             reduce { copy(view = CloudView.Unavailable) }
         } else {
@@ -70,6 +77,13 @@ class CloudViewModel(private val repository: CloudBackupRepository, mode: CloudM
                 uploadOpened = true
                 emitEffect(CloudEffect.OpenUpload)
             }
+
+            is CloudIntent.OpenAutoSetup -> if (currentState.autoOffered) {
+                uploadOpened = true
+                emitEffect(CloudEffect.OpenAutoSetup(intent.changePassword))
+            }
+
+            CloudIntent.TakeOver -> if (currentState.autoOffered) start { automatic.takeOver() }
 
             CloudIntent.Returned -> if (uploadOpened) {
                 uploadOpened = false
@@ -114,7 +128,7 @@ class CloudViewModel(private val repository: CloudBackupRepository, mode: CloudM
     }
 
     private fun showListing(listing: CloudListing) {
-        val present = listing.versions.filterNotNull()
+        val present = listing.all
         val view = when {
             listing.state == CloudAccountState.DELETING -> CloudView.DeletionIncomplete
             present.isEmpty() -> CloudView.Empty
@@ -136,7 +150,7 @@ class CloudViewModel(private val repository: CloudBackupRepository, mode: CloudM
             CloudError.NOT_SIGNED_IN -> showSignedOut()
 
             CloudError.OFFLINE, CloudError.QUOTA_EXCEEDED, CloudError.UNKNOWN_OUTCOME, CloudError.UNAVAILABLE,
-            CloudError.FAILED,
+            CloudError.FAILED, CloudError.OTHER_WRITER,
             -> reduce { copy(view = CloudView.Problem(error), problem = error, busy = null) }
 
             else -> reduce { copy(problem = error, busy = null) }
@@ -160,7 +174,15 @@ class CloudViewModel(private val repository: CloudBackupRepository, mode: CloudM
     private suspend fun signIn() {
         reduce { copy(busy = CloudBusy.SIGNING_IN, problem = null) }
         when (val result = repository.signIn()) {
-            is Outcome.Success -> loadListing()
+            is Outcome.Success -> {
+                loadListing()
+                // Signing in is the one moment the owner turns automatic backup on: ask for the password right away.
+                val needsSetup = automatic.status.value.setup == AutomaticBackupSetup.NEEDS_SETUP
+                if (currentState.mode == CloudMode.SETTINGS && needsSetup) {
+                    uploadOpened = true
+                    emitEffect(CloudEffect.OpenAutoSetup(changePassword = false))
+                }
+            }
 
             is Outcome.Failure -> when (result.error) {
                 // A cancelled sheet is a choice, not a failure.

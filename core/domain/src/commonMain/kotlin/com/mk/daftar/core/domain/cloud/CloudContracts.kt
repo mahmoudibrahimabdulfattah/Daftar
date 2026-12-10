@@ -52,8 +52,8 @@ sealed interface CloudAuthOutcome {
 enum class CloudAccountState { ACTIVE, DELETING }
 
 /**
- * One stored version. [slot] is one of the three fixed storage slots, [backupId] identifies this version, and [size]
- * and [sha256] describe the complete `.dftar` file.
+ * One stored version. [slot] is one of the four fixed storage slots (0 to 2 manual, [CloudBackupLimits.AUTO_SLOT]
+ * automatic), [backupId] identifies this version, and [size] and [sha256] describe the complete `.dftar` file.
  */
 data class CloudBackupVersion(
     val slot: Int,
@@ -61,7 +61,11 @@ data class CloudBackupVersion(
     val size: Int,
     val sha256: String,
     val createdAtMillis: Long?,
-)
+) {
+    /** True for the automatic copy, which only the automatic uploader replaces. */
+    val isAutomatic: Boolean
+        get() = slot == CloudBackupLimits.AUTO_SLOT
+}
 
 /** The bounds the client and the security rules both enforce. */
 object CloudBackupLimits {
@@ -71,21 +75,32 @@ object CloudBackupLimits {
     /** The smallest possible `.dftar` file: the 68-byte header plus the 16-byte tag. */
     const val MIN_CIPHERTEXT_BYTES: Int = 84
 
-    /** The fixed number of retained versions. */
+    /** The fixed number of retained manual versions. */
     const val SLOT_COUNT: Int = 3
+
+    /** The slot number of the automatic copy. Its document is `users/{uid}/backups/auto`. */
+    const val AUTO_SLOT: Int = 3
 
     /** The version of the stored document layout. */
     const val FORMAT_VERSION: Int = 1
 }
 
-/** The account and its three slots, read together. A null entry is an empty slot. */
+/**
+ * The account and its slots, read together. [versions] are the three manual slots (a null entry is an empty slot);
+ * [automatic] is the automatic copy.
+ */
 data class CloudListing(
     val account: CloudAccount,
     val state: CloudAccountState,
     val versions: List<CloudBackupVersion?>,
+    val automatic: CloudBackupVersion? = null,
 ) {
     val isEmpty: Boolean
-        get() = versions.all { it == null }
+        get() = automatic == null && versions.all { it == null }
+
+    /** Every stored version, manual and automatic. */
+    val all: List<CloudBackupVersion>
+        get() = versions.filterNotNull() + listOfNotNull(automatic)
 }
 
 /** A downloaded, verified `.dftar` file. Its bytes belong to the caller, who must wipe them after use. */
@@ -128,6 +143,9 @@ enum class CloudError {
 
     /** The provider needs a fresh sign-in before the account can be deleted. */
     REAUTH_REQUIRED,
+
+    /** The automatic copy was replaced or deleted by another device. Automatic backup pauses. */
+    OTHER_WRITER,
 
     /** Anything else. Nothing about the failure is shown beyond this value. */
     FAILED,
@@ -185,7 +203,7 @@ interface CloudBackupRepository {
 
     suspend fun signOut()
 
-    /** Reads the account state and the three slots. Ciphertext is read but never kept beyond the listing. */
+    /** Reads the account state and the four slots. Ciphertext is read but never kept beyond the listing. */
     suspend fun listVersions(): Outcome<CloudListing, CloudError>
 
     /** Re-reads [version]'s slot and verifies its size, digest and format before returning the bytes. */

@@ -77,7 +77,9 @@ mapping (`androidApp/build/outputs/mapping/release`), not a package-wide keep.
 - Keychain items are device-only. The database and staged backups are excluded from iCloud and Android backup,
   and transfer is disabled. Staged export files live in a no-backup area and are deleted after use.
 - Cleartext traffic is prohibited. The only merged permissions are `INTERNET` and `USE_BIOMETRIC`, plus the normal
-  `ACCESS_NETWORK_STATE` and `WAKE_LOCK` that Firebase needs to schedule crash and analytics uploads.
+  `ACCESS_NETWORK_STATE` and `WAKE_LOCK` that Firebase and WorkManager need to schedule uploads. WorkManager's merged
+  `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` and `SystemForegroundService` are removed in the manifest: the upload
+  is a job-scheduler job (minSdk 26), which the system keeps across reboots.
 - Changing the PIN rewraps the data key; the database is not re-encrypted.
 - Recovery key (optional, created in Settings after the current PIN): 18 random bytes + a CRC-16, shown once as 32
   Crockford base32 characters and never stored. Only its X25519 public key is kept, in a recovery slot sealed by the
@@ -126,8 +128,19 @@ mapping (`androidApp/build/outputs/mapping/release`), not a package-wide keep.
 - Recovery limits: without a recovery key, a lost backup password or a forgotten PIN with no backup means the data
   cannot be recovered. A recovery key opens only backups made after it was set up.
 - Optional cloud backups (Android and desktop, Google sign-in) store the same `.dftar` file in Firestore on the Spark plan:
-  three fixed slots, a 768 KiB ciphertext cap and no Storage or Functions. Sign-in never
+  four fixed slots (three manual, one `auto`), a 768 KiB ciphertext cap and no Storage or Functions. Sign-in never
   unlocks the vault, and restoring still requires the backup password. Local OS backup stays disabled.
+- Automatic backup (Android only; desktop lists, downloads and deletes the `auto` slot but uploads manually). Once signed
+  in and a backup password is set (PIN-authorized, Argon2id with a fresh salt, sealed by the dedicated hardware key
+  `auto-backup.v1`), every committed change reaches the `auto` slot. There is no switch: signing out is the only way to
+  stop it, and it erases the credential and queue but keeps uploaded copies. Room invalidation (and backed-up
+  preferences) marks a durable pending revision; while unlocked the snapshot is encrypted (v1, or v2 once a recovery
+  key exists; a failed recovery lookup fails closed) and only the ciphertext is staged in no-backup storage. Upload
+  is unique, network-constrained WorkManager work, due five minutes after the first pending change (quiet time and
+  maximum wait are both five minutes, so the maximum wait governs), with 1, 5, 15 and 60 minute retries. The upload
+  compares the `auto.backupId` this device last wrote and never overwrites another device's copy or an existing copy
+  with a fresh empty vault without an explicit choice. A restore, reset or new install starts with it off; a cloud
+  restore re-enrolls with the password that opened the backup. A new recovery key rebuilds the prepared file.
   The rules and runbook live in `docs/firebase`; deploy them only with `firebase deploy --only firestore`.
 - Crashlytics and Analytics run in Android release builds only (off in debug builds). Analytics reports screen names
   alone, with no advertising ID; Crashlytics sends default crash reports with no custom keys or logs.

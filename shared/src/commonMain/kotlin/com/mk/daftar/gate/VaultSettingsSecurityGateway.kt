@@ -28,6 +28,7 @@ internal class VaultSettingsSecurityGateway(
     private val authenticator: VaultAuthenticator,
     private val session: VaultSession,
     private val prompter: BiometricPrompter,
+    private val onRecoveryChanged: () -> Unit = {},
 ) : SettingsSecurityGateway {
 
     override suspend fun biometricFacts(): BiometricFacts {
@@ -68,7 +69,11 @@ internal class VaultSettingsSecurityGateway(
 
     override suspend fun createRecoveryKey(pin: SecretBytes): Outcome<String, SecurityActionFailure> =
         when (val created = security.setUpRecovery(pin)) {
-            is Outcome.Success -> created
+            is Outcome.Success -> {
+                onRecoveryChanged()
+                created
+            }
+
             is Outcome.Failure -> Outcome.Failure(created.error.toSettingsFailure())
         }
 }

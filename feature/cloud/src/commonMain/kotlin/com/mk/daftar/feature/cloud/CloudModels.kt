@@ -1,5 +1,7 @@
 package com.mk.daftar.feature.cloud
 
+import com.mk.daftar.core.domain.cloud.AutomaticBackupSetup
+import com.mk.daftar.core.domain.cloud.AutomaticBackupStatus
 import com.mk.daftar.core.domain.cloud.CloudAccountState
 import com.mk.daftar.core.domain.cloud.CloudAvailability
 import com.mk.daftar.core.domain.cloud.CloudBackupVersion
@@ -61,7 +63,17 @@ data class CloudUiState(
     /** The version waiting for its one confirmation. */
     val pendingVersion: CloudBackupVersion? = null,
     val confirmAccountDelete: Boolean = false,
+    /** The automatic backup of this account. Unsupported platforms keep the default, which shows nothing. */
+    val auto: AutomaticBackupStatus = AutomaticBackupStatus(),
 ) : UiState {
+    /** The automatic backup is offered on this screen: from Settings, with an account, on a platform that has it. */
+    val autoOffered: Boolean
+        get() = mode == CloudMode.SETTINGS && auto.setup != AutomaticBackupSetup.UNSUPPORTED
+
+    /** Setup is asked for: signed in and not yet enrolled. */
+    val autoNeedsSetup: Boolean
+        get() = autoOffered && auto.setup == AutomaticBackupSetup.NEEDS_SETUP
+
     val canUpload: Boolean
         get() = mode == CloudMode.SETTINGS && availability == CloudAvailability.AVAILABLE
 
@@ -98,6 +110,12 @@ sealed interface CloudIntent : UiIntent {
 
     data object OpenUpload : CloudIntent
 
+    /** Opens the backup password form, for the first setup or to change the password. */
+    data class OpenAutoSetup(val changePassword: Boolean) : CloudIntent
+
+    /** After another device replaced the automatic copy: this device takes it over and resumes. */
+    data object TakeOver : CloudIntent
+
     /** The screen is shown again; the listing reloads when an upload was opened from it. */
     data object Returned : CloudIntent
 
@@ -112,6 +130,9 @@ sealed interface CloudIntent : UiIntent {
 sealed interface CloudEffect : UiEffect {
     /** Opens the upload form. */
     data object OpenUpload : CloudEffect
+
+    /** Opens the automatic backup password form. */
+    data class OpenAutoSetup(val changePassword: Boolean) : CloudEffect
 
     /** A verified download is ready for the restore wizard. The receiver takes ownership of its bytes. */
     data class RestoreReady(val download: CloudDownload) : CloudEffect

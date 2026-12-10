@@ -26,8 +26,13 @@ beforeEach(async () => {
   await env.clearFirestore();
 });
 
+// One instance per user: a batch accepts only references from its own Firestore instance.
+const dbs = new Map();
 function db(uid) {
-  return uid ? env.authenticatedContext(uid).firestore() : env.unauthenticatedContext().firestore();
+  if (!dbs.has(uid)) {
+    dbs.set(uid, uid ? env.authenticatedContext(uid).firestore() : env.unauthenticatedContext().firestore());
+  }
+  return dbs.get(uid);
 }
 
 async function seedActive(uid, revision = 1) {
@@ -69,9 +74,10 @@ test('the control document cannot be deleted by the client', async () => {
   await assertFails(deleteDoc(doc(db('alice'), 'users/alice')));
 });
 
-test('a fourth backup slot and nested documents are denied', async () => {
+test('a fifth backup slot and nested documents are denied', async () => {
   await seedActive('alice');
   await assertFails(setDoc(doc(db('alice'), 'users/alice/backups/3'), validBackup()));
+  await assertFails(setDoc(doc(db('alice'), 'users/alice/backups/4'), validBackup()));
   await assertFails(setDoc(doc(db('alice'), 'users/alice/backups/0/extra/x'), { any: 1 }));
 });
 
@@ -85,6 +91,21 @@ test('a valid backup write requires the matching revision increment in the same 
   const withoutIncrement = db('alice').batch();
   withoutIncrement.set(doc(db('alice'), 'users/alice/backups/1'), validBackup());
   await assertFails(withoutIncrement.commit());
+});
+
+test('the automatic slot follows the same atomic revision rule as the manual slots', async () => {
+  await seedActive('alice', 1);
+  const write = db('alice').batch();
+  write.set(doc(db('alice'), 'users/alice/backups/auto'), validBackup());
+  write.update(doc(db('alice'), 'users/alice'), { revision: 2, updatedAt: serverTimestamp(), schemaVersion: 1, state: 'active' });
+  await assertSucceeds(write.commit());
+
+  const withoutIncrement = db('alice').batch();
+  withoutIncrement.set(doc(db('alice'), 'users/alice/backups/auto'), validBackup());
+  await assertFails(withoutIncrement.commit());
+
+  await assertFails(setDoc(doc(db('bob'), 'users/alice/backups/auto'), validBackup()));
+  await assertFails(setDoc(doc(db('alice'), 'users/alice/backups/auto'), { ...validBackup(), ciphertext: ciphertext(786433) }));
 });
 
 test('invalid field types, lengths and digests are rejected', async () => {

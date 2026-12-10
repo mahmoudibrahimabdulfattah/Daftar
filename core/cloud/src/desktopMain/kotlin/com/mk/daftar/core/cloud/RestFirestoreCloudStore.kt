@@ -63,7 +63,13 @@ internal class RestFirestoreCloudStore(
     private suspend fun read(api: Api, root: String): Reads {
         val control = api.get(listOf(root))
         val state = control[root]?.fields?.text("state")
-        val slots = if (state == "active") api.get((0 until SLOTS).map { "$root/$BACKUPS/$it" }) else emptyMap()
+        val slots = if (state ==
+            "active"
+        ) {
+            api.get((0 until SLOTS).map { "$root/$BACKUPS/${cloudSlotName(it)}" })
+        } else {
+            emptyMap()
+        }
         return Reads(root, control + slots, slotsRead = state == "active")
     }
 
@@ -139,7 +145,7 @@ internal class RestFirestoreCloudStore(
     private companion object {
         const val USERS = "users"
         const val BACKUPS = "backups"
-        const val SLOTS = 3
+        const val SLOTS = 4
         const val MAX_ATTEMPTS = 5
     }
 }
@@ -190,7 +196,7 @@ private class Document(val fields: JsonObject, val updateTime: String)
 private class Reads(val root: String, val documents: Map<String, Document?>, val slotsRead: Boolean) {
     val control: Document? get() = documents[root]
 
-    fun slot(index: Int): Document? = documents["$root/backups/$index"]
+    fun slot(index: Int): Document? = documents["$root/backups/${cloudSlotName(index)}"]
 }
 
 /** A write and the document it targets. Its precondition comes from what the attempt read about that document. */
@@ -248,7 +254,7 @@ private class RestCloudTransaction(
     override fun writeSlot(slot: Int, record: SlotRecord) {
         val ciphertext = checkNotNull(record.ciphertext) { "A backup write needs ciphertext" }
         writes += set(
-            name = "$root/backups/$slot",
+            name = "$root/backups/${cloudSlotName(slot)}",
             fields = buildJsonObject {
                 put("backupId", string(record.backupId))
                 put("formatVersion", integer(record.formatVersion))
@@ -261,7 +267,7 @@ private class RestCloudTransaction(
     }
 
     override fun deleteSlot(slot: Int) {
-        val name = "$root/backups/$slot"
+        val name = "$root/backups/${cloudSlotName(slot)}"
         writes += PendingWrite(name, buildJsonObject { put("delete", name) })
     }
 

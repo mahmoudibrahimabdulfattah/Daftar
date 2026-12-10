@@ -4,6 +4,7 @@ import com.mk.daftar.core.backup.BackupEncryptor
 import com.mk.daftar.core.backup.BackupError
 import com.mk.daftar.core.backup.BackupSnapshotSource
 import com.mk.daftar.core.common.Outcome
+import com.mk.daftar.core.domain.cloud.AutomaticBackup
 import com.mk.daftar.core.domain.cloud.CloudAccount
 import com.mk.daftar.core.domain.cloud.CloudAccountGateway
 import com.mk.daftar.core.domain.cloud.CloudAccountState
@@ -18,6 +19,7 @@ import com.mk.daftar.core.domain.cloud.CloudListing
 import com.mk.daftar.core.domain.cloud.CloudProvider
 import com.mk.daftar.core.domain.cloud.CloudSignInHandoff
 import com.mk.daftar.core.domain.cloud.CloudUploadPhase
+import com.mk.daftar.core.domain.cloud.UnsupportedAutomaticBackup
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +36,7 @@ class CloudBackupRepositoryImpl(
     private val encryptor: BackupEncryptor,
     private val appVersion: String,
     private val clock: Clock,
+    private val automatic: AutomaticBackup = UnsupportedAutomaticBackup,
 ) : CloudBackupRepository {
 
     @Volatile
@@ -75,6 +78,8 @@ class CloudBackupRepositoryImpl(
 
     override suspend fun signOut() {
         generation += 1
+        // Signing out is the only way to stop automatic backup: its work, credential and queue go first, uploads stay.
+        automatic.disable()
         gateway.signOut()
     }
 
@@ -93,6 +98,8 @@ class CloudBackupRepositoryImpl(
     override suspend fun deleteVersion(version: CloudBackupVersion): Outcome<Unit, CloudError> {
         val account = gateway.currentAccount() ?: return notSignedIn()
         val captured = generation
+        // Deleting the automatic copy disconnects automatic backup first, so it is not recreated at once.
+        if (version.isAutomatic) automatic.disable()
         return service.deleteVersion(account.uid, version).current(captured)
     }
 
@@ -138,6 +145,8 @@ class CloudBackupRepositoryImpl(
     override suspend fun deleteAccount(): Outcome<Unit, CloudError> {
         val account = gateway.currentAccount() ?: return notSignedIn()
         val captured = generation
+        // Automatic work stops before anything is deleted, and a failed deletion never restarts it.
+        automatic.disable()
         when (val reauth = gateway.reauthenticate()) {
             is CloudAuthOutcome.SignedIn -> if (reauth.account.uid != account.uid) {
                 // Another account answered the sign-in. Nothing of the original account is touched.

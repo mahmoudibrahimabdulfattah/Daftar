@@ -54,5 +54,6 @@ fun analyticsScreenName(route: NavKey): String = when (route) {
     BackupExportRoute -> "backup_export"
     CloudRoute -> "cloud"
     CloudUploadRoute -> "cloud_upload"
+    is AutoBackupSetupRoute -> "auto_backup_setup"
     else -> "other"
 }
