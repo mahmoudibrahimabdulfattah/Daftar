@@ -194,7 +194,7 @@ internal object BackupFixtures {
         ),
     )
 
-    /** A buy of 2 grams with the default fee, then a sale of 0.5 gram with none. The ledger never oversells. */
+    /** A buy of 2 grams with the default fee, then a sale of 0.5 gram with none, compared with that buy. The ledger never oversells. */
     fun thndrGoldTrades(): List<Stored<ThndrGoldTrade>> = listOf(
         Stored(
             ThndrGoldTrade.create(
@@ -219,6 +219,7 @@ internal object BackupFixtures {
                 feePercent = Decimal.ZERO,
                 createdAt = created,
                 updatedAt = created,
+                compareBuyId = ThndrGoldTradeId("trade-1"),
             ),
             1,
         ),

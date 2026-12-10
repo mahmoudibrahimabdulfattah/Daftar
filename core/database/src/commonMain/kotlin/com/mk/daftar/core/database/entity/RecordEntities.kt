@@ -175,6 +175,7 @@ data class ThndrGoldTradeEntity(
     @ColumnInfo(name = "fee_percent") val feePercent: String,
     @ColumnInfo(name = "fee") val fee: String,
     @ColumnInfo(name = "total") val total: String,
+    @ColumnInfo(name = "compare_buy_id") val compareBuyId: String? = null,
 )
 
 /*

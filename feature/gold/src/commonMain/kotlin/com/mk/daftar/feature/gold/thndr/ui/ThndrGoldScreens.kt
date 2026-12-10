@@ -76,6 +76,7 @@ import com.mk.daftar.feature.gold.resources.thndr_realized_profit
 import com.mk.daftar.feature.gold.resources.thndr_record_buy
 import com.mk.daftar.feature.gold.resources.thndr_record_sell
 import com.mk.daftar.feature.gold.resources.thndr_remaining_cost
+import com.mk.daftar.feature.gold.resources.thndr_result_average
 import com.mk.daftar.feature.gold.resources.thndr_sell
 import com.mk.daftar.feature.gold.resources.thndr_trade_line
 import com.mk.daftar.feature.gold.resources.thndr_unrealized_info
@@ -305,16 +306,40 @@ private fun ThndrTradeItem(row: ThndrTradeRow, hidden: Boolean, hiddenText: Stri
             )
         },
         onClick = onOpen,
-        value = {
-            val profit = row.profit
-            DaftarAmount(
-                amount = if (profit != null) profit.thndrSignedMoney() else row.total.thndrMoney(),
-                unit = egp,
-                masked = hidden,
-                maskedDescription = hiddenText,
-                style = DaftarTheme.typography.ledgerValue,
-                color = profit?.resultSign()?.color() ?: DaftarTheme.colors.ink,
-            )
+        supporting = row.comparison?.let { comparison ->
+            {
+                val profit = row.profit!!
+                val average = stringResource(
+                    Res.string.thndr_result_average,
+                    if (hidden) hiddenText else profit.thndrSignedMoney(),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xxs)) {
+                    Text(
+                        text = average,
+                        style = DaftarTheme.typography.ledgerValue,
+                        color = if (hidden) DaftarTheme.colors.muted else profit.resultSign().color(),
+                    )
+                    Text(
+                        text = comparisonText(comparison, row.tradedOn, hidden, hiddenText),
+                        style = DaftarTheme.typography.fineText,
+                        color = DaftarTheme.colors.muted,
+                    )
+                }
+            }
+        },
+        value = if (buy) {
+            {
+                DaftarAmount(
+                    amount = row.total.thndrMoney(),
+                    unit = egp,
+                    masked = hidden,
+                    maskedDescription = hiddenText,
+                    style = DaftarTheme.typography.ledgerValue,
+                    color = DaftarTheme.colors.ink,
+                )
+            }
+        } else {
+            null
         },
     )
 }

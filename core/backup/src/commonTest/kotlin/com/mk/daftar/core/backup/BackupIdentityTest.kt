@@ -156,7 +156,7 @@ class BackupIdentityTest {
             zakatYears = version.zakatYears,
         )
 
-        val current = v2.toV3().toV4().toCurrent()
+        val current = v2.toV3().toV4().toV5().toCurrent()
 
         assertEquals(null, current.banks.single().institutionId)
         assertEquals(false, current.banks.single().identityReviewed)
@@ -201,6 +201,6 @@ class BackupIdentityTest {
             zakatTrackingStartYear = null,
             zakatYears = emptyList(),
         )
-        return document.toV3().toV4().toCurrent().remoteQuotes.single()
+        return document.toV3().toV4().toV5().toCurrent().remoteQuotes.single()
     }
 }

@@ -22,6 +22,7 @@ fun ThndrGoldTradeEntity.toStored(): Stored<ThndrGoldTrade> {
             total = canonicalDecimal(TRADES, "total", total),
             createdAt = instantOf(TRADES, "created", createdSeconds, createdNanos),
             updatedAt = instantOf(TRADES, "updated", updatedSeconds, updatedNanos),
+            compareBuyId = compareBuyId?.let { ThndrGoldTradeId(it) },
         )
     }
     return Stored(trade, checkRevision(TRADES, revision))
@@ -41,4 +42,5 @@ fun ThndrGoldTrade.toEntity(revision: Long): ThndrGoldTradeEntity = ThndrGoldTra
     feePercent = feePercent.toPlainString(),
     fee = fee.toPlainString(),
     total = total.toPlainString(),
+    compareBuyId = compareBuyId?.value,
 )

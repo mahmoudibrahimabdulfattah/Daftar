@@ -15,6 +15,7 @@ import com.mk.daftar.feature.gold.resources.gold_months
 import com.mk.daftar.feature.gold.resources.thndr_common_cancel
 import com.mk.daftar.feature.gold.resources.thndr_common_date_pick
 import com.mk.daftar.feature.gold.resources.thndr_date
+import com.mk.daftar.feature.gold.resources.thndr_date_short
 import com.mk.daftar.feature.gold.thndr.isolated
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -57,6 +58,20 @@ internal fun thndrDateText(date: LocalDate): String = stringResource(
     stringArrayResource(Res.array.gold_months)[date.month.ordinal],
     date.year.toString().isolated(),
 )
+
+/** A buy's day as a comparison names it: the year only when it differs from the sale's. */
+@Composable
+internal fun thndrCompareDateText(buyDate: LocalDate, saleDate: LocalDate): String = if (buyDate.year ==
+    saleDate.year
+) {
+    stringResource(
+        Res.string.thndr_date_short,
+        buyDate.day.toString().isolated(),
+        stringArrayResource(Res.array.gold_months)[buyDate.month.ordinal],
+    )
+} else {
+    thndrDateText(buyDate)
+}
 
 private fun LocalDate.toUtcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 

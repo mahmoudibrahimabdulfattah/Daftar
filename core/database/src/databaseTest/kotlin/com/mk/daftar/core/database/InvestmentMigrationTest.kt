@@ -76,7 +76,7 @@ class InvestmentMigrationTest {
         db.close()
 
         withRawConnection(path) { connection ->
-            assertEquals(5L, connection.scalarLong("PRAGMA user_version"))
+            assertEquals(6L, connection.scalarLong("PRAGMA user_version"))
             val triggers = connection.names("SELECT name FROM sqlite_master WHERE type = 'trigger'").toSet()
             assertEquals(true, triggers.containsAll(ValidationTriggersV4.triggerNames))
             connection.execute(investmentSql("ok", "50000.25", convertedFrom = "wallet-old"))

@@ -74,6 +74,12 @@ class ThndrTradeViewModel(
 
             is ThndrTradeIntent.DateChosen -> chooseDate(intent.date)
 
+            is ThndrTradeIntent.CompareBuyChosen -> {
+                if (currentState.eligibleBuys.any { it.id == intent.id }) {
+                    edit { copy(pickedBuyId = intent.id.value) }
+                }
+            }
+
             ThndrTradeIntent.Save -> save()
 
             ThndrTradeIntent.DismissFailure -> reduce { copy(failure = null) }
@@ -134,18 +140,19 @@ class ThndrTradeViewModel(
     private fun onOverview(overview: ThndrGoldOverview) {
         if (currentState.completed) return
         val others = positionWithout(overview, tradeId)
+        val buys = overview.trades.map { it.value }.filter { it.kind == GoldTradeKind.BUY }
         if (tradeId == null) {
             initialized = true
-            reduce { copy(phase = GoldPhase.Ready, others = others) }
+            reduce { copy(phase = GoldPhase.Ready, others = others, buys = buys) }
             return
         }
         val stored = overview.trades.firstOrNull { it.value.id == tradeId }
         if (stored == null) {
-            reduce { copy(phase = GoldPhase.Missing, others = others) }
+            reduce { copy(phase = GoldPhase.Missing, others = others, buys = buys) }
             return
         }
         latest = stored
-        reduce { copy(others = others) }
+        reduce { copy(others = others, buys = buys) }
         when {
             !initialized -> {
                 initialized = true
@@ -184,7 +191,7 @@ class ThndrTradeViewModel(
             reduce { copy(dateInvalid = true) }
             return
         }
-        val input = ThndrGoldTradeInput(state.kind, state.draft.date, price, grams, fee)
+        val input = ThndrGoldTradeInput(state.kind, state.draft.date, price, grams, fee, state.compareBuy?.id)
         val id = tradeId
         val revision = loadedRevision
         if (id != null && revision == null) return

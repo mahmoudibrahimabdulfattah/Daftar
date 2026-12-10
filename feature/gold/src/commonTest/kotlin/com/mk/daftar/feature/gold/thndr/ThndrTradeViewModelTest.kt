@@ -3,12 +3,14 @@ package com.mk.daftar.feature.gold.thndr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mk.daftar.core.domain.storage.StorageError
+import com.mk.daftar.core.domain.thndr.SaleComparison
 import com.mk.daftar.core.domain.usecase.CreateThndrGoldTradeUseCase
 import com.mk.daftar.core.domain.usecase.DeleteThndrGoldTradeUseCase
 import com.mk.daftar.core.domain.usecase.UpdateThndrGoldTradeUseCase
 import com.mk.daftar.core.model.GoldTradeKind.BUY
 import com.mk.daftar.core.model.GoldTradeKind.SELL
 import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
 import com.mk.daftar.feature.gold.GoldAction
 import com.mk.daftar.feature.gold.GoldEffect
@@ -280,5 +282,116 @@ class ThndrTradeViewModelTest {
     fun aMissingTradeShowsTheMissingState() = runVmTest {
         val rig = rig(ThndrTradeTarget.Existing("nope"))
         assertEquals(GoldPhase.Missing, rig.state.phase)
+    }
+
+    // Three buys (20 Sep, 1 Oct, 8 Oct, 1 g each at 1.5%) and room to sell; the clock reads 12 Oct.
+    private val buys = listOf(
+        thndrTrade("a", BUY, "2026-09-20", "6000", "1", "1.5"),
+        thndrTrade("b", BUY, "2026-10-01", "6500", "1", "1.5"),
+        thndrTrade("c", BUY, "2026-10-08", "7000", "1", "1.5"),
+    )
+
+    private fun ids(rig: Rig) = rig.state.eligibleBuys.map { it.id.value }
+
+    @Test
+    fun aNewSaleDefaultsToTheLatestEligibleBuyAndFollowsTheDateUntilAPick() = runVmTest {
+        val rig = rig(ThndrTradeTarget.New(sell = true), trades = buys)
+        assertEquals(listOf("c", "b", "a"), ids(rig))
+        assertEquals("c", rig.state.compareBuy?.id?.value)
+        assertNull(rig.state.draft.pickedBuyId)
+        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-10-05")))
+        assertEquals(listOf("b", "a"), ids(rig))
+        assertEquals("b", rig.state.compareBuy?.id?.value)
+        assertFalse(rig.state.compareInvalid)
+    }
+
+    @Test
+    fun aManualPickIsKeptWhileEligibleAndBlocksSavingOnceItIsNot() = runVmTest {
+        val rig = rig(ThndrTradeTarget.New(sell = true), trades = buys)
+        fill(rig, price = "7000", grams = "1")
+        rig.viewModel.onIntent(ThndrTradeIntent.CompareBuyChosen(ThndrGoldTradeId("b")))
+        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-10-10")))
+        assertEquals("b", rig.state.compareBuy?.id?.value)
+        assertTrue(rig.state.canSave)
+
+        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-09-25")))
+        assertTrue(rig.state.compareInvalid)
+        assertNull(rig.state.compareBuy)
+        assertFalse(rig.state.canSave)
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        assertTrue(rig.repository.createdInputs.isEmpty())
+
+        // A buy dated after the sale is not accepted as a choice; an eligible one clears the block.
+        rig.viewModel.onIntent(ThndrTradeIntent.CompareBuyChosen(ThndrGoldTradeId("c")))
+        assertTrue(rig.state.compareInvalid)
+        rig.viewModel.onIntent(ThndrTradeIntent.CompareBuyChosen(ThndrGoldTradeId("a")))
+        assertFalse(rig.state.compareInvalid)
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        assertEquals(ThndrGoldTradeId("a"), rig.repository.createdInputs.single().compareBuyId)
+    }
+
+    @Test
+    fun aSaleSavesTheDefaultBuyAndTheComparisonIsExact() = runVmTest {
+        val rig = rig(ThndrTradeTarget.New(sell = true), trades = buys)
+        fill(rig, price = "7000", grams = "1")
+        // Buy c costs 7000 + 1.5% = 7105 a gram, so selling 1 g at 7000 compares at -105; the average cost differs.
+        val comparison = assertNotNull(rig.state.comparison) as SaleComparison.Result
+        assertEquals("c", comparison.buy.id.value)
+        assertEquals("−105.00", comparison.amount.thndrSignedMoney())
+        assertEquals("+402.50", rig.state.sale?.netProfit?.thndrSignedMoney())
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        assertEquals(ThndrGoldTradeId("c"), rig.repository.createdInputs.single().compareBuyId)
+    }
+
+    @Test
+    fun aSaleWithNoBuyOnOrBeforeItsDateShowsTheEmptyStateAndSavesNull() = runVmTest {
+        val rig = rig(ThndrTradeTarget.New(sell = true), trades = buys)
+        fill(rig, price = "7000", grams = "1")
+        rig.viewModel.onIntent(ThndrTradeIntent.DateChosen(LocalDate.parse("2026-09-10")))
+        assertTrue(rig.state.compareEmpty)
+        assertFalse(rig.state.compareInvalid)
+        // The ledger would oversell on that date only if the repository said so; the fake checks the whole ledger.
+        assertTrue(rig.state.canSave)
+        assertEquals(SaleComparison.Unavailable, rig.state.comparison)
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        assertNull(rig.repository.createdInputs.single().compareBuyId)
+    }
+
+    @Test
+    fun editingALegacySaleShowsTheDefaultPreselectedAndSavingStoresIt() = runVmTest {
+        val rig = rig(ThndrTradeTarget.Existing("s"), trades = buys + thndrTrade("s", SELL, "2026-10-09", "7200", "1"))
+        assertNull(rig.state.draft.pickedBuyId)
+        assertEquals("c", rig.state.compareBuy?.id?.value)
+        assertFalse(rig.state.dirty)
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        val saved = rig.repository.current.single { it.value.id.value == "s" }.value
+        assertEquals(ThndrGoldTradeId("c"), saved.compareBuyId)
+    }
+
+    @Test
+    fun editingASaleWhoseChosenBuyWasDeletedRequiresAnotherChoice() = runVmTest {
+        val sale = thndrTrade("s", SELL, "2026-10-09", "7200", "1", compareBuyId = "gone")
+        val rig = rig(ThndrTradeTarget.Existing("s"), trades = buys + sale)
+        assertEquals("gone", rig.state.draft.pickedBuyId)
+        assertTrue(rig.state.compareInvalid)
+        assertFalse(rig.state.canSave)
+        rig.viewModel.onIntent(ThndrTradeIntent.CompareBuyChosen(ThndrGoldTradeId("b")))
+        assertTrue(rig.state.canSave)
+    }
+
+    @Test
+    fun aPurchaseNeverCarriesAComparisonBuy() = runVmTest {
+        val rig = rig(ThndrTradeTarget.New(sell = false), trades = buys)
+        fill(rig, price = "7000", grams = "1")
+        assertTrue(rig.state.eligibleBuys.isEmpty())
+        assertNull(rig.state.compareBuy)
+        rig.viewModel.onIntent(ThndrTradeIntent.Save)
+        runCurrent()
+        assertNull(rig.repository.createdInputs.single().compareBuyId)
     }
 }

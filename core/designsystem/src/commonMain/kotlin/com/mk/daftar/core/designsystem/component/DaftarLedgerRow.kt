@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -41,7 +42,7 @@ enum class DaftarTileTone {
 /**
  * A row in a list of holdings or settings: a tile icon, title and subtitle, then a value. [value] may wrap to a
  * second line at large font sizes. [leading] replaces the tile icon when a row carries its own identity tile, such as
- * a bank or a currency badge. With [onClick] the row is a button, shows a chevron and a focus ring.
+ * a bank or a currency badge. [supporting] adds lines under the subtitle, such as a second result. With [onClick] the row is a button, shows a chevron and a focus ring.
  */
 @Composable
 fun DaftarLedgerRow(
@@ -52,6 +53,7 @@ fun DaftarLedgerRow(
     tone: DaftarTileTone = DaftarTileTone.Default,
     leading: (@Composable () -> Unit)? = null,
     value: (@Composable () -> Unit)? = null,
+    supporting: (@Composable ColumnScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     selected: Boolean = false,
     style: Style = Style,
@@ -92,6 +94,10 @@ fun DaftarLedgerRow(
                 if (subtitle != null) {
                     Spacer(Modifier.height(3.dp))
                     Text(subtitle, style = typography.rowSubtitle, color = colors.muted)
+                }
+                if (supporting != null) {
+                    Spacer(Modifier.height(DaftarSpacing.xxs))
+                    supporting()
                 }
             }
             if (value != null) {

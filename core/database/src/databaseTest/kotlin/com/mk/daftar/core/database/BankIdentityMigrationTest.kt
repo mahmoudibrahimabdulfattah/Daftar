@@ -9,6 +9,7 @@ import com.mk.daftar.core.database.schema.ValidationTriggersV2
 import com.mk.daftar.core.database.schema.ValidationTriggersV3
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
 import com.mk.daftar.core.database.schema.ValidationTriggersV5
+import com.mk.daftar.core.database.schema.ValidationTriggersV6
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -137,14 +138,15 @@ class BankIdentityMigrationTest {
                 (
                     ValidationTriggersV1.triggerNames + ValidationTriggersV2.triggerNames +
                         ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames +
-                        ValidationTriggersV5.triggerNames
+                        ValidationTriggersV5.triggerNames +
+                        ValidationTriggersV6.triggerNames
                     ).toSet(),
                 connection.names("SELECT name FROM sqlite_master WHERE type = 'trigger'").toSet(),
             )
             assertEquals(
-                5L,
+                6L,
                 connection.scalarLong("PRAGMA user_version"),
-                "a version two file migrates through to five",
+                "a version two file migrates through to six",
             )
             // The upgraded file accepts a Banque Misr rate with its basis; the old provider list refused it.
             connection.execute(

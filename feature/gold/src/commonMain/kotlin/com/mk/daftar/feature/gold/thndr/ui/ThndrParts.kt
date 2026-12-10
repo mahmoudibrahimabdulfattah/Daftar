@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -26,11 +27,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.component.DaftarAmount
 import com.mk.daftar.core.designsystem.component.DaftarCard
+import com.mk.daftar.core.designsystem.component.DaftarIcon
 import com.mk.daftar.core.designsystem.component.DaftarIconButton
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
@@ -40,9 +43,17 @@ import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.balance_hidden
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
+import com.mk.daftar.core.domain.thndr.SaleComparison
+import com.mk.daftar.core.domain.thndr.effectiveCostPerGram
 import com.mk.daftar.core.model.Decimal
+import com.mk.daftar.core.model.ThndrGoldTrade
+import com.mk.daftar.core.model.ThndrGoldTradeId
 import com.mk.daftar.feature.gold.resources.Res
 import com.mk.daftar.feature.gold.resources.thndr_common_unit_egp
+import com.mk.daftar.feature.gold.resources.thndr_compare_choose
+import com.mk.daftar.feature.gold.resources.thndr_compare_cost
+import com.mk.daftar.feature.gold.resources.thndr_compare_option
+import com.mk.daftar.feature.gold.resources.thndr_compare_unavailable
 import com.mk.daftar.feature.gold.resources.thndr_if_sold_even
 import com.mk.daftar.feature.gold.resources.thndr_if_sold_loss
 import com.mk.daftar.feature.gold.resources.thndr_if_sold_profit
@@ -55,8 +66,14 @@ import com.mk.daftar.feature.gold.resources.thndr_info_spread_example
 import com.mk.daftar.feature.gold.resources.thndr_info_spread_note
 import com.mk.daftar.feature.gold.resources.thndr_info_spread_title
 import com.mk.daftar.feature.gold.resources.thndr_info_unrealized_body
+import com.mk.daftar.feature.gold.resources.thndr_result_comparison
 import com.mk.daftar.feature.gold.thndr.ResultSign
 import com.mk.daftar.feature.gold.thndr.ifSoldLine
+import com.mk.daftar.feature.gold.thndr.isolated
+import com.mk.daftar.feature.gold.thndr.thndrGrams
+import com.mk.daftar.feature.gold.thndr.thndrMoney
+import com.mk.daftar.feature.gold.thndr.thndrSignedMoney
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 /** The profit colour: primary for a gain, error for a loss, muted when it is even. Never colour alone: the sign is text. */
@@ -286,6 +303,93 @@ internal fun ThndrUnrealizedInfoSheet(onDismiss: () -> Unit) {
         ) {
             Text(stringResource(Res.string.thndr_info_unrealized_body), style = DaftarTheme.typography.body)
             PrimaryButton(onClick = onDismiss, fullWidth = true) { Text(stringResource(Res.string.thndr_info_close)) }
+        }
+    }
+}
+
+/**
+ * The neutral comparison line: "versus buy on [date]" with the signed amount, or "comparison unavailable". The amount is
+ * [hiddenText] while values are hidden, so the sign never shows.
+ */
+@Composable
+internal fun comparisonText(
+    comparison: SaleComparison,
+    saleDate: LocalDate,
+    hidden: Boolean,
+    hiddenText: String,
+): String = when (comparison) {
+    is SaleComparison.Result -> stringResource(
+        Res.string.thndr_result_comparison,
+        thndrCompareDateText(comparison.buy.tradedOn, saleDate),
+        if (hidden) hiddenText else comparison.amount.thndrSignedMoney(),
+    )
+
+    SaleComparison.Unavailable -> stringResource(Res.string.thndr_compare_unavailable)
+}
+
+/** The buy as the field and each option name it: its date, grams times price, and what a gram cost with the fee. */
+@Composable
+internal fun compareOptionText(buy: ThndrGoldTrade): String = stringResource(
+    Res.string.thndr_compare_option,
+    thndrDateText(buy.tradedOn),
+    buy.grams.thndrGrams(),
+    buy.pricePerGram.thndrMoney(),
+)
+
+/** A single-choice sheet of the buys a sale may be compared with, newest first. Choosing one closes it. */
+@Composable
+internal fun ThndrCompareSheet(
+    buys: List<ThndrGoldTrade>,
+    selectedId: ThndrGoldTradeId?,
+    onPick: (ThndrGoldTradeId) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val typography = DaftarTheme.typography
+    val colors = DaftarTheme.colors
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = colors.surface,
+        contentColor = colors.ink,
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = DaftarSpacing.lg)
+                .padding(bottom = DaftarSpacing.xl),
+        ) {
+            Text(
+                text = stringResource(Res.string.thndr_compare_choose),
+                style = typography.sectionHeading,
+                modifier = Modifier.padding(bottom = DaftarSpacing.xs).semantics { heading() },
+            )
+            buys.forEach { buy ->
+                val selected = buy.id == selectedId
+                HorizontalDivider(color = colors.line, thickness = 1.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(buy.id) })
+                        .padding(vertical = DaftarSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(compareOptionText(buy), style = typography.ledgerTitle, color = colors.ink)
+                        Text(
+                            text = stringResource(
+                                Res.string.thndr_compare_cost,
+                                buy.effectiveCostPerGram().thndrMoney(),
+                            ),
+                            style = typography.rowSubtitle,
+                            color = colors.muted,
+                        )
+                    }
+                    if (selected) {
+                        DaftarIcon(icon = DaftarIcons.Check, contentDescription = null, tint = colors.primary)
+                    }
+                }
+            }
         }
     }
 }

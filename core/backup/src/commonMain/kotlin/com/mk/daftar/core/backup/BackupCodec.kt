@@ -338,7 +338,7 @@ class BackupCodec(
 
     /**
      * Routes by the payload's own schema version before any record is read. A newer version is refused as unsupported;
-     * versions one to five each have their own exact shape, and only the canonical encoding of that shape is accepted.
+     * versions one to six each have their own exact shape, and only the canonical encoding of that shape is accepted.
      */
     private fun parse(plaintext: ByteArray): Outcome<DecodedBackup, BackupError> {
         val text = plaintext.decodeToString()
@@ -349,6 +349,7 @@ class BackupCodec(
             version == 2 -> parseVersionTwo(text)
             version == 3 -> parseVersionThree(text)
             version == 4 -> parseVersionFour(text)
+            version == 5 -> parseVersionFive(text)
             version == BackupFormat.PAYLOAD_SCHEMA_VERSION -> parseCurrent(text)
             else -> Outcome.Failure(BackupError.CorruptPayload)
         }
@@ -380,7 +381,7 @@ class BackupCodec(
         if (BackupJson.encodeToString(PayloadDocumentV1.serializer(), document) != text) {
             return Outcome.Failure(BackupError.CorruptPayload)
         }
-        return finish(document.toV2().toV3().toV4().toCurrent())
+        return finish(document.toV2().toV3().toV4().toV5().toCurrent())
     }
 
     private fun parseVersionTwo(text: String): Outcome<DecodedBackup, BackupError> {
@@ -394,7 +395,7 @@ class BackupCodec(
         if (BackupJson.encodeToString(PayloadDocumentV2.serializer(), document) != text) {
             return Outcome.Failure(BackupError.CorruptPayload)
         }
-        return finish(document.toV3().toV4().toCurrent())
+        return finish(document.toV3().toV4().toV5().toCurrent())
     }
 
     private fun parseVersionThree(text: String): Outcome<DecodedBackup, BackupError> {
@@ -408,7 +409,7 @@ class BackupCodec(
         if (BackupJson.encodeToString(PayloadDocumentV3.serializer(), document) != text) {
             return Outcome.Failure(BackupError.CorruptPayload)
         }
-        return finish(document.toV4().toCurrent())
+        return finish(document.toV4().toV5().toCurrent())
     }
 
     private fun parseVersionFour(text: String): Outcome<DecodedBackup, BackupError> {
@@ -420,6 +421,20 @@ class BackupCodec(
             return Outcome.Failure(BackupError.CorruptPayload)
         }
         if (BackupJson.encodeToString(PayloadDocumentV4.serializer(), document) != text) {
+            return Outcome.Failure(BackupError.CorruptPayload)
+        }
+        return finish(document.toV5().toCurrent())
+    }
+
+    private fun parseVersionFive(text: String): Outcome<DecodedBackup, BackupError> {
+        val document = try {
+            BackupJson.decodeFromString(PayloadDocumentV5.serializer(), text)
+        } catch (failure: SerializationException) {
+            return Outcome.Failure(BackupError.CorruptPayload)
+        } catch (failure: IllegalArgumentException) {
+            return Outcome.Failure(BackupError.CorruptPayload)
+        }
+        if (BackupJson.encodeToString(PayloadDocumentV5.serializer(), document) != text) {
             return Outcome.Failure(BackupError.CorruptPayload)
         }
         return finish(document.toCurrent())
