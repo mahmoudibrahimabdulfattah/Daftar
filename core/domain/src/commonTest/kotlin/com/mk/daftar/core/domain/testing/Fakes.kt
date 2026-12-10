@@ -14,6 +14,7 @@ import com.mk.daftar.core.domain.repository.InvestmentConversionFailure
 import com.mk.daftar.core.domain.repository.InvestmentInput
 import com.mk.daftar.core.domain.repository.InvestmentRepository
 import com.mk.daftar.core.domain.repository.ManualQuoteInput
+import com.mk.daftar.core.domain.repository.NetWorthHistoryRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.QuoteSnapshot
 import com.mk.daftar.core.domain.repository.RefreshReport
@@ -35,6 +36,7 @@ import com.mk.daftar.core.model.GoldHoldingId
 import com.mk.daftar.core.model.InstitutionId
 import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.model.InvestmentAccountId
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.QuoteKey
 import com.mk.daftar.core.model.ThndrGoldTrade
 import com.mk.daftar.core.model.ThndrGoldTradeId
@@ -216,4 +218,16 @@ internal class FakePriceRepository(
         deleted += key to expectedRevision
         return Outcome.Failure(StorageError.Conflict)
     }
+}
+
+internal class FakeNetWorthHistoryRepository(
+    val points: MutableStateFlow<VaultRead<List<NetWorthPoint>>> = MutableStateFlow(VaultRead.Loading),
+) : NetWorthHistoryRepository {
+    override fun observeAll(): Flow<VaultRead<List<NetWorthPoint>>> = points
+
+    override suspend fun record(
+        points: List<NetWorthPoint>,
+        hourCutoff: Instant,
+        dayCutoff: Instant,
+    ): Outcome<Unit, StorageError> = unused()
 }

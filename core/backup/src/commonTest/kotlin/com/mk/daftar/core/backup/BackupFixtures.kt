@@ -29,6 +29,8 @@ import com.mk.daftar.core.model.InvestmentAccount
 import com.mk.daftar.core.model.InvestmentAccountId
 import com.mk.daftar.core.model.MerchantSide
 import com.mk.daftar.core.model.Money
+import com.mk.daftar.core.model.NetWorthBucket
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.NoteId
 import com.mk.daftar.core.model.PersonalNote
 import com.mk.daftar.core.model.QuoteKey
@@ -157,6 +159,7 @@ internal object BackupFixtures {
         ),
         investmentAccounts = investmentAccounts(),
         thndrGoldTrades = thndrGoldTrades(),
+        netWorthPoints = netWorthPoints(),
     )
 
     /**
@@ -191,6 +194,28 @@ internal object BackupFixtures {
                 updatedAt = created,
             ),
             1,
+        ),
+    )
+
+    /** An hour and a day point that start at the same instant (midnight), and a later hour point. */
+    fun netWorthPoints(): List<NetWorthPoint> = listOf(
+        NetWorthPoint(
+            NetWorthBucket.DAY,
+            Instant.parse("2026-10-11T21:00:00Z"),
+            Decimal.parseCanonical("1250000.5"),
+            Instant.parse("2026-10-11T23:10:00.25Z"),
+        ),
+        NetWorthPoint(
+            NetWorthBucket.HOUR,
+            Instant.parse("2026-10-11T21:00:00Z"),
+            Decimal.parseCanonical("1250000.5"),
+            Instant.parse("2026-10-11T21:30:00Z"),
+        ),
+        NetWorthPoint(
+            NetWorthBucket.HOUR,
+            Instant.parse("2026-10-11T22:00:00Z"),
+            Decimal.ZERO,
+            Instant.parse("2026-10-11T22:05:00Z"),
         ),
     )
 

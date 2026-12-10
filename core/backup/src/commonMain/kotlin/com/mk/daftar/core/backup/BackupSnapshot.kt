@@ -11,6 +11,7 @@ import com.mk.daftar.core.model.BankAccount
 import com.mk.daftar.core.model.CashBalance
 import com.mk.daftar.core.model.GoldHolding
 import com.mk.daftar.core.model.InvestmentAccount
+import com.mk.daftar.core.model.NetWorthPoint
 import com.mk.daftar.core.model.PersonalNote
 import com.mk.daftar.core.model.PriceQuote
 import com.mk.daftar.core.model.ThndrGoldTrade
@@ -53,6 +54,8 @@ data class BackupSnapshot(
     val investmentAccounts: List<Stored<InvestmentAccount>> = emptyList(),
     /** Thndr gold trades with their storage revisions. Empty for a version one to four payload. */
     val thndrGoldTrades: List<Stored<ThndrGoldTrade>> = emptyList(),
+    /** The net-worth history. Empty for a version one to six payload. Not a record: it never counts in [recordCount]. */
+    val netWorthPoints: List<NetWorthPoint> = emptyList(),
 ) {
     /** Every record across all collections. Preferences and the tracking start are not counted. */
     val recordCount: Int

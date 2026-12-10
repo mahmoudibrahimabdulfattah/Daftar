@@ -14,6 +14,7 @@ import com.mk.daftar.core.database.schema.ValidationTriggersV3
 import com.mk.daftar.core.database.schema.ValidationTriggersV4
 import com.mk.daftar.core.database.schema.ValidationTriggersV5
 import com.mk.daftar.core.database.schema.ValidationTriggersV6
+import com.mk.daftar.core.database.schema.ValidationTriggersV7
 import com.mk.daftar.core.domain.repository.ManualQuoteInput
 import com.mk.daftar.core.model.Bank
 import com.mk.daftar.core.model.BankAccount
@@ -304,7 +305,8 @@ class DaftarDatabaseRoomTest {
                     ValidationTriggersV1.triggerNames + ValidationTriggersV2.triggerNames +
                         ValidationTriggersV3.triggerNames + ValidationTriggersV4.triggerNames +
                         ValidationTriggersV5.triggerNames +
-                        ValidationTriggersV6.triggerNames
+                        ValidationTriggersV6.triggerNames +
+                        ValidationTriggersV7.triggerNames
                     )
                     .toSet(),
                 triggers.toSet(),

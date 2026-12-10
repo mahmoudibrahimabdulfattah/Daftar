@@ -142,6 +142,11 @@ mapping (`androidApp/build/outputs/mapping/release`), not a package-wide keep.
   with a fresh empty vault without an explicit choice. A restore, reset or new install starts with it off; a cloud
   restore re-enrolls with the password that opened the backup. A new recovery key rebuilds the prepared file.
   The rules and runbook live in `docs/firebase`; deploy them only with `firebase deploy --only firestore`.
+- Net-worth history (schema v7, payload v7): `net_worth_points` holds one EGP total per local hour (kept 48 hours) and
+  per local day (kept 5 years), written by `NetWorthRecorder` only while the vault is open and the valuation is
+  complete. Totals are never negative. The table is deliberately absent from `VaultChangeTracker`, so a point never
+  marks a pending automatic backup; it travels in the next backup that a real change triggers. Restores and resets
+  replace it with the vault; a payload older than v7 restores with an empty history.
 - Crashlytics and Analytics run in Android release builds only (off in debug builds). Analytics reports screen names
   alone, with no advertising ID; Crashlytics sends default crash reports with no custom keys or logs.
 

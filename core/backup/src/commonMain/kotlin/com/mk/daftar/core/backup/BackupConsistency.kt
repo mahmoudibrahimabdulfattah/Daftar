@@ -27,7 +27,8 @@ internal fun BackupSnapshot.isConsistent(): Boolean {
     if (bankAccounts.any { it.bankId !in bankIds }) return false
     if (remoteQuotes.map { remoteSlot(it) }.hasDuplicates()) return false
     if (manualQuotes.map { quoteKeyOf(it) }.hasDuplicates()) return false
-    return yearsAreConsistent() && investmentsAreConsistent() && thndrGoldIsConsistent()
+    return yearsAreConsistent() && investmentsAreConsistent() && thndrGoldIsConsistent() &&
+        netWorthPoints.map { it.bucket to it.bucketStart }.hasDuplicates().not()
 }
 
 /**

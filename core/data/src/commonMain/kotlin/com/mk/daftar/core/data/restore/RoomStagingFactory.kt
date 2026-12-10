@@ -130,4 +130,5 @@ internal fun BackupSnapshot.toRestoreRows(): RestoreRows = RestoreRows(
     zakatTracking = zakatTrackingStartYear?.let { startYearRow(it) },
     investmentAccounts = investmentAccounts.map { it.value.toEntity(it.revision) },
     thndrGoldTrades = thndrGoldTrades.map { it.value.toEntity(it.revision) },
+    netWorthPoints = netWorthPoints.map { it.toEntity() },
 )

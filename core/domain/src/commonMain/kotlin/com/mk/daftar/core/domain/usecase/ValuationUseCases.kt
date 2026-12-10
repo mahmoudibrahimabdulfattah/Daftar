@@ -4,12 +4,16 @@ import com.mk.daftar.core.domain.repository.BankRepository
 import com.mk.daftar.core.domain.repository.CashRepository
 import com.mk.daftar.core.domain.repository.GoldRepository
 import com.mk.daftar.core.domain.repository.InvestmentRepository
+import com.mk.daftar.core.domain.repository.NetWorthHistoryRepository
 import com.mk.daftar.core.domain.repository.PriceRepository
 import com.mk.daftar.core.domain.repository.QuoteSnapshot
 import com.mk.daftar.core.domain.repository.ThndrGoldRepository
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.domain.storage.Stored
 import com.mk.daftar.core.domain.storage.VaultRead
+import com.mk.daftar.core.domain.valuation.NetWorthHistoryRules
+import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthSeries
 import com.mk.daftar.core.domain.valuation.PortfolioInput
 import com.mk.daftar.core.domain.valuation.PortfolioValuation
 import com.mk.daftar.core.domain.valuation.SelectedQuotes
@@ -24,6 +28,7 @@ import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.TimeZone
 
 /** Selected quotes, re-evaluated for age while collected. Emits only for the open session's generation. */
 class ObserveSelectedQuotesUseCase(
@@ -132,4 +137,40 @@ class ObservePortfolioValuationUseCase(
         val investments: VaultRead<List<Stored<InvestmentAccount>>>,
         val thndrGold: VaultRead<List<Stored<ThndrGoldTrade>>>,
     )
+}
+
+/**
+ * The net-worth history of one [NetWorthRange] for the open vault, ending at today's live total. The stored points
+ * come from the history repository; the live total comes from [ObservePortfolioValuationUseCase] and replaces the
+ * current bucket, so the chart always ends at what Home shows. While the valuation is incomplete the stored points are
+ * shown as they are. Locked or loading history is never shown as an empty series.
+ */
+class ObserveNetWorthHistoryUseCase(
+    private val session: VaultSession,
+    private val history: NetWorthHistoryRepository,
+    private val portfolio: ObservePortfolioValuationUseCase,
+    private val clock: Clock,
+    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+) {
+    operator fun invoke(range: NetWorthRange): Flow<VaultRead<NetWorthSeries>> =
+        observeInSession(session) { generation ->
+            combine(history.observeAll(), portfolio(), clockTicks(clock)) { stored, valuation, _ ->
+                when {
+                    stored is VaultRead.Failed -> stored
+
+                    else -> {
+                        val points = stored.valueOf(generation)
+                        if (points == null) {
+                            VaultRead.Loading
+                        } else {
+                            val live = (valuation as? VaultRead.Ready)?.valueOf(generation)?.totalEgp
+                            VaultRead.Ready(
+                                generation,
+                                NetWorthHistoryRules.series(points, range, clock.now(), zone(), live),
+                            )
+                        }
+                    }
+                }
+            }
+        }
 }

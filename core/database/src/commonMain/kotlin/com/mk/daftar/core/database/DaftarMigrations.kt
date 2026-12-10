@@ -7,6 +7,7 @@ import com.mk.daftar.core.database.migration.Migration2To3
 import com.mk.daftar.core.database.migration.Migration3To4
 import com.mk.daftar.core.database.migration.Migration4To5
 import com.mk.daftar.core.database.migration.Migration5To6
+import com.mk.daftar.core.database.migration.Migration6To7
 import com.mk.daftar.core.database.schema.ValidationTriggersV2
 
 /**
@@ -19,6 +20,7 @@ internal val daftarMigrations: Array<Migration> = arrayOf(
     Migration3To4,
     Migration4To5,
     Migration5To6,
+    Migration6To7,
 )
 
 /**

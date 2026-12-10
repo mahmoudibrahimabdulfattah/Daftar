@@ -11,6 +11,7 @@ import com.mk.daftar.core.database.dao.CashBalanceDao
 import com.mk.daftar.core.database.dao.GoldHoldingDao
 import com.mk.daftar.core.database.dao.InvestmentAccountDao
 import com.mk.daftar.core.database.dao.ManualQuoteDao
+import com.mk.daftar.core.database.dao.NetWorthPointDao
 import com.mk.daftar.core.database.dao.PersonalNoteDao
 import com.mk.daftar.core.database.dao.RemoteQuoteDao
 import com.mk.daftar.core.database.dao.RestoreWriteDao
@@ -23,6 +24,7 @@ import com.mk.daftar.core.database.entity.CashBalanceEntity
 import com.mk.daftar.core.database.entity.GoldHoldingEntity
 import com.mk.daftar.core.database.entity.InvestmentAccountEntity
 import com.mk.daftar.core.database.entity.ManualQuoteEntity
+import com.mk.daftar.core.database.entity.NetWorthPointEntity
 import com.mk.daftar.core.database.entity.PersonalNoteEntity
 import com.mk.daftar.core.database.entity.RemoteQuoteEntity
 import com.mk.daftar.core.database.entity.ThndrGoldTradeEntity
@@ -30,7 +32,7 @@ import com.mk.daftar.core.database.entity.ZakatPaymentEntity
 import com.mk.daftar.core.database.entity.ZakatTrackingEntity
 import com.mk.daftar.core.database.entity.ZakatYearEntity
 
-/** The private notebook database. Schema version 6, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
+/** The private notebook database. Schema version 7, reached from earlier versions by [daftarMigrations]; there is no destructive fallback. */
 @Database(
     entities = [
         GoldHoldingEntity::class,
@@ -45,8 +47,9 @@ import com.mk.daftar.core.database.entity.ZakatYearEntity
         ZakatTrackingEntity::class,
         InvestmentAccountEntity::class,
         ThndrGoldTradeEntity::class,
+        NetWorthPointEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @ConstructedBy(DaftarDatabaseConstructor::class)
@@ -76,6 +79,8 @@ abstract class DaftarDatabase : RoomDatabase() {
     abstract fun investmentAccountDao(): InvestmentAccountDao
 
     abstract fun thndrGoldTradeDao(): ThndrGoldTradeDao
+
+    abstract fun netWorthPointDao(): NetWorthPointDao
 }
 
 /** Room generates the implementation for each platform. */
