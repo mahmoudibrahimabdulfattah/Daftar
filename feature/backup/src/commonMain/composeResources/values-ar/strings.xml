@@ -95,6 +95,14 @@
         <item quantity="many">⁦%1$d⁩ ملاحظة</item>
         <item quantity="other">⁦%1$d⁩ ملاحظة</item>
     </plurals>
+    <plurals name="restore_thndr_trade_count">
+        <item quantity="zero">لا عمليات ذهب ثاندر</item>
+        <item quantity="one">عملية ذهب ثاندر واحدة</item>
+        <item quantity="two">عمليتا ذهب ثاندر</item>
+        <item quantity="few">⁦%1$d⁩ عمليات ذهب ثاندر</item>
+        <item quantity="many">⁦%1$d⁩ عملية ذهب ثاندر</item>
+        <item quantity="other">⁦%1$d⁩ عملية ذهب ثاندر</item>
+    </plurals>
     <string name="restore_pin_heading">رمز لدفترك المستعاد</string>
     <string name="restore_pin_new_label">الرمز الجديد · 6 أرقام أو أكثر</string>
     <string name="restore_pin_confirm_label">تأكيد الرمز</string>
