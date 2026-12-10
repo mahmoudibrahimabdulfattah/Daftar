@@ -129,22 +129,27 @@ import com.mk.daftar.feature.auth.resources.auth_memory_unlock
 import com.mk.daftar.feature.auth.resources.auth_open_failed
 import com.mk.daftar.feature.auth.resources.auth_recovery_backup_warning
 import com.mk.daftar.feature.auth.resources.auth_recovery_biometric_note
+import com.mk.daftar.feature.auth.resources.auth_recovery_biometric_title
 import com.mk.daftar.feature.auth.resources.auth_recovery_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_confirm_heading
 import com.mk.daftar.feature.auth.resources.auth_recovery_continue
+import com.mk.daftar.feature.auth.resources.auth_recovery_file_body
+import com.mk.daftar.feature.auth.resources.auth_recovery_file_title
+import com.mk.daftar.feature.auth.resources.auth_recovery_google_body
+import com.mk.daftar.feature.auth.resources.auth_recovery_google_note
+import com.mk.daftar.feature.auth.resources.auth_recovery_google_title
 import com.mk.daftar.feature.auth.resources.auth_recovery_heading
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_heading
+import com.mk.daftar.feature.auth.resources.auth_recovery_key_hint
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_incomplete
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_label
 import com.mk.daftar.feature.auth.resources.auth_recovery_key_rejected
 import com.mk.daftar.feature.auth.resources.auth_recovery_new_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_new_heading
-import com.mk.daftar.feature.auth.resources.auth_recovery_restore_body
 import com.mk.daftar.feature.auth.resources.auth_recovery_use_key
 import com.mk.daftar.feature.auth.resources.auth_recovery_use_key_body
 import com.mk.daftar.feature.auth.resources.auth_restart_creation
-import com.mk.daftar.feature.auth.resources.auth_restore_backup
 import com.mk.daftar.feature.auth.resources.auth_retry
 import com.mk.daftar.feature.auth.resources.auth_security_footnote
 import com.mk.daftar.feature.auth.resources.auth_source_body
@@ -282,7 +287,7 @@ private fun AuthPhaseContent(state: AuthUiState, onIntent: (AuthIntent) -> Unit,
 
         AuthPhase.Biometric -> BiometricBody(state, onIntent)
 
-        AuthPhase.Recovery -> RecoveryBody(state, onIntent)
+        AuthPhase.Recovery -> RecoveryBody(state, onIntent, cloudRestoreOffered)
 
         AuthPhase.RecoveryKey -> RecoveryKeyBody(state, onIntent)
 
@@ -409,8 +414,12 @@ private fun BiometricBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
     }
 }
 
+/**
+ * Forgot PIN: only the ways that work here, most direct first. Biometrics only open the vault; the recovery key keeps
+ * the data; a backup (Google or file) replaces it. Google sign-in alone never opens anything.
+ */
 @Composable
-private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
+private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit, cloudRestoreOffered: Boolean) {
     PhaseLayout {
         val colors = DaftarTheme.colors
         val typography = DaftarTheme.typography
@@ -427,24 +436,48 @@ private fun RecoveryBody(state: AuthUiState, onIntent: (AuthIntent) -> Unit) {
             color = colors.muted,
             textAlign = TextAlign.Center,
         )
+        val idle = state.busy == null
+        if (state.biometricReady) {
+            OptionCard(
+                icon = DaftarIcons.Fingerprint,
+                title = stringResource(Res.string.auth_recovery_biometric_title),
+                body = stringResource(Res.string.auth_recovery_biometric_note),
+                enabled = idle,
+                onClick = { onIntent(AuthIntent.BiometricUnlock) },
+            )
+        }
         if (state.recoveryOffered) {
             OptionCard(
                 icon = DaftarIcons.Lock,
                 title = stringResource(Res.string.auth_recovery_use_key),
                 body = stringResource(Res.string.auth_recovery_use_key_body),
-                enabled = state.busy == null,
+                enabled = idle,
                 onClick = { onIntent(AuthIntent.UseRecoveryKey) },
             )
         }
+        if (cloudRestoreOffered) {
+            OptionCard(
+                icon = DaftarIcons.CloudRestore,
+                title = stringResource(Res.string.auth_recovery_google_title),
+                body = stringResource(Res.string.auth_recovery_google_body),
+                enabled = idle,
+                onClick = { onIntent(AuthIntent.OpenCloudRestore) },
+            )
+        }
         OptionCard(
-            icon = DaftarIcons.CloudRestore,
-            title = stringResource(Res.string.auth_restore_backup),
-            body = stringResource(Res.string.auth_recovery_restore_body),
-            enabled = state.busy == null,
-            onClick = { onIntent(AuthIntent.ShowRestoreSource) },
+            icon = DaftarIcons.FileRestore,
+            title = stringResource(Res.string.auth_recovery_file_title),
+            body = stringResource(Res.string.auth_recovery_file_body),
+            enabled = idle,
+            onClick = { onIntent(AuthIntent.OpenRestore) },
         )
         DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Context) {
-            Text(stringResource(Res.string.auth_recovery_biometric_note), style = typography.noteBody)
+            Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
+                if (cloudRestoreOffered) {
+                    Text(stringResource(Res.string.auth_recovery_google_note), style = typography.noteBody)
+                }
+                Text(stringResource(Res.string.auth_recovery_key_hint), style = typography.noteBody)
+            }
         }
         DaftarNotePanel(modifier = Modifier.fillMaxWidth(), tone = DaftarNoteTone.Warning) {
             Text(stringResource(Res.string.auth_recovery_backup_warning), style = typography.noteBody)

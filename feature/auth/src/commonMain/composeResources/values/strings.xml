@@ -30,10 +30,9 @@
     <string name="auth_biometric_not_enrolled">Continue with PIN and enable biometrics later.</string>
     <string name="auth_busy_enrolling">Enabling biometrics…</string>
     <string name="auth_recovery_heading">Get back into your data</string>
-    <string name="auth_recovery_body">We can’t see your PIN, but you can get back to your data in one of these ways.</string>
-    <string name="auth_recovery_backup_warning">Without one of these the data can’t be opened. Nothing is deleted automatically.</string>
-    <string name="auth_try_pin_again">Try the PIN again</string>
-    <string name="auth_restore_backup">Restore from a backup</string>
+    <string name="auth_recovery_body">Forgot your Daftar PIN? Choose a way to get back to your data.</string>
+    <string name="auth_recovery_backup_warning">Without your PIN or one of these ways, your data can’t be opened. Nothing is deleted automatically.</string>
+    <string name="auth_try_pin_again">Try your PIN again</string>
     <string name="auth_unavailable_heading">Daftar cannot open</string>
     <string name="auth_unavailable_hardware">This device does not support the required protection.</string>
     <string name="auth_unavailable_key">The protection key on this device is unavailable.</string>
@@ -58,7 +57,7 @@
     <string name="p25_pin_biometric_unavailable">Biometrics are unavailable. Use your Daftar PIN.</string>
     <string name="p25_pin_biometric_locked">Biometrics are temporarily locked. Use your Daftar PIN.</string>
     <string name="p25_pin_biometric_disabled">Unlock with your PIN, then enable biometrics in Settings.</string>
-    <string name="auth_recovery_use_key">Recovery key</string>
+    <string name="auth_recovery_use_key">Use your recovery key</string>
     <string name="auth_recovery_key_heading">Enter your recovery key</string>
     <string name="auth_recovery_key_body">Type the 32-character key you saved. Dashes and capitals don’t matter.</string>
     <string name="auth_recovery_key_label">Recovery key</string>
@@ -75,9 +74,8 @@
     <string name="auth_memory_unlock">Your vault remains locked. Your data is unchanged.</string>
     <string name="auth_memory_try_again">Try again</string>
     <string name="auth_memory_cancel">Cancel</string>
-    <string name="auth_recovery_use_key_body">Your data stays as it is and you choose a new PIN.</string>
-    <string name="auth_recovery_restore_body">From Google or a file, with the backup password. Your data returns as of the backup date.</string>
-    <string name="auth_recovery_biometric_note">Unlock with biometrics if they are on. Changing your PIN requires the current PIN.</string>
+    <string name="auth_recovery_use_key_body">Enter your 32-character key to choose a new PIN. Your data stays as it is.</string>
+    <string name="auth_recovery_biometric_note">You can open your data with biometrics. Changing your PIN requires your current PIN.</string>
     <string name="auth_welcome_heading">Welcome to Daftar</string>
     <string name="auth_welcome_body">A private notebook for your wealth: gold, accounts and cash, encrypted on this device only.</string>
     <string name="auth_welcome_question">Have you used Daftar before?</string>
@@ -94,4 +92,11 @@
     <string name="auth_source_file_title">A saved file</string>
     <string name="auth_source_file_body">A backup file whose name ends in .dftar, on the phone, Drive or email.</string>
     <string name="auth_source_note">You’ll need the backup password you chose when you made it. It is not your app PIN.</string>
+    <string name="auth_recovery_biometric_title">Unlock Daftar with biometrics</string>
+    <string name="auth_recovery_google_title">Restore a backup from Google</string>
+    <string name="auth_recovery_google_body">Find a backup saved in your account. You’ll need its backup password, which is not your PIN. It replaces this device’s data with the data as of its date.</string>
+    <string name="auth_recovery_file_title">Restore a backup from a file</string>
+    <string name="auth_recovery_file_body">Choose a .dftar file and enter its backup password, which is not your PIN. It replaces this device’s data with the data as of its date.</string>
+    <string name="auth_recovery_google_note">Signing in to Google alone can’t unlock your data or change your PIN.</string>
+    <string name="auth_recovery_key_hint">You can use your recovery key instead of the backup password if the backup supports it.</string>
 </resources>

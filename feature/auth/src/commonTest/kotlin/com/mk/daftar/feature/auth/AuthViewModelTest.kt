@@ -529,6 +529,41 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun theForgottenPinBiometricCardPromptsOnceAndACancelLandsOnThePin() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        gateway.status = SecurityStatus.Locked(null)
+        gateway.ready = true
+        gateway.onUnlockWithBiometrics = { AuthResult.Biometric(AuthBiometricFailure.Cancelled) }
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        vm.type("12")
+        vm.onIntent(AuthIntent.ShowRecovery)
+        advanceUntilIdle()
+        assertEquals(0, gateway.biometricUnlockCalls, "opening recovery never prompts")
+
+        vm.onIntent(AuthIntent.BiometricUnlock)
+        advanceUntilIdle()
+        assertEquals(1, gateway.biometricUnlockCalls)
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
+        assertEquals(0, vm.state.value.enteredCount)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun theForgottenPinBiometricCardIsIgnoredWhenNotReady() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        gateway.status = SecurityStatus.Locked(null)
+        gateway.ready = false
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.ShowRecovery)
+        vm.onIntent(AuthIntent.BiometricUnlock)
+        advanceUntilIdle()
+        assertEquals(0, gateway.biometricUnlockCalls)
+        assertEquals(AuthPhase.Recovery, vm.state.value.phase)
+    }
+
+    @Test
     fun theBiometricKeyIsIgnoredWhenNotReady() = runTest(dispatcher) {
         val gateway = FakeGateway()
         gateway.status = SecurityStatus.Locked(null)
