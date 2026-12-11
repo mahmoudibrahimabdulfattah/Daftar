@@ -57,7 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Theme, language and the inactivity timeout. Choices apply through the committed preference: the screen shows what the
+ * The inactivity timeout and the number format. Choices apply through the committed preference: the screen shows what the
  * store has accepted, and a failed write keeps the previous value. Done only returns.
  */
 @Composable
@@ -82,33 +82,12 @@ fun PreferencesContent(
     modifier: Modifier = Modifier,
 ) {
     val prefs = state.shown
-    SettingsPage(title = stringResource(Res.string.prefs_title), modifier = modifier, onBack = onBack) {
+    SettingsPage(title = stringResource(Res.string.settings_timeout_title), modifier = modifier, onBack = onBack) {
         if (state.unreadable) {
             SettingsNote(message = stringResource(Res.string.prefs_unreadable))
         }
         DaftarSettingGroup {
-            val themes = listOf(ThemeMode.LIGHT, ThemeMode.SYSTEM, ThemeMode.DARK)
-            DaftarSettingRow(
-                title = stringResource(Res.string.settings_theme_title),
-                leadingIcon = DaftarIcons.ThemeAuto,
-                trailing = DaftarSettingTrailing.Segmented(
-                    options = themes.map { themeLabel(it) },
-                    selectedIndex = themes.indexOf(prefs.themeMode),
-                    onSelect = { onIntent(PreferencesIntent.SelectTheme(themes[it])) },
-                    icons = listOf(DaftarIcons.Sun, DaftarIcons.ThemeAuto, DaftarIcons.Moon),
-                ),
-            )
-            val languages = AppLanguage.entries
-            DaftarSettingRow(
-                title = stringResource(Res.string.settings_language_title),
-                leadingIcon = DaftarIcons.Globe,
-                trailing = DaftarSettingTrailing.Segmented(
-                    options = languages.map { languageLabel(it) },
-                    selectedIndex = languages.indexOf(prefs.language),
-                    onSelect = { onIntent(PreferencesIntent.SelectLanguage(languages[it])) },
-                    fullWidth = true,
-                ),
-            )
+            // Theme and language live on the main Settings page only.
             val timeouts = InactivityTimeout.entries
             DaftarSettingRow(
                 title = stringResource(Res.string.settings_timeout_title),

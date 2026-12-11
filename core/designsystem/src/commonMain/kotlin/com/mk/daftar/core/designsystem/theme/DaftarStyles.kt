@@ -63,7 +63,6 @@ object DaftarStyles {
 
     val segment: Style = Style {
         contentPadding(horizontal = 6.dp, vertical = 6.dp)
-        selected { animate { background(colors.soft) } }
         hovered { background(colors.soft) }
         pressed { animate { alpha(PRESSED_ALPHA) } }
         disabled { alpha(DISABLED_ALPHA) }

@@ -28,6 +28,8 @@ import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarKeypad
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
+import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarPinField
 import com.mk.daftar.core.designsystem.component.DaftarResultState
 import com.mk.daftar.core.designsystem.component.DaftarResultTone
@@ -402,6 +404,7 @@ private fun PinBody(state: RestoreUiState, confirming: Boolean, onIntent: (Resto
         stringResource(if (confirming) Res.string.restore_pin_confirm_label else Res.string.restore_pin_new_label)
     Column(verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm)) {
         Spacer(Modifier.height(DaftarSpacing.sm))
+        DaftarPinBadge(DaftarIcons.Pin)
         Text(
             text = stringResource(Res.string.restore_pin_heading),
             style = DaftarTheme.typography.screenHeading,
@@ -409,16 +412,17 @@ private fun PinBody(state: RestoreUiState, confirming: Boolean, onIntent: (Resto
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().semantics { heading() },
         )
+        // The label names the step (new PIN, then confirm); the dots replace the old boxed field.
         Text(
             text = label,
-            style = DaftarTheme.typography.fieldLabel,
+            style = DaftarTheme.typography.supportingBody,
             color = colors.muted,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        DaftarPinField(
+        DaftarPinDots(
             enteredCount = state.pinCount,
             stateDescription = label,
-            placeholder = "••••••",
             invalid = state.pinMismatch,
         )
         if (state.pinMismatch) {

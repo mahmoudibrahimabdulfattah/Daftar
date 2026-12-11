@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
-import com.mk.daftar.core.designsystem.component.DaftarMark
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
 import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
@@ -136,7 +136,7 @@ private fun Heading(text: String, body: String?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
-        DaftarMark(Modifier.size(MARK_SIZE), contentDescription = null)
+        DaftarPinBadge(DaftarIcons.Key)
         Text(
             text = text,
             style = DaftarTheme.typography.screenHeading,
@@ -312,5 +312,3 @@ private fun DoneStep(onBack: () -> Unit) {
         }
     }
 }
-
-private val MARK_SIZE = 44.dp

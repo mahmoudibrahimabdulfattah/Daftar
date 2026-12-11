@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarIcon
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
 import com.mk.daftar.core.designsystem.component.DaftarSettingGroup
 import com.mk.daftar.core.designsystem.component.DaftarSettingRow
 import com.mk.daftar.core.designsystem.component.DaftarSettingTrailing
@@ -401,6 +402,7 @@ private fun BiometricPinSheetContent(sheet: BiometricPinSheet, onIntent: (Settin
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
         ) {
+            DaftarPinBadge(DaftarIcons.Fingerprint)
             Text(
                 text = stringResource(Res.string.bio_sheet_heading),
                 style = DaftarTheme.typography.screenHeading,

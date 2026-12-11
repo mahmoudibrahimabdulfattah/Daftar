@@ -11,10 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.backup.BackupPasswordProblem
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
@@ -193,10 +195,12 @@ private fun PinStep(state: AutoBackupSetupUiState, onIntent: (AutoBackupSetupInt
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
+        DaftarPinBadge(DaftarIcons.Pin)
         Text(
             text = stringResource(Res.string.autosetup_pin_heading),
             style = DaftarTheme.typography.screenHeading,
             color = DaftarTheme.colors.ink,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().semantics { heading() },
         )
         PinField(

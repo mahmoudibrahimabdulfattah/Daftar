@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.style.Style
 import androidx.compose.foundation.style.rememberUpdatedStyleState
 import androidx.compose.foundation.style.styleable
@@ -27,6 +28,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -81,6 +83,28 @@ fun DaftarPinDots(
     }
 }
 
+/** The soft tile above every PIN step: one icon that says what the PIN is for (open, create, fingerprint, key). */
+@Composable
+fun DaftarPinBadge(icon: ImageVector, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .size(PIN_BADGE_SIZE)
+                .background(DaftarTheme.colors.soft, RoundedCornerShape(PIN_BADGE_RADIUS)),
+            contentAlignment = Alignment.Center,
+        ) {
+            DaftarIcon(
+                icon = icon,
+                contentDescription = null,
+                tint = DaftarTheme.colors.primary,
+                size = DaftarSpacing.emblemIconSize,
+            )
+        }
+    }
+}
+
+private val PIN_BADGE_SIZE = 72.dp
+private val PIN_BADGE_RADIUS = 22.dp
 private val PIN_DOT_SIZE = 14.dp
 private val PIN_DOT_GAP = 12.dp
 private val PIN_DOT_RING = 2.dp

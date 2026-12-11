@@ -71,6 +71,7 @@ import com.mk.daftar.core.designsystem.component.DaftarKeypad
 import com.mk.daftar.core.designsystem.component.DaftarMark
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
 import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
@@ -895,19 +896,7 @@ private fun PinIntro(state: AuthUiState, lanes: PinLanes) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
     ) {
-        Box(
-            modifier = Modifier
-                .size(PIN_TILE_SIZE)
-                .background(DaftarTheme.colors.soft, RoundedCornerShape(PIN_TILE_RADIUS)),
-            contentAlignment = Alignment.Center,
-        ) {
-            DaftarIcon(
-                icon = if (state.phase == AuthPhase.Unlock) DaftarIcons.Lock else DaftarIcons.Pin,
-                contentDescription = null,
-                tint = DaftarTheme.colors.primary,
-                size = DaftarSpacing.emblemIconSize,
-            )
-        }
+        DaftarPinBadge(if (state.phase == AuthPhase.Unlock) DaftarIcons.Lock else DaftarIcons.Pin)
         Box(
             modifier = Modifier.fillMaxWidth().height(lanes.step),
             contentAlignment = Alignment.Center,
@@ -1285,8 +1274,6 @@ private fun KeyEvent.toIntent(): AuthIntent? {
 
 private val MAX_CONTENT_WIDTH = 400.dp
 private val OPTION_CARD_MIN_HEIGHT = 64.dp
-private val PIN_TILE_SIZE = 72.dp
-private val PIN_TILE_RADIUS = 22.dp
 private const val DISABLED_DOTS_ALPHA = 0.4f
 private val PIN_KEYPAD_MIN_HEIGHT = 256.dp
 private val STEP_LANE_MIN = 20.dp

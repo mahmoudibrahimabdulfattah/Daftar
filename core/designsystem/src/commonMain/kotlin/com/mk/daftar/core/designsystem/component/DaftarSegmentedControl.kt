@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -126,6 +127,9 @@ private fun RowScope.DaftarSegment(
                 onClick = onClick,
             )
             .semantics { if (icon != null) contentDescription = label }
+            // Drawn from [selected] directly: an animated style state could leave the old segment soft when the theme
+            // itself changes under the tap, so two segments looked selected.
+            .background(if (selected) colors.soft else Color.Transparent)
             .styleable(styleState, DaftarStyles.segment)
             .focusRing(styleState.isFocused, RectangleShape, colors.gold),
         contentAlignment = Alignment.Center,
