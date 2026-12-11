@@ -12,6 +12,8 @@ import com.mk.daftar.core.domain.security.RecoveryKeyStatus
 import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSession
 import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
+import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthRangeStore
 import com.mk.daftar.core.security.BiometricPrompter
 import com.mk.daftar.core.security.RecoveryState
 import com.mk.daftar.core.security.VaultSecurity
@@ -81,6 +83,18 @@ val platformServicesModule: Module = module {
                 get<SettingsDraftRegistry>().invalidateAll()
             },
         )
+    }
+    // The Home chart range: the owner's last choice survives launches; an unknown stored name falls back to the default.
+    single<NetWorthRangeStore> {
+        val preferences = get<DaftarPreferencesDataSource>()
+        object : NetWorthRangeStore {
+            override suspend fun range(): NetWorthRange? =
+                preferences.homeChartRange()?.let { name -> NetWorthRange.entries.firstOrNull { it.name == name } }
+
+            override suspend fun setRange(range: NetWorthRange) {
+                preferences.setHomeChartRange(range.name)
+            }
+        }
     }
     // The privacy eye: the owner's last choice is remembered across locks and launches.
     single {

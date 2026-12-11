@@ -39,7 +39,7 @@ data class HomeUiState(
     /** The vault has records but no recovery key, so Home suggests creating one. */
     val recoveryKeyMissing: Boolean = false,
     /** The chart range the owner chose. Month until they pick another. */
-    val range: NetWorthRange = NetWorthRange.MONTH,
+    val range: NetWorthRange = NetWorthRange.DAY,
     /** The history of the last read range; null while loading, locked or failed. See [chartSeries]. */
     val series: NetWorthSeries? = null,
 ) : UiState {

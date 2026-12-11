@@ -16,6 +16,7 @@ import com.mk.daftar.core.domain.usecase.ObserveSelectedQuotesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatDayUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatTrackingUseCase
 import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthRangeStore
 import com.mk.daftar.core.domain.zakat.ZakatYearRules
 import com.mk.daftar.core.navigation.AssetsRoute
 import com.mk.daftar.core.navigation.BankAddRoute
@@ -59,12 +60,23 @@ class HomeViewModel(
     observeFirstRun: ObserveFirstRunGuideUseCase,
     private val completeFirstRun: CompleteFirstRunGuideUseCase,
     private val recoveryKey: RecoveryKeyStatus = RecoveryKeyStatus { null },
+    private val rangeStore: NetWorthRangeStore = NetWorthRangeStore.None,
 ) : MviViewModel<HomeUiState, HomeIntent, HomeEffect>(HomeUiState()) {
 
-    /** The chosen range; changing it re-subscribes to the history of the new range. */
-    private val range = MutableStateFlow(NetWorthRange.MONTH)
+    /** The chosen range; changing it re-subscribes to the history of the new range. Day until a choice is restored. */
+    private val range = MutableStateFlow(NetWorthRange.DAY)
+
+    // A range picked before the stored choice is read wins over it.
+    private var rangeChosen = false
 
     init {
+        viewModelScope.launch {
+            val saved = rangeStore.range() ?: return@launch
+            if (!rangeChosen) {
+                range.value = saved
+                reduce { copy(range = saved) }
+            }
+        }
         viewModelScope.launch {
             combine(
                 observePortfolio(),
@@ -111,8 +123,10 @@ class HomeViewModel(
             HomeIntent.Refresh -> refresh.refresh()
 
             is HomeIntent.SelectRange -> {
+                rangeChosen = true
                 range.value = intent.range
                 reduce { copy(range = intent.range) }
+                viewModelScope.launch { rangeStore.setRange(intent.range) }
             }
 
             HomeIntent.CheckRecoveryKey -> viewModelScope.launch {
