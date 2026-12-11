@@ -2,7 +2,6 @@
 <resources>
     <string name="gold_title">الذهب</string>
     <string name="gold_value_label">قيمة الذهب</string>
-    <string name="gold_value_unit">ج.م · بسعر بيع الصائغ</string>
     <string name="gold_add">إضافة ذهب</string>
     <string name="gold_weight_notice">وزن إجمالي لعيارات مختلفة، ليس ذهبًا خالصًا.</string>
     <string name="gold_weight_notice_single">إجمالي الوزن: %1$s جرام · عيار %2$d</string>
@@ -45,14 +44,11 @@
         <item>نوفمبر</item>
         <item>ديسمبر</item>
     </string-array>
-    <string name="gold_new_title">مقتنى جديد</string>
-    <string name="gold_edit_title">تعديل المقتنى</string>
     <string name="gold_add_title">إضافة ذهب</string>
     <string name="gold_edit_bar_title">تعديل الذهب</string>
     <string name="gold_karat_field">العيار</string>
     <string name="gold_form_field">الشكل</string>
     <string name="gold_weight">الوزن · جرام</string>
-    <string name="gold_weight_helper">أكبر من صفر، حتى منزلتين</string>
     <string name="gold_weight_invalid">أدخل وزنًا أكبر من صفر، مثل ٢٦٫٧٧.</string>
     <string name="gold_note">ملاحظة · اختياري</string>
     <string name="gold_note_long">الملاحظة طويلة جدًا. الحد الأقصى 4,000 حرف.</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="gold_title">Gold</string>
     <string name="gold_value_label">Gold value</string>
-    <string name="gold_value_unit">EGP · merchant sell price</string>
     <string name="gold_add">Add gold</string>
     <string name="gold_weight_notice">Total across karats, not pure gold.</string>
     <string name="gold_weight_notice_single">Total weight: %1$s g · %2$dK</string>
@@ -45,14 +44,11 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-    <string name="gold_new_title">New holding</string>
-    <string name="gold_edit_title">Edit holding</string>
     <string name="gold_add_title">Add gold</string>
     <string name="gold_edit_bar_title">Edit gold</string>
     <string name="gold_karat_field">Karat</string>
     <string name="gold_form_field">Form</string>
     <string name="gold_weight">Weight · grams</string>
-    <string name="gold_weight_helper">Above zero, up to 2 decimals</string>
     <string name="gold_weight_invalid">Enter a weight greater than zero, such as 26.77.</string>
     <string name="gold_note">Note · optional</string>
     <string name="gold_note_long">The note is too long. The limit is 4,000 characters.</string>

@@ -555,7 +555,7 @@ private fun CashForm(state: CashEditorUiState, editable: Boolean, onIntent: (Cas
             helper = if (reveal && errors.balance != null) {
                 stringResource(balanceHelper(errors.balance) ?: Res.string.cash_balance_helper)
             } else {
-                stringResource(Res.string.cash_balance_helper)
+                null
             },
             invalid = reveal && errors.balance != null,
             enabled = editable,

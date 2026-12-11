@@ -14,8 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarFooterAction
@@ -72,7 +70,6 @@ import com.mk.daftar.feature.gold.resources.gold_confirm_keep
 import com.mk.daftar.feature.gold.resources.gold_conflict_message
 import com.mk.daftar.feature.gold.resources.gold_delete_holding
 import com.mk.daftar.feature.gold.resources.gold_edit_bar_title
-import com.mk.daftar.feature.gold.resources.gold_edit_title
 import com.mk.daftar.feature.gold.resources.gold_fees_notice
 import com.mk.daftar.feature.gold.resources.gold_form_field
 import com.mk.daftar.feature.gold.resources.gold_jewelry
@@ -82,7 +79,6 @@ import com.mk.daftar.feature.gold.resources.gold_load_failed_message
 import com.mk.daftar.feature.gold.resources.gold_load_failed_title
 import com.mk.daftar.feature.gold.resources.gold_missing_message
 import com.mk.daftar.feature.gold.resources.gold_missing_title
-import com.mk.daftar.feature.gold.resources.gold_new_title
 import com.mk.daftar.feature.gold.resources.gold_note
 import com.mk.daftar.feature.gold.resources.gold_note_long
 import com.mk.daftar.feature.gold.resources.gold_preview_needs_weight
@@ -92,7 +88,6 @@ import com.mk.daftar.feature.gold.resources.gold_preview_value
 import com.mk.daftar.feature.gold.resources.gold_reload
 import com.mk.daftar.feature.gold.resources.gold_save_changes
 import com.mk.daftar.feature.gold.resources.gold_weight
-import com.mk.daftar.feature.gold.resources.gold_weight_helper
 import com.mk.daftar.feature.gold.resources.gold_weight_invalid
 import com.mk.daftar.feature.gold.resources.p25_gold_hint
 import org.jetbrains.compose.resources.stringResource
@@ -296,12 +291,6 @@ private fun GoldEditorForm(state: GoldEditorUiState, editable: Boolean, onIntent
                 onBackToEditing = { onIntent(GoldEditorIntent.DismissFailure) },
             )
         }
-        Text(
-            text = stringResource(if (state.isNew) Res.string.gold_new_title else Res.string.gold_edit_title),
-            style = typography.screenHeading,
-            color = colors.ink,
-            modifier = Modifier.fillMaxWidth().semantics { heading() },
-        )
         if (state.goldHint) {
             Text(
                 text = stringResource(Res.string.p25_gold_hint),
@@ -330,9 +319,7 @@ private fun GoldEditorForm(state: GoldEditorUiState, editable: Boolean, onIntent
             value = state.draft.weightText,
             onValueChange = { onIntent(GoldEditorIntent.WeightChanged(it)) },
             kind = DaftarFieldKind.Decimal,
-            helper = stringResource(
-                if (weightInvalid) Res.string.gold_weight_invalid else Res.string.gold_weight_helper,
-            ),
+            helper = if (weightInvalid) stringResource(Res.string.gold_weight_invalid) else null,
             invalid = weightInvalid,
             enabled = editable,
         )

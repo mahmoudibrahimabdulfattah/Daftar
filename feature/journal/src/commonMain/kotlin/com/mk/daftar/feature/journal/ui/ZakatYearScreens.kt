@@ -3,6 +3,7 @@ package com.mk.daftar.feature.journal.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -68,7 +69,6 @@ import com.mk.daftar.feature.journal.resources.zakat_add_year_action
 import com.mk.daftar.feature.journal.resources.zakat_adjust_ramadan
 import com.mk.daftar.feature.journal.resources.zakat_adjusted_date
 import com.mk.daftar.feature.journal.resources.zakat_check_a11y
-import com.mk.daftar.feature.journal.resources.zakat_check_helper
 import com.mk.daftar.feature.journal.resources.zakat_check_label
 import com.mk.daftar.feature.journal.resources.zakat_completion_help
 import com.mk.daftar.feature.journal.resources.zakat_date_calculated
@@ -77,7 +77,6 @@ import com.mk.daftar.feature.journal.resources.zakat_date_field
 import com.mk.daftar.feature.journal.resources.zakat_date_later
 import com.mk.daftar.feature.journal.resources.zakat_date_note
 import com.mk.daftar.feature.journal.resources.zakat_date_title
-import com.mk.daftar.feature.journal.resources.zakat_empty_log_help
 import com.mk.daftar.feature.journal.resources.zakat_empty_message
 import com.mk.daftar.feature.journal.resources.zakat_empty_title
 import com.mk.daftar.feature.journal.resources.zakat_error_year_duplicate
@@ -246,7 +245,6 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
         )
         ZakatDeclarationCheckbox(
             label = stringResource(Res.string.zakat_check_label),
-            helper = stringResource(Res.string.zakat_check_helper),
             description = stringResource(Res.string.zakat_check_a11y, state.hijriYear, gregorian),
             checked = state.checked,
             enabled = !state.saving,
@@ -255,7 +253,7 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
         if (state.saving) {
             Text(text = stringResource(Res.string.zakat_saving), style = typography.fineText, color = colors.muted)
         }
-        if (state.firstUse) {
+        if (state.firstUse && status != ZakatYearStatus.DUE) {
             DaftarNotePanel(tone = DaftarNoteTone.Context) {
                 Text(stringResource(Res.string.zakat_first_use, yearLabel))
             }
@@ -300,25 +298,27 @@ private fun ZakatYearBody(state: ZakatYearUiState, onIntent: (ZakatYearIntent) -
             color = colors.ink,
             modifier = Modifier.semantics { heading() },
         )
-        if (state.linked.isEmpty() && state.unassigned.isEmpty()) {
-            DaftarNotePanel(tone = DaftarNoteTone.Context) {
-                Text(stringResource(Res.string.zakat_empty_log_help))
-            }
-        }
         if (state.linked.isNotEmpty()) {
-            Text(
-                text = stringResource(Res.string.zakat_payments_for_year, yearLabel),
-                style = typography.fineText,
-                color = colors.muted,
-            )
-            DaftarAmount(
-                amount = if (state.hidden) null else state.linkedTotal.moneyText(),
-                unit = egpUnit(),
-                masked = state.hidden,
-                maskedDescription = hiddenText,
-                style = typography.ledgerValue,
-                color = colors.ink,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
+            ) {
+                Text(
+                    text = stringResource(Res.string.zakat_payments_for_year, yearLabel),
+                    style = typography.fineText,
+                    color = colors.muted,
+                    modifier = Modifier.weight(1f),
+                )
+                DaftarAmount(
+                    amount = if (state.hidden) null else state.linkedTotal.moneyText(),
+                    unit = egpUnit(),
+                    masked = state.hidden,
+                    maskedDescription = hiddenText,
+                    style = typography.ledgerValue,
+                    color = colors.ink,
+                )
+            }
             state.linked.forEach { payment ->
                 PaymentRow(payment, state.hidden, months, hiddenText) {
                     onIntent(ZakatYearIntent.OpenPayment(payment.id))

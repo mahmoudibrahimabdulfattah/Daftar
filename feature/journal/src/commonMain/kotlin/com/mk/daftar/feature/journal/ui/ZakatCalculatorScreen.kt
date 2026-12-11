@@ -74,7 +74,6 @@ import com.mk.daftar.feature.journal.resources.zakat_category_gold
 import com.mk.daftar.feature.journal.resources.zakat_category_investments
 import com.mk.daftar.feature.journal.resources.zakat_clock_ahead
 import com.mk.daftar.feature.journal.resources.zakat_countdown
-import com.mk.daftar.feature.journal.resources.zakat_date_caveat
 import com.mk.daftar.feature.journal.resources.zakat_date_line
 import com.mk.daftar.feature.journal.resources.zakat_disclaimer
 import com.mk.daftar.feature.journal.resources.zakat_estimate_label
@@ -270,7 +269,6 @@ private fun NextRamadanSection(
             ),
             tone = if (next.adjusted) DaftarStatusTone.Positive else DaftarStatusTone.Warning,
         )
-        DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.zakat_date_caveat)) }
         DaftarLedgerRow(
             title = stringResource(Res.string.zakat_adjust_ramadan),
             icon = DaftarIcons.Calendar,

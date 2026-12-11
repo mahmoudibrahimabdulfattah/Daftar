@@ -33,7 +33,6 @@ import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.balance_hidden
 import com.mk.daftar.core.designsystem.resources.btn_back
-import com.mk.daftar.core.designsystem.resources.btn_edit
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
 import com.mk.daftar.core.domain.bank.BankDirectory
@@ -75,7 +74,6 @@ import com.mk.daftar.feature.investments.resources.investments_empty_action
 import com.mk.daftar.feature.investments.resources.investments_empty_message
 import com.mk.daftar.feature.investments.resources.investments_empty_title
 import com.mk.daftar.feature.investments.resources.investments_load_failed
-import com.mk.daftar.feature.investments.resources.investments_manual
 import com.mk.daftar.feature.investments.resources.investments_missing_message
 import com.mk.daftar.feature.investments.resources.investments_missing_title
 import com.mk.daftar.feature.investments.resources.investments_note
@@ -248,7 +246,13 @@ private fun InvestmentRowItem(row: InvestmentRow, hidden: Boolean, hiddenText: S
     Column(modifier = Modifier.fillMaxWidth()) {
         DaftarLedgerRow(
             title = row.name,
-            subtitle = stringResource(Res.string.investments_row_subtitle, broker, dateText),
+            subtitle = if (broker ==
+                row.name
+            ) {
+                dateText
+            } else {
+                stringResource(Res.string.investments_row_subtitle, broker, dateText)
+            },
             leading = { BrokerTile(row.providerId?.value) },
             onClick = onOpen,
             value = {
@@ -362,11 +366,10 @@ fun InvestmentDetailContent(
                                 style = typography.ledgerTitle,
                                 color = colors.ink,
                             )
-                            Text(
-                                text = brokerNameText(row.providerId?.value),
-                                style = typography.fineText,
-                                color = colors.muted,
-                            )
+                            val broker = brokerNameText(row.providerId?.value)
+                            if (broker != row.name) {
+                                Text(text = broker, style = typography.fineText, color = colors.muted)
+                            }
                         }
                         DaftarAmount(
                             amount = if (state.hidden) null else row.amount.moneyText(),
@@ -385,11 +388,6 @@ fun InvestmentDetailContent(
                             style = typography.fineText,
                             color = colors.muted,
                         )
-                        Text(
-                            text = stringResource(Res.string.investments_manual),
-                            style = typography.fineText,
-                            color = colors.muted,
-                        )
                         ValueDateHintLine(hint = row.hint)
                         row.note?.let { note ->
                             DaftarNotePanel(tone = DaftarNoteTone.Context) {
@@ -400,16 +398,10 @@ fun InvestmentDetailContent(
                         PrimaryButton(
                             onClick = { onIntent(InvestmentDetailIntent.OpenEdit) },
                             fullWidth = true,
+                            leadingIcon = DaftarIcons.Edit,
                             enabled = !state.busy,
                         ) {
                             Text(stringResource(Res.string.investments_update_value))
-                        }
-                        DaftarTextButton(
-                            onClick = { onIntent(InvestmentDetailIntent.OpenEdit) },
-                            fullWidth = true,
-                            enabled = !state.busy,
-                        ) {
-                            Text(stringResource(DesignRes.string.btn_edit))
                         }
                         DaftarTextButton(
                             onClick = { onIntent(InvestmentDetailIntent.RequestDelete) },

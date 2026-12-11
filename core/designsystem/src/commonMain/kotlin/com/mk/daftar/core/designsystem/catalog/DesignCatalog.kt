@@ -962,9 +962,7 @@ private fun CardSection() {
         DaftarCard(
             title = stringResource(Res.string.card_title),
             time = stringResource(Res.string.card_time),
-            actions = {
-                DaftarTextButton(onClick = {}) { Text(stringResource(Res.string.btn_edit)) }
-            },
+            onClick = {},
         ) {
             Text(stringResource(Res.string.card_body), style = DaftarTheme.typography.supportingBody)
         }

@@ -65,7 +65,6 @@
     <string name="zakat_add_title">إضافة زكاة</string>
     <string name="zakat_edit_title">تعديل دفعة</string>
     <string name="zakat_date">التاريخ</string>
-    <string name="zakat_date_pick">اختيار التاريخ</string>
     <string name="zakat_amount">المبلغ · ج.م</string>
     <string name="zakat_note">ملاحظة · اختياري</string>
     <string name="zakat_record">تسجيل الدفعة</string>
@@ -80,17 +79,14 @@
     <string name="zakat_error_note_long">الملاحظة طويلة جدًا. الحد الأقصى 4,000 حرف.</string>
     <string name="notes_title">الملاحظات</string>
     <string name="notes_new">ملاحظة جديدة</string>
-    <string name="notes_context">المبالغ هنا لا تدخل في قيمة الأصول.</string>
     <string name="notes_empty_title">مساحة لما تريد تذكّره</string>
     <string name="notes_empty_message">ملاحظة عن سلفة أو مكان فاتورة.</string>
-    <string name="notes_updated">آخر تحديث · %1$s</string>
     <string name="note_add_title">إضافة ملاحظة</string>
     <string name="note_edit_title">تعديل ملاحظة</string>
     <string name="note_title_label">العنوان</string>
     <string name="note_body_label">الملاحظة</string>
     <string name="note_save">حفظ</string>
     <string name="note_delete">حذف الملاحظة</string>
-    <string name="note_private">النص محفوظ مشفّرًا على جهازك.</string>
     <string name="note_error_title_required">أدخل عنوانًا.</string>
     <string name="note_error_title_long">العنوان طويل جدًا. الحد الأقصى 120 حرفًا.</string>
     <string name="note_error_body_required">أدخل نص الملاحظة.</string>
@@ -105,7 +101,6 @@
     <string name="zakat_today">اليوم</string>
     <string name="zakat_estimated_date">تاريخ تقديري</string>
     <string name="zakat_adjusted_date">ضبطته لهذه السنة</string>
-    <string name="zakat_date_caveat">تقويم هجري حسابي؛ رمضان في مصر يُثبَت بالرؤية، فقد يختلف يومًا.</string>
     <string name="zakat_adjust_ramadan">ضبط موعد رمضان</string>
     <string name="zakat_estimate_label">تقدير الزكاة اليوم · ⁦2.5%⁩</string>
     <string name="zakat_estimate_loading">جارٍ حساب التقدير…</string>
@@ -144,7 +139,6 @@
     <string name="zakat_ramadan_on">⁦1⁩ رمضان · %1$s</string>
     <string name="zakat_your_date">موعدك: %1$s (تقديري)</string>
     <string name="zakat_check_label">أخرجت زكاة هذه السنة</string>
-    <string name="zakat_check_helper">إقرار منك، مستقل عن الدفعات</string>
     <string name="zakat_check_a11y">أخرجت زكاة سنة ⁦%1$d هـ⁩ · ⁦%2$d⁩</string>
     <string name="zakat_completion_help">توقف التذكير لهذه السنة.</string>
     <string name="zakat_estimate_help_year">يبقى إقرارك كما ضبطته. لا تغيّره الدفعات ولا التقديرات.</string>
@@ -159,13 +153,11 @@
     <string name="zakat_first_use">تبدأ المتابعة من %1$s. علّمها لو أخرجتها.</string>
     <string name="zakat_recorded_payments">الدفعات المسجّلة</string>
     <string name="zakat_payments_for_year">دفعات %1$s</string>
-    <string name="zakat_empty_log_help">عدم وجود دفعات لا يعني أنك لم تخرج الزكاة.</string>
     <string name="zakat_record_payment">تسجيل دفعة</string>
     <string name="zakat_history_link">حالة السنوات</string>
     <string name="zakat_for_year">عن سنة · اختياري</string>
     <string name="zakat_unassigned">بدون ربط بسنة</string>
     <string name="zakat_prefill_help">من تقدير اليوم؛ عدّله للمبلغ الذي دفعته فعلًا.</string>
-    <string name="zakat_payment_help">الدفعة لا تعلّم السنة كمُخرَجة ولا تخصم من الأصول.</string>
     <string name="zakat_add_past_year">إضافة سنة سابقة</string>
     <string name="zakat_hijri_year">السنة الهجرية</string>
     <string name="zakat_year_range">من ⁦1300⁩ حتى ⁦%1$d هـ⁩</string>

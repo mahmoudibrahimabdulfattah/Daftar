@@ -14,16 +14,13 @@
     <string name="investments_provider_other">شركة وساطة أخرى</string>
     <string name="investments_name">الاسم الظاهر</string>
     <string name="investments_amount">القيمة الحالية · ج.م</string>
-    <string name="investments_amount_helper">إجمالي قيمة الحساب الآن، لا ما أودعته.</string>
     <string name="investments_no_duplicate">سجّل المبلغ مرة واحدة فقط، ولا تضف نقد الوسيط للمحافظ أيضًا.</string>
     <string name="investments_note">ملاحظة · اختياري</string>
     <string name="investments_as_of">القيمة بتاريخ</string>
     <string name="investments_cairo_time">بتوقيت القاهرة</string>
     <string name="investments_as_of_now">الآن عند الحفظ</string>
     <string name="investments_set_to_now">تعيين الوقت الحالي</string>
-    <string name="investments_choose_datetime">اختيار تاريخ ووقت</string>
     <string name="investments_update_value">تحديث القيمة</string>
-    <string name="investments_manual">قيمة تُحدّثها بنفسك.</string>
     <string name="investments_update_hint">حدّث القيمة عندما يناسبك.</string>
     <string name="investments_check_date">راجع تاريخ القيمة.</string>
     <string name="investments_row_subtitle">%1$s · %2$s</string>

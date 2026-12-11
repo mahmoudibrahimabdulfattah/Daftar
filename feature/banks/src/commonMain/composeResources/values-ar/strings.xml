@@ -23,7 +23,6 @@
     <string name="banks_detail_empty_message">أضف حسابًا بالجنيه أو الدولار.</string>
     <string name="banks_add_account">إضافة حساب</string>
     <string name="banks_edit_bank">تعديل البنك</string>
-    <string name="banks_account_balance">رصيد الحساب</string>
     <string name="banks_conversion_note">تحويل للعرض فقط، الرصيد بالدولار.</string>
     <string name="banks_egp_unit">ج.م</string>
     <string name="banks_missing_title">هذا البنك لم يعد موجودًا</string>
@@ -58,7 +57,6 @@
     <string name="account_currency_label">العملة</string>
     <string name="account_balance_label">الرصيد</string>
     <string name="account_note_label">ملاحظة · اختياري</string>
-    <string name="account_balance_helper">صفر أو أكثر</string>
     <string name="account_name_required">أدخل اسم الحساب.</string>
     <string name="account_name_long">استخدم 120 حرفًا على الأكثر.</string>
     <string name="account_bank_required">اختر بنكًا موجودًا.</string>

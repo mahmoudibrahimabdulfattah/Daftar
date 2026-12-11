@@ -61,7 +61,6 @@
     <string name="zakat_add_title">Add zakat payment</string>
     <string name="zakat_edit_title">Edit payment</string>
     <string name="zakat_date">Date</string>
-    <string name="zakat_date_pick">Choose date</string>
     <string name="zakat_amount">Amount · EGP</string>
     <string name="zakat_note">Note · optional</string>
     <string name="zakat_record">Record payment</string>
@@ -76,17 +75,14 @@
     <string name="zakat_error_note_long">The note is too long. Use 4,000 characters at most.</string>
     <string name="notes_title">Notes</string>
     <string name="notes_new">New note</string>
-    <string name="notes_context">Amounts here do not contribute to asset value.</string>
     <string name="notes_empty_title">Room for things to remember</string>
     <string name="notes_empty_message">A note about a loan or where you keep a receipt.</string>
-    <string name="notes_updated">Updated %1$s</string>
     <string name="note_add_title">Add note</string>
     <string name="note_edit_title">Edit note</string>
     <string name="note_title_label">Title</string>
     <string name="note_body_label">Note</string>
     <string name="note_save">Save</string>
     <string name="note_delete">Delete note</string>
-    <string name="note_private">Text is stored encrypted on your device.</string>
     <string name="note_error_title_required">Enter a title.</string>
     <string name="note_error_title_long">The title is too long. Use 120 characters at most.</string>
     <string name="note_error_body_required">Enter the note.</string>
@@ -101,7 +97,6 @@
     <string name="zakat_today">Today</string>
     <string name="zakat_estimated_date">Estimated date</string>
     <string name="zakat_adjusted_date">Adjusted by you for this year</string>
-    <string name="zakat_date_caveat">Calculated Hijri calendar; Egypt confirms Ramadan by sighting, so it may differ by a day.</string>
     <string name="zakat_adjust_ramadan">Adjust Ramadan date</string>
     <string name="zakat_estimate_label">Estimated zakat today · ⁦2.5%⁩</string>
     <string name="zakat_estimate_loading">Calculating estimate…</string>
@@ -140,7 +135,6 @@
     <string name="zakat_ramadan_on">⁦1⁩ Ramadan · %1$s</string>
     <string name="zakat_your_date">Your date: %1$s (estimated)</string>
     <string name="zakat_check_label">I have paid zakat for this year</string>
-    <string name="zakat_check_helper">Your declaration, independent of payments</string>
     <string name="zakat_check_a11y">I have paid zakat for ⁦%1$d AH⁩ · ⁦%2$d⁩</string>
     <string name="zakat_completion_help">Reminders for this year have stopped.</string>
     <string name="zakat_estimate_help_year">Your declaration stays as you set it. Payments and estimates never change it.</string>
@@ -155,13 +149,11 @@
     <string name="zakat_first_use">Tracking starts with %1$s. Mark it paid if you already did.</string>
     <string name="zakat_recorded_payments">Recorded payments</string>
     <string name="zakat_payments_for_year">Payments for %1$s</string>
-    <string name="zakat_empty_log_help">No payments here does not mean you have not paid.</string>
     <string name="zakat_record_payment">Record payment</string>
     <string name="zakat_history_link">Yearly status</string>
     <string name="zakat_for_year">For year · optional</string>
     <string name="zakat_unassigned">Unassigned</string>
     <string name="zakat_prefill_help">From today’s estimate; edit to the amount actually paid.</string>
-    <string name="zakat_payment_help">A payment does not mark the year paid or deduct from assets.</string>
     <string name="zakat_add_past_year">Add past year</string>
     <string name="zakat_hijri_year">Hijri year</string>
     <string name="zakat_year_range">From ⁦1300⁩ through ⁦%1$d AH⁩</string>

@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mk.daftar.core.designsystem.component.DaftarAmount
+import com.mk.daftar.core.designsystem.component.DaftarDateField
 import com.mk.daftar.core.designsystem.component.DaftarEmptyState
 import com.mk.daftar.core.designsystem.component.DaftarFieldKind
 import com.mk.daftar.core.designsystem.component.DaftarFooterAction
@@ -82,7 +83,6 @@ import com.mk.daftar.feature.journal.resources.zakat_add
 import com.mk.daftar.feature.journal.resources.zakat_add_title
 import com.mk.daftar.feature.journal.resources.zakat_amount
 import com.mk.daftar.feature.journal.resources.zakat_date
-import com.mk.daftar.feature.journal.resources.zakat_date_pick
 import com.mk.daftar.feature.journal.resources.zakat_delete
 import com.mk.daftar.feature.journal.resources.zakat_edit_title
 import com.mk.daftar.feature.journal.resources.zakat_empty_message
@@ -95,7 +95,6 @@ import com.mk.daftar.feature.journal.resources.zakat_error_date_required
 import com.mk.daftar.feature.journal.resources.zakat_error_note_long
 import com.mk.daftar.feature.journal.resources.zakat_for_year
 import com.mk.daftar.feature.journal.resources.zakat_note
-import com.mk.daftar.feature.journal.resources.zakat_payment_help
 import com.mk.daftar.feature.journal.resources.zakat_prefill_help
 import com.mk.daftar.feature.journal.resources.zakat_record
 import com.mk.daftar.feature.journal.resources.zakat_save
@@ -492,21 +491,15 @@ private fun ZakatForm(
             onBackToEditing = { onIntent(ZakatEditorIntent.DismissFailure) },
         )
     }
-    DaftarTextField(
+    val months = stringArrayResource(Res.array.journal_months)
+    DaftarDateField(
         label = stringResource(Res.string.zakat_date),
-        value = state.draft.dateText,
-        onValueChange = { onIntent(ZakatEditorIntent.DateChanged(it)) },
+        selectedText = parseIsoDate(state.draft.dateText)?.let { journalDateText(it, months) } ?: state.draft.dateText,
+        onClick = onPickDate,
         helper = if (reveal) dateHelper(errors)?.let { stringResource(it) } else null,
         invalid = reveal && errors.date != null,
         enabled = editable,
     )
-    DaftarTextButton(
-        onClick = onPickDate,
-        leadingIcon = DaftarIcons.Calendar,
-        enabled = editable,
-    ) {
-        Text(stringResource(Res.string.zakat_date_pick))
-    }
     DaftarTextField(
         label = stringResource(Res.string.zakat_amount),
         value = state.draft.amountText,
@@ -534,9 +527,6 @@ private fun ZakatForm(
         invalid = reveal && errors.note != null,
         enabled = editable,
     )
-    DaftarNotePanel(tone = DaftarNoteTone.Context, icon = DaftarIcons.Info) {
-        Text(stringResource(Res.string.zakat_payment_help))
-    }
     if (!state.isNew) {
         DaftarTextButton(
             onClick = { onIntent(ZakatEditorIntent.RequestDelete) },
