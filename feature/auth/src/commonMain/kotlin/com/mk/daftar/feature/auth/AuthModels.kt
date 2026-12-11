@@ -1,6 +1,7 @@
 package com.mk.daftar.feature.auth
 
 import com.mk.daftar.core.security.BiometricCapability
+import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
 
@@ -168,6 +169,9 @@ private val AuthPhase.acceptsDigits: Boolean
     get() = this == AuthPhase.Create || this == AuthPhase.Confirm || this == AuthPhase.Unlock
 
 sealed interface AuthIntent : UiIntent {
+    /** A restore just committed: open the restored vault with the PIN chosen for it. The view model wipes [pin]. */
+    class OpenRestored(val pin: SecretBytes) : AuthIntent
+
     /** "Use your recovery key" on the forgotten-PIN screen. */
     data object UseRecoveryKey : AuthIntent
 

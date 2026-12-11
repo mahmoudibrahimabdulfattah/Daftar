@@ -1,6 +1,7 @@
 package com.mk.daftar.feature.backup.restore
 
 import com.mk.daftar.core.security.RecoveryKeyFormat
+import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.ui.mvi.UiEffect
 import com.mk.daftar.core.ui.mvi.UiIntent
 import com.mk.daftar.core.ui.mvi.UiState
@@ -159,4 +160,10 @@ sealed interface RestoreIntent : UiIntent {
 sealed interface RestoreEffect : UiEffect {
     /** The wizard is finished or was closed. The gate returns to the locked screen. */
     data object Close : RestoreEffect
+
+    /**
+     * The restore committed and "Open Daftar" was tapped: the gate opens the restored vault with [pin], the PIN the
+     * owner just chose for it, so no second entry is needed. The receiver owns [pin] and wipes it.
+     */
+    class Open(val pin: SecretBytes) : RestoreEffect
 }

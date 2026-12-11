@@ -92,6 +92,7 @@ class AuthViewModel(
             AuthIntent.ShowRecovery -> showRecovery()
             AuthIntent.LeaveRecovery -> leaveRecovery()
             AuthIntent.Recheck -> refreshStatus()
+            is AuthIntent.OpenRestored -> openRestored(intent.pin)
             AuthIntent.PrivacyInvalidated -> invalidate()
             AuthIntent.AutomaticBiometric -> automaticBiometric()
             AuthIntent.OpenRestore -> dismissAutoRequest()
@@ -312,6 +313,26 @@ class AuthViewModel(
     private fun unlock() {
         if (currentState.busy != null || work?.isActive == true) return
         val pin = entry.snapshot() ?: return
+        unlockWith(pin)
+    }
+
+    /**
+     * The wizard's restore replaced the vault and handed over the PIN it was sealed with. The source choice is over, so
+     * the lock screen takes its place and opens the vault with that PIN; any failure leaves the lock screen to retry.
+     */
+    private fun openRestored(pin: SecretBytes) {
+        dismissAutoRequest()
+        entry.clear()
+        reduce { copy(phase = AuthPhase.Unlock, enteredCount = 0, error = null, deviceEmpty = false) }
+        if (currentState.busy != null || work?.isActive == true) {
+            pin.wipe()
+            refreshStatus()
+            return
+        }
+        unlockWith(pin)
+    }
+
+    private fun unlockWith(pin: SecretBytes) {
         run(AuthBusy.Unlocking) {
             val result = try {
                 gateway.unlock(pin)

@@ -43,6 +43,9 @@ class RestoreViewModel(
 
     private var entry = PinEntryBuffer()
 
+    /** The restored vault's PIN, kept from staging until "Open Daftar" hands it to the gate or the wizard closes. */
+    private var restoredPin: SecretBytes? = null
+
     /** The first PIN, owned here until it is confirmed or the wizard leaves the step. */
     private var candidate: SecretBytes? = null
 
@@ -264,13 +267,18 @@ class RestoreViewModel(
         work = viewModelScope.launch {
             val prepared = try {
                 engine.stage(backup.snapshot, pin)
-            } finally {
+            } catch (failure: Throwable) {
                 pin.wipe()
+                throw failure
             }
             when (prepared) {
-                is Outcome.Failure -> fail(prepared.error.toProblem())
+                is Outcome.Failure -> {
+                    pin.wipe()
+                    fail(prepared.error.toProblem())
+                }
 
                 is Outcome.Success -> {
+                    restoredPin = pin
                     staged = prepared.data
                     commit(prepared.data)
                 }
@@ -290,7 +298,11 @@ class RestoreViewModel(
                 reduce { copy(phase = RestorePhase.Complete, summary = null) }
             }
 
-            is Outcome.Failure -> fail(committed.error.toProblem())
+            is Outcome.Failure -> {
+                restoredPin?.wipe()
+                restoredPin = null
+                fail(committed.error.toProblem())
+            }
         }
     }
 
@@ -344,7 +356,14 @@ class RestoreViewModel(
 
     private fun acknowledge() {
         when (currentState.phase) {
-            RestorePhase.Complete -> close()
+            RestorePhase.Complete -> {
+                val pin = restoredPin
+                restoredPin = null
+                if (pin == null) return close()
+                work?.cancel()
+                dropAll()
+                emitEffect(RestoreEffect.Open(pin))
+            }
 
             is RestorePhase.Failed -> {
                 dropAll()
@@ -423,6 +442,8 @@ class RestoreViewModel(
     /** Drops every secret the wizard holds, in one place, so no path can forget one. */
     private fun dropAll() {
         dropPin()
+        restoredPin?.wipe()
+        restoredPin = null
         ciphertext?.discard()
         ciphertext = null
         decoded = null

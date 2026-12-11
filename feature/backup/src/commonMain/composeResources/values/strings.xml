@@ -88,7 +88,7 @@
     <string name="restore_committing_heading">Restoring</string>
     <string name="restore_committing_message">The database is replaced in one step. This step cannot be stopped.</string>
     <string name="restore_complete_heading">Backup restored</string>
-    <string name="restore_complete_message">Your data has been restored. Open Daftar with your new PIN.</string>
+    <string name="restore_complete_message">Your data has been restored.</string>
     <string name="restore_complete_biometrics">Turn biometrics on again. Restored prices keep their original time until a refresh succeeds.</string>
     <string name="restore_complete_action">Open Daftar</string>
     <string name="restore_failed_heading">The restore did not finish</string>

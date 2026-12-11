@@ -42,6 +42,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -506,13 +507,14 @@ class RestoreViewModelTest {
     }
 
     @Test
-    fun aFinishedRestoreLeavesWhenAcknowledged() = runTest(dispatcher) {
+    fun aFinishedRestoreHandsTheChosenPinToTheGateWhenAcknowledged() = runTest(dispatcher) {
         val h = harness()
-        confirmationReached(h)
+        confirmationReached(h, pin = "246810")
         h.vm.onIntent(RestoreIntent.ConfirmReplacement)
         settle()
         h.vm.onIntent(RestoreIntent.Acknowledge)
-        assertEquals(RestoreEffect.Close, h.vm.effects.first())
+        val effect = assertIs<RestoreEffect.Open>(h.vm.effects.first())
+        assertEquals("246810", effect.pin.use { it.decodeToString() })
     }
 
     @Test
