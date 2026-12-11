@@ -36,6 +36,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import org.koin.core.annotation.KoinInternalApi
+import org.koin.core.definition.Kind
 import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -82,6 +85,31 @@ class DaftarKoinGraphTest {
             assertEquals(0, probes.securityCalls, "startup neither creates nor unlocks a vault")
             assertEquals(0, probes.databaseBuilds, "startup opens no database")
             assertEquals(0, probes.requests, "startup fetches nothing")
+        } finally {
+            app.close()
+        }
+    }
+}
+
+/** Every use case the domain module declares resolves, so a constructor Koin cannot fill fails here, not on Home. */
+class DaftarUseCaseGraphTest {
+    @OptIn(KoinInternalApi::class)
+    @Test
+    fun everyUseCaseResolves() {
+        val app = koinApplication {
+            allowOverride(true)
+            modules(daftarModules)
+            modules(StartupProbes().module)
+        }
+        try {
+            val useCases = app.koin.instanceRegistry.instances.values
+                .map { it.beanDefinition }
+                .filter { it.kind == Kind.Factory }
+                .map { it.primaryType }
+                .filter { it.qualifiedName.orEmpty().startsWith("com.mk.daftar.core.domain.usecase.") }
+                .distinct()
+            assertTrue(useCases.size > 20, "the domain module's use cases were found")
+            useCases.forEach { type -> app.koin.get<Any>(type) }
         } finally {
             app.close()
         }
