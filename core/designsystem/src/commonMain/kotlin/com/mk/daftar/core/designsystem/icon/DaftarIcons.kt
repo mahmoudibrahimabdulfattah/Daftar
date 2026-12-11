@@ -302,7 +302,7 @@ object DaftarIcons {
     val Key: ImageVector by lazy {
         lineIcon(
             "Key",
-            "M3 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z m10 11 10 10m-4-4 3-3m-6 0 3-3",
+            "M11 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9.83 14.17 20 4M17.5 6.5 20 9M14.5 9.5 17 12",
         )
     }
 

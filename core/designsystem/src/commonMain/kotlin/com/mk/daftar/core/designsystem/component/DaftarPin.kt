@@ -1,16 +1,23 @@
 package com.mk.daftar.core.designsystem.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.style.Style
 import androidx.compose.foundation.style.rememberUpdatedStyleState
 import androidx.compose.foundation.style.styleable
@@ -25,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -32,6 +40,50 @@ import com.mk.daftar.core.designsystem.theme.DaftarStyles
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
 
 private const val DOT = "•"
+
+/**
+ * The PIN entry as dots: [minDots] hollow rings that fill as digits are entered, plus one more dot for every digit past
+ * them. The digits never show; the accessibility output is replaced by [stateDescription]. [invalid] turns them red.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DaftarPinDots(
+    enteredCount: Int,
+    stateDescription: String,
+    modifier: Modifier = Modifier,
+    minDots: Int = 6,
+    invalid: Boolean = false,
+) {
+    val colors = DaftarTheme.colors
+    val tint = if (invalid) colors.error else colors.primary
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = DaftarSpacing.pinFieldHeight)
+            .clearAndSetSemantics { contentDescription = stateDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(PIN_DOT_GAP, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(PIN_DOT_GAP),
+        ) {
+            repeat(maxOf(minDots, enteredCount)) { index ->
+                val dot = Modifier.size(PIN_DOT_SIZE)
+                Box(
+                    if (index < enteredCount) {
+                        dot.background(tint, CircleShape)
+                    } else {
+                        dot.border(PIN_DOT_RING, tint, CircleShape)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val PIN_DOT_SIZE = 14.dp
+private val PIN_DOT_GAP = 12.dp
+private val PIN_DOT_RING = 2.dp
 
 /**
  * The PIN entry display. It shows one dot per digit entered, never the digits themselves: the field's

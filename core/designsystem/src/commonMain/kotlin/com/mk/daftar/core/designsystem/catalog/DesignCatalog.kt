@@ -72,6 +72,7 @@ import com.mk.daftar.core.designsystem.component.DaftarNavigationRail
 import com.mk.daftar.core.designsystem.component.DaftarNavigationRailItem
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarPinField
 import com.mk.daftar.core.designsystem.component.DaftarPriceChip
 import com.mk.daftar.core.designsystem.component.DaftarPrivacyCover
@@ -1190,11 +1191,14 @@ private fun PinSection() {
             stateDescription = stringResource(Res.string.pin_entered, 4),
             enabled = false,
         )
+        DaftarPinDots(enteredCount = 0, stateDescription = stringResource(Res.string.pin_empty))
+        DaftarPinDots(enteredCount = 3, stateDescription = stringResource(Res.string.pin_entered, 3))
+        DaftarPinDots(enteredCount = 9, stateDescription = stringResource(Res.string.pin_entered, 9))
+        DaftarPinDots(enteredCount = 6, stateDescription = stringResource(Res.string.pin_entered, 6), invalid = true)
         var entered by rememberSaveable { mutableIntStateOf(0) }
-        DaftarPinField(
+        DaftarPinDots(
             enteredCount = entered,
             stateDescription = stringResource(Res.string.pin_entered, entered),
-            placeholder = PIN_PLACEHOLDER,
         )
         DaftarKeypad(
             onDigit = { if (entered < MAX_PIN) entered++ },

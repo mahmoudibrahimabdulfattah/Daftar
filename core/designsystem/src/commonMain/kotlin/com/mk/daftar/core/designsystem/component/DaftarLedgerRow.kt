@@ -101,8 +101,9 @@ fun DaftarLedgerRow(
                 }
             }
             if (value != null) {
+                // Fills its share so the chevron stays at the row's edge and every amount ends beside it.
                 Box(
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     ProvideContent(colors.ink, typography.ledgerValue.copy(textAlign = TextAlign.End)) {
