@@ -72,4 +72,7 @@
         <item>يوليو</item><item>أغسطس</item><item>سبتمبر</item><item>أكتوبر</item><item>نوفمبر</item><item>ديسمبر</item>
     </string-array>
     <string name="home_recovery_card">احمِ دفترك بمفتاح استرداد</string>
+    <string name="home_price_karat">عيار ⁦%1$d⁩</string>
+    <string name="home_price_usd">دولار أمريكي</string>
+    <string name="home_price_updated">آخر تحديث · ⁦%1$s⁩</string>
 </resources>

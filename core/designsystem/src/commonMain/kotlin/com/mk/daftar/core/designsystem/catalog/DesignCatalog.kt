@@ -74,7 +74,8 @@ import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
 import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarPinField
-import com.mk.daftar.core.designsystem.component.DaftarPriceChip
+import com.mk.daftar.core.designsystem.component.DaftarPriceCard
+import com.mk.daftar.core.designsystem.component.DaftarPriceTileSize
 import com.mk.daftar.core.designsystem.component.DaftarPrivacyCover
 import com.mk.daftar.core.designsystem.component.DaftarQuote
 import com.mk.daftar.core.designsystem.component.DaftarQuoteStrip
@@ -93,9 +94,10 @@ import com.mk.daftar.core.designsystem.component.DaftarStatusTone
 import com.mk.daftar.core.designsystem.component.DaftarTextArea
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
+import com.mk.daftar.core.designsystem.component.DaftarTileIcon
 import com.mk.daftar.core.designsystem.component.DaftarTileTone
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
-import com.mk.daftar.core.designsystem.component.DaftarUpdatedChip
+import com.mk.daftar.core.designsystem.component.DaftarUpdatedRow
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
@@ -1376,10 +1378,26 @@ private fun HomeChartSection() {
         )
         DaftarNavCard("Zakat · due in 12 days", DaftarIcons.Zakat, {}, warm = true)
         DaftarNavCard("Add a recovery key", DaftarIcons.Key, {})
-        Row(horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
-            DaftarPriceChip("24K", "6,845", {})
-            DaftarPriceChip("USD", "54.19", {})
-            DaftarUpdatedChip("20:05", {})
-        }
+        DaftarCardGrid(
+            listOf(
+                { m ->
+                    DaftarPriceCard("24K gold", "6,845.00", {}, m) {
+                        DaftarTileIcon(
+                            DaftarIcons.GoldBar,
+                            contentDescription = null,
+                            modifier = Modifier.size(DaftarPriceTileSize),
+                            tone = DaftarTileTone.Gold,
+                        )
+                    }
+                },
+                { m ->
+                    DaftarPriceCard("US dollar", "54.19", {}, m) {
+                        DaftarCurrencyBadge(glyph = "$", modifier = Modifier.size(DaftarPriceTileSize))
+                    }
+                },
+            ),
+        )
+        DaftarUpdatedRow("Updated · 20:05", {})
+        DaftarUpdatedRow("Updated · 20:05", {}, attention = true)
     }
 }
