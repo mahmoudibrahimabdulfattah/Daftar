@@ -19,9 +19,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mk.daftar.core.designsystem.component.DaftarMark
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
+import com.mk.daftar.core.designsystem.component.DaftarPinBadge
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
@@ -242,7 +242,7 @@ private fun MemoryStep(onRetry: () -> Unit, onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
-        DaftarMark(Modifier.size(PIN_MARK_SIZE), contentDescription = null)
+        DaftarPinBadge(DaftarIcons.Pin)
         Text(
             text = stringResource(Res.string.pin_memory_title),
             style = typography.screenHeading,
@@ -277,7 +277,7 @@ private fun FailedStep(previousPinStillWorks: Boolean, onRetry: () -> Unit, onBa
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
-        DaftarMark(Modifier.size(PIN_MARK_SIZE), contentDescription = null)
+        DaftarPinBadge(DaftarIcons.Pin)
         Text(
             text = stringResource(
                 if (previousPinStillWorks) {
@@ -318,7 +318,7 @@ private fun PinIntro(heading: String, body: String?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
-        DaftarMark(Modifier.size(PIN_MARK_SIZE), contentDescription = null)
+        DaftarPinBadge(DaftarIcons.Pin)
         Text(
             text = heading,
             style = DaftarTheme.typography.screenHeading,
@@ -337,5 +337,3 @@ private fun PinIntro(heading: String, body: String?) {
         }
     }
 }
-
-private val PIN_MARK_SIZE = 44.dp

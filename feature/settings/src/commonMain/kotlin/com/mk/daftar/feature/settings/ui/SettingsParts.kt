@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.mk.daftar.core.designsystem.component.DaftarKeypad
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
-import com.mk.daftar.core.designsystem.component.DaftarPinField
+import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
@@ -150,36 +151,25 @@ internal fun SettingsNote(
 }
 
 /**
- * The PIN display: a label, then one dot per digit. Its accessibility output carries the label and the count, never the
- * digits themselves.
+ * The PIN display: dots only, as on the lock screen. The heading above names the step; [label] stays in the
+ * accessibility output with the count, never the digits.
  */
 @Composable
 internal fun PinField(label: String, enteredCount: Int, enabled: Boolean, invalid: Boolean) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
-    ) {
-        Text(
-            text = label,
-            style = DaftarTheme.typography.fieldLabel,
-            color = DaftarTheme.colors.muted,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        val count = if (enteredCount == 0) {
-            stringResource(DesignRes.string.pin_empty)
-        } else {
-            stringResource(DesignRes.string.pin_entered, enteredCount)
-        }
-        DaftarPinField(
-            enteredCount = enteredCount,
-            stateDescription = "$label, $count",
-            placeholder = "••••••",
-            enabled = enabled,
-            invalid = invalid,
-        )
+    val count = if (enteredCount == 0) {
+        stringResource(DesignRes.string.pin_empty)
+    } else {
+        stringResource(DesignRes.string.pin_entered, enteredCount)
     }
+    DaftarPinDots(
+        enteredCount = enteredCount,
+        stateDescription = "$label, $count",
+        invalid = invalid,
+        modifier = Modifier.alpha(if (enabled) 1f else DISABLED_PIN_ALPHA),
+    )
 }
+
+private const val DISABLED_PIN_ALPHA = 0.4f
 
 /** The keypad. Digits leave as 0 to 9; the caller maps them to code points. Left-to-right, even in Arabic. */
 @Composable
