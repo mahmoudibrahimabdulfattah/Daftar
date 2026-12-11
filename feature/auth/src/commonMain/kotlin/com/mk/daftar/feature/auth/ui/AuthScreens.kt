@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.style.rememberUpdatedStyleState
 import androidx.compose.foundation.style.styleable
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,7 +71,7 @@ import com.mk.daftar.core.designsystem.component.DaftarKeypad
 import com.mk.daftar.core.designsystem.component.DaftarMark
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
-import com.mk.daftar.core.designsystem.component.DaftarPinField
+import com.mk.daftar.core.designsystem.component.DaftarPinDots
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
 import com.mk.daftar.core.designsystem.component.DaftarTextField
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
@@ -893,7 +895,19 @@ private fun PinIntro(state: AuthUiState, lanes: PinLanes) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
     ) {
-        DaftarMark(Modifier.size(PIN_MARK_SIZE), contentDescription = null)
+        Box(
+            modifier = Modifier
+                .size(PIN_TILE_SIZE)
+                .background(DaftarTheme.colors.soft, RoundedCornerShape(PIN_TILE_RADIUS)),
+            contentAlignment = Alignment.Center,
+        ) {
+            DaftarIcon(
+                icon = if (state.phase == AuthPhase.Unlock) DaftarIcons.Lock else DaftarIcons.Pin,
+                contentDescription = null,
+                tint = DaftarTheme.colors.primary,
+                size = DaftarSpacing.emblemIconSize,
+            )
+        }
         Box(
             modifier = Modifier.fillMaxWidth().height(lanes.step),
             contentAlignment = Alignment.Center,
@@ -1000,30 +1014,17 @@ private fun MemoryNotice(error: AuthError, state: AuthUiState, onIntent: (AuthIn
     }
 }
 
-/** The PIN display: a label, then the dots. Its semantics carry the label and the count, never the digits. */
+/** The PIN display: dots only. Its semantics carry the field name and the count, never the digits. */
 @Composable
 private fun PinInput(state: AuthUiState, invalid: Boolean) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
-    ) {
-        val label = stringResource(Res.string.auth_field_label)
-        val count = pluralStringResource(Res.plurals.auth_entered_digits, state.enteredCount, state.enteredCount)
-        Text(
-            text = label,
-            style = DaftarTheme.typography.fieldLabel,
-            color = DaftarTheme.colors.muted,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        DaftarPinField(
-            enteredCount = state.enteredCount,
-            stateDescription = stringResource(Res.string.auth_field_state, label, count),
-            placeholder = "••••••",
-            enabled = state.inputEnabled,
-            invalid = invalid,
-        )
-    }
+    val label = stringResource(Res.string.auth_field_label)
+    val count = pluralStringResource(Res.plurals.auth_entered_digits, state.enteredCount, state.enteredCount)
+    DaftarPinDots(
+        enteredCount = state.enteredCount,
+        stateDescription = stringResource(Res.string.auth_field_state, label, count),
+        invalid = invalid,
+        modifier = Modifier.alpha(if (state.inputEnabled) 1f else DISABLED_DOTS_ALPHA),
+    )
 }
 
 /**
@@ -1074,13 +1075,16 @@ private fun PinMessageLane(state: AuthUiState, height: Dp) {
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            is PinMessage.Explanation -> Text(
-                text = pinMessageText(message),
-                style = DaftarTheme.typography.supportingBody,
-                color = DaftarTheme.colors.muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // The lock screen needs no instruction: the dots and keypad say it.
+            is PinMessage.Explanation -> if (message.phase != AuthPhase.Unlock || message.recovering) {
+                Text(
+                    text = pinMessageText(message),
+                    style = DaftarTheme.typography.supportingBody,
+                    color = DaftarTheme.colors.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         BackoffReadyAnnouncement(inBackoff = inBackoff)
     }
@@ -1281,7 +1285,9 @@ private fun KeyEvent.toIntent(): AuthIntent? {
 
 private val MAX_CONTENT_WIDTH = 400.dp
 private val OPTION_CARD_MIN_HEIGHT = 64.dp
-private val PIN_MARK_SIZE = 44.dp
+private val PIN_TILE_SIZE = 72.dp
+private val PIN_TILE_RADIUS = 22.dp
+private const val DISABLED_DOTS_ALPHA = 0.4f
 private val PIN_KEYPAD_MIN_HEIGHT = 256.dp
 private val STEP_LANE_MIN = 20.dp
 private val HEADING_LANE_MIN = 40.dp
