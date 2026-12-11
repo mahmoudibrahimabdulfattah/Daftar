@@ -42,6 +42,7 @@ import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
+import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.ui.mvi.CollectEffects
 import com.mk.daftar.core.ui.shell.pageScroll
 import com.mk.daftar.feature.backup.resources.Res
@@ -125,6 +126,10 @@ fun RestoreScreen(
     modifier: Modifier = Modifier,
     autoChooseFile: Boolean = false,
     deviceEmpty: Boolean = false,
+    onOpen: (SecretBytes) -> Unit = { pin ->
+        pin.wipe()
+        onClose()
+    },
 ) {
     val viewModel: RestoreViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -135,6 +140,7 @@ fun RestoreScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             RestoreEffect.Close -> onClose()
+            is RestoreEffect.Open -> onOpen(effect.pin)
         }
     }
     RestoreContent(state = state, onIntent = viewModel::onIntent, modifier = modifier, deviceEmpty = deviceEmpty)

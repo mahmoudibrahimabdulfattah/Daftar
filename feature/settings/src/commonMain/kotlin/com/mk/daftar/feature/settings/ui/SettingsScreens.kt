@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -396,7 +397,11 @@ private fun availabilityMessage(availability: BiometricAvailability): String? = 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BiometricPinSheetContent(sheet: BiometricPinSheet, onIntent: (SettingsIntent) -> Unit) {
-    ModalBottomSheet(onDismissRequest = { onIntent(SettingsIntent.DismissBiometricSheet) }) {
+    // Fully open from the start: the keypad and the action must all show without a swipe.
+    ModalBottomSheet(
+        onDismissRequest = { onIntent(SettingsIntent.DismissBiometricSheet) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = DaftarSpacing.md),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -14,6 +14,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -220,6 +221,39 @@ class AuthViewModelTest {
         vm.onIntent(AuthIntent.SkipBiometrics)
         advanceUntilIdle()
         assertEquals(listOf("999999"), gateway.pins, "the earlier candidate never reaches the vault")
+    }
+
+    @Test
+    fun aFinishedFirstRunRestoreOpensWithTheRestoredPinInsteadOfTheSourceChoice() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        assertEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+
+        // The wizard committed the restore: the vault now exists, locked.
+        gateway.status = SecurityStatus.Locked(null)
+        val pin = SecretBytes.copyOf("246810".encodeToByteArray())
+        vm.onIntent(AuthIntent.OpenRestored(pin))
+        advanceUntilIdle()
+
+        assertEquals(1, gateway.unlockCalls)
+        assertEquals(listOf("246810"), gateway.pins)
+        assertNotEquals(AuthPhase.RestoreSource, vm.state.value.phase)
+        assertFalse(vm.state.value.deviceEmpty)
+    }
+
+    @Test
+    fun aRestoredPinThatFailsLeavesTheLockScreenNotTheSourceChoice() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        val (vm, _) = rig(gateway)
+        advanceUntilIdle()
+        vm.onIntent(AuthIntent.ShowRestoreSource)
+        gateway.status = SecurityStatus.Locked(null)
+        gateway.onUnlock = { AuthResult.Security(SecurityError.AuthenticationFailed) }
+        vm.onIntent(AuthIntent.OpenRestored(SecretBytes.copyOf("246810".encodeToByteArray())))
+        advanceUntilIdle()
+        assertEquals(AuthPhase.Unlock, vm.state.value.phase)
     }
 
     @Test

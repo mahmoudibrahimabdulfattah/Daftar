@@ -48,6 +48,7 @@ import com.mk.daftar.core.domain.cloud.CloudDownload
 import com.mk.daftar.core.domain.session.PendingRestoreRequest
 import com.mk.daftar.core.domain.session.VaultSessionState
 import com.mk.daftar.core.navigation.BackupExportRoute
+import com.mk.daftar.core.security.SecretBytes
 import com.mk.daftar.core.ui.presentation.ValuesVisibility
 import com.mk.daftar.feature.auth.AuthIntent
 import com.mk.daftar.feature.auth.AuthPhase
@@ -151,6 +152,12 @@ fun VaultGate(
                 handoff.clear()
                 onAuthIntent(AuthIntent.Recheck)
             },
+            onRestoreOpen = { pin ->
+                restoreOpen.value = false
+                restoreFromCloud.value = false
+                handoff.clear()
+                onAuthIntent(AuthIntent.OpenRestored(pin))
+            },
             cloudOpen = cloudOpen.value,
             cloudRestoreOffered = cloud.availability == CloudAvailability.AVAILABLE,
             onCloudClose = { cloudOpen.value = false },
@@ -210,6 +217,7 @@ private fun RecoverySurface(
     onCloudClose: () -> Unit,
     onCloudRestore: (CloudDownload) -> Unit,
     onRestoreClose: () -> Unit,
+    onRestoreOpen: (SecretBytes) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (cloudOpen) {
@@ -227,6 +235,7 @@ private fun RecoverySurface(
                 onClose = onRestoreClose,
                 autoChooseFile = restoreFromCloud,
                 deviceEmpty = deviceEmpty,
+                onOpen = onRestoreOpen,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -247,6 +256,7 @@ private fun LockedSurface(
     restoreFromCloud: Boolean,
     deviceEmpty: Boolean,
     onRestoreClose: () -> Unit,
+    onRestoreOpen: (SecretBytes) -> Unit,
     cloudOpen: Boolean,
     cloudRestoreOffered: Boolean,
     onCloudClose: () -> Unit,
@@ -271,6 +281,7 @@ private fun LockedSurface(
             onCloudClose = onCloudClose,
             onCloudRestore = onCloudRestore,
             onRestoreClose = onRestoreClose,
+            onRestoreOpen = onRestoreOpen,
             modifier = modifier,
         )
         return

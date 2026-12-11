@@ -116,7 +116,7 @@
     <string name="restore_committing_heading">جارٍ الاستعادة</string>
     <string name="restore_committing_message">تُستبدل قاعدة البيانات في خطوة واحدة. لا يمكن إيقاف هذه الخطوة.</string>
     <string name="restore_complete_heading">تمت استعادة النسخة الاحتياطية</string>
-    <string name="restore_complete_message">تمت استعادة البيانات. افتح دفتر بالرمز الجديد.</string>
+    <string name="restore_complete_message">تمت استعادة البيانات.</string>
     <string name="restore_complete_biometrics">فعّل البصمة من جديد. الأسعار المستعادة تحمل توقيتها الأصلي حتى ينجح التحديث.</string>
     <string name="restore_complete_action">فتح دفتر</string>
     <string name="restore_failed_heading">لم تكتمل الاستعادة</string>
