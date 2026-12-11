@@ -112,3 +112,20 @@ object NetWorthHistoryRules {
         return NetWorthSeries(range, points, change, percent, trend)
     }
 }
+
+/** Where the Home chart's last chosen range is remembered across launches. It holds the range name only. */
+interface NetWorthRangeStore {
+    /** The remembered range, or null when none was chosen or the store cannot be read. */
+    suspend fun range(): NetWorthRange?
+
+    suspend fun setRange(range: NetWorthRange)
+
+    companion object {
+        /** Remembers nothing; for previews and tests. */
+        val None: NetWorthRangeStore = object : NetWorthRangeStore {
+            override suspend fun range(): NetWorthRange? = null
+
+            override suspend fun setRange(range: NetWorthRange) = Unit
+        }
+    }
+}

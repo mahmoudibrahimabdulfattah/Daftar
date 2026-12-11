@@ -16,6 +16,7 @@ import com.mk.daftar.core.domain.usecase.ObservePortfolioValuationUseCase
 import com.mk.daftar.core.domain.usecase.ObserveSelectedQuotesUseCase
 import com.mk.daftar.core.domain.usecase.ObserveZakatTrackingUseCase
 import com.mk.daftar.core.domain.valuation.NetWorthRange
+import com.mk.daftar.core.domain.valuation.NetWorthRangeStore
 import com.mk.daftar.core.domain.valuation.NetWorthTrend
 import com.mk.daftar.core.model.Decimal
 import com.mk.daftar.core.model.NetWorthBucket
@@ -90,6 +91,7 @@ class HomeViewModelTest {
 
     private fun rig(
         tracking: VaultRead<ZakatTrackingState> = VaultRead.Ready(1, ZakatTrackingState(null, emptyList())),
+        rangeStore: NetWorthRangeStore = NetWorthRangeStore.None,
     ): Rig {
         val portfolio = FakePortfolio()
         val visibility = ValuesVisibility()
@@ -141,6 +143,7 @@ class HomeViewModelTest {
                 guide = guide,
             ),
             completeFirstRun = CompleteFirstRunGuideUseCase(guide),
+            rangeStore = rangeStore,
         )
         return Rig(portfolio, visibility, model, guide, history)
     }
@@ -182,8 +185,15 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun theChartStartsOnTheMonthAndEndsAtTheLiveTotal() {
+    fun theChartStartsOnTheDayWhenNoRangeWasChosen() {
         val rig = rig()
+        rig.openWithHistory()
+        assertEquals(NetWorthRange.DAY, rig.model.state.value.range)
+    }
+
+    @Test
+    fun theChartOpensOnTheRememberedRangeAndEndsAtTheLiveTotal() {
+        val rig = rig(rangeStore = MemoryRangeStore(NetWorthRange.MONTH))
         rig.openWithHistory()
         val state = rig.model.state.value
         assertEquals(NetWorthRange.MONTH, state.range)
@@ -193,9 +203,29 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun choosingARangeRemembersIt() {
+        val store = MemoryRangeStore(null)
+        val rig = rig(rangeStore = store)
+        rig.openWithHistory()
+        rig.model.onIntent(HomeIntent.SelectRange(NetWorthRange.YEAR))
+        settle()
+        assertEquals(NetWorthRange.YEAR, store.saved)
+    }
+
+    private class MemoryRangeStore(var saved: NetWorthRange?) : NetWorthRangeStore {
+        override suspend fun range(): NetWorthRange? = saved
+
+        override suspend fun setRange(range: NetWorthRange) {
+            saved = range
+        }
+    }
+
+    @Test
     fun switchingTheRangeResubscribesAndNeverShowsTheOldRangeAsTheNewOne() {
         val rig = rig()
         rig.openWithHistory()
+        rig.model.onIntent(HomeIntent.SelectRange(NetWorthRange.MONTH))
+        settle()
         rig.model.onIntent(HomeIntent.SelectRange(NetWorthRange.DAY))
         assertEquals(NetWorthRange.DAY, rig.model.state.value.range)
         assertEquals(null, rig.model.state.value.chartSeries, "the month's series is not the day's until it arrives")

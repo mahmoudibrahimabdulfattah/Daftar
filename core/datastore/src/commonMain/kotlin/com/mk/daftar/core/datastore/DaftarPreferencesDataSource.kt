@@ -90,6 +90,17 @@ class DaftarPreferencesDataSource internal constructor(
 
     suspend fun setValuesHidden(hidden: Boolean): Outcome<Unit, StorageError> = write { it[VALUES_HIDDEN] = hidden }
 
+    /** The Home chart range the owner last chose, by name; null when none was chosen or the store cannot be read. */
+    suspend fun homeChartRange(): String? = try {
+        dataStore.data.first()[HOME_CHART_RANGE]
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Throwable) {
+        null
+    }
+
+    suspend fun setHomeChartRange(name: String): Outcome<Unit, StorageError> = write { it[HOME_CHART_RANGE] = name }
+
     /** Whether the first-run guide was dismissed or completed for this vault. Null when the store cannot be read. */
     fun observeFirstRunGuideDone(): Flow<Boolean?> = dataStore.data
         .map<Preferences, Boolean?> { prefs -> prefs[FIRST_RUN_GUIDE_DONE] ?: false }
@@ -170,6 +181,7 @@ private val INACTIVITY_TIMEOUT = intPreferencesKey("inactivity_timeout_seconds")
 private val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
 private val AUTO_BIOMETRIC_CONSUMED = booleanPreferencesKey("biometric_auto_attempt_consumed")
 private val VALUES_HIDDEN = booleanPreferencesKey("values_hidden")
+private val HOME_CHART_RANGE = stringPreferencesKey("home_chart_range")
 private val FIRST_RUN_GUIDE_DONE = booleanPreferencesKey("first_run_guide_done")
 private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
 private val SNOOZED_UPDATE_BUILD = longPreferencesKey("soft_update_snoozed_build")
