@@ -209,6 +209,8 @@ object DaftarStyles {
         borderWidth(1.dp)
         borderColor(colors.line)
         contentPadding(17.dp)
+        hovered { borderColor(colors.muted) }
+        pressed { animate { alpha(PRESSED_ALPHA) } }
     }
 
     val quoteStrip: Style = Style {

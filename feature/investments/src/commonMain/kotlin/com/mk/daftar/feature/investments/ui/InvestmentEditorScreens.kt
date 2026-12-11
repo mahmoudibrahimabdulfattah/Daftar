@@ -2,7 +2,6 @@ package com.mk.daftar.feature.investments.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -67,11 +66,9 @@ import com.mk.daftar.feature.investments.ValueDateChoice
 import com.mk.daftar.feature.investments.resources.Res
 import com.mk.daftar.feature.investments.resources.investments_add_title
 import com.mk.daftar.feature.investments.resources.investments_amount
-import com.mk.daftar.feature.investments.resources.investments_amount_helper
 import com.mk.daftar.feature.investments.resources.investments_as_of
 import com.mk.daftar.feature.investments.resources.investments_as_of_now
 import com.mk.daftar.feature.investments.resources.investments_cairo_time
-import com.mk.daftar.feature.investments.resources.investments_choose_datetime
 import com.mk.daftar.feature.investments.resources.investments_conflict
 import com.mk.daftar.feature.investments.resources.investments_delete_action
 import com.mk.daftar.feature.investments.resources.investments_delete_keep
@@ -371,28 +368,18 @@ private fun InvestmentForm(
             value = draft.amountText,
             onValueChange = { onIntent(InvestmentEditorIntent.AmountChanged(it)) },
             kind = DaftarFieldKind.Decimal,
-            helper = stringResource(
-                if (reveal &&
-                    errors.amount
-                ) {
-                    Res.string.investments_error_amount
-                } else {
-                    Res.string.investments_amount_helper
-                },
-            ),
+            helper = if (reveal && errors.amount) stringResource(Res.string.investments_error_amount) else null,
             invalid = reveal && errors.amount,
             enabled = editable,
         )
-        DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
-            Text(text = stringResource(Res.string.investments_no_duplicate), style = DaftarTheme.typography.fineText)
+        if (state.isNew) {
+            DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
+                Text(
+                    text = stringResource(Res.string.investments_no_duplicate),
+                    style = DaftarTheme.typography.fineText,
+                )
+            }
         }
-        Text(
-            text = "${stringResource(
-                Res.string.investments_as_of,
-            )} · ${stringResource(Res.string.investments_cairo_time)}",
-            style = DaftarTheme.typography.fineText,
-            color = colors.muted,
-        )
         DaftarDateField(
             label = stringResource(Res.string.investments_as_of),
             selectedText = when (val choice = draft.asOf) {
@@ -400,22 +387,18 @@ private fun InvestmentForm(
                 is ValueDateChoice.At -> cairoDateText(choice.instant)
             },
             onClick = { pickingDate = true },
-            helper = if (state.dateInvalid) stringResource(Res.string.investments_error_date) else null,
+            helper = stringResource(
+                if (state.dateInvalid) Res.string.investments_error_date else Res.string.investments_cairo_time,
+            ),
             invalid = state.dateInvalid,
             enabled = editable,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
+        if (draft.asOf is ValueDateChoice.At) {
             DaftarTextButton(
                 onClick = { onIntent(InvestmentEditorIntent.SetToNow) },
                 enabled = editable,
             ) {
                 Text(stringResource(Res.string.investments_set_to_now))
-            }
-            DaftarTextButton(
-                onClick = { pickingDate = true },
-                enabled = editable,
-            ) {
-                Text(stringResource(Res.string.investments_choose_datetime))
             }
         }
         DaftarTextArea(

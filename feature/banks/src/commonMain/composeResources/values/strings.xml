@@ -20,7 +20,6 @@
     <string name="banks_detail_empty_message">Add an EGP or USD account.</string>
     <string name="banks_add_account">Add account</string>
     <string name="banks_edit_bank">Edit bank</string>
-    <string name="banks_account_balance">Account balance</string>
     <string name="banks_conversion_note">Display conversion only. The balance stays in USD.</string>
     <string name="banks_egp_unit">EGP</string>
     <string name="banks_missing_title">This bank no longer exists</string>
@@ -52,7 +51,6 @@
     <string name="account_currency_label">Currency</string>
     <string name="account_balance_label">Balance</string>
     <string name="account_note_label">Note · optional</string>
-    <string name="account_balance_helper">Zero or more</string>
     <string name="account_name_required">Enter the account name.</string>
     <string name="account_name_long">Use at most 120 characters.</string>
     <string name="account_bank_required">Choose an existing bank.</string>

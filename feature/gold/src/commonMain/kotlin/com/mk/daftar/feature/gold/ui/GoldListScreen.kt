@@ -87,7 +87,6 @@ import com.mk.daftar.feature.gold.resources.gold_subtotal
 import com.mk.daftar.feature.gold.resources.gold_title
 import com.mk.daftar.feature.gold.resources.gold_unit_egp
 import com.mk.daftar.feature.gold.resources.gold_value_label
-import com.mk.daftar.feature.gold.resources.gold_value_unit
 import com.mk.daftar.feature.gold.resources.gold_values_hidden
 import com.mk.daftar.feature.gold.resources.gold_weight_notice
 import com.mk.daftar.feature.gold.resources.gold_weight_notice_hidden
@@ -202,17 +201,12 @@ private fun GoldReadyContent(
         )
         DaftarAmount(
             amount = if (state.hidden) null else summary.totalEgp?.moneyText(),
-            unit = "",
+            unit = stringResource(Res.string.gold_unit_egp),
             masked = state.hidden,
             maskedDescription = hiddenText,
             unavailableDescription = unavailableText,
             style = typography.heroAmount,
             color = colors.ink,
-        )
-        Text(
-            text = stringResource(Res.string.gold_value_unit),
-            style = typography.fineText,
-            color = colors.muted,
         )
         SubtotalNote(summary = summary, hidden = state.hidden)
         if (state.quotes.isNotEmpty()) {

@@ -49,7 +49,6 @@ import com.mk.daftar.feature.banks.BankDetailUiState
 import com.mk.daftar.feature.banks.BankDetailViewModel
 import com.mk.daftar.feature.banks.BankPhase
 import com.mk.daftar.feature.banks.resources.Res
-import com.mk.daftar.feature.banks.resources.banks_account_balance
 import com.mk.daftar.feature.banks.resources.banks_account_value
 import com.mk.daftar.feature.banks.resources.banks_add_account
 import com.mk.daftar.feature.banks.resources.banks_available_subtotal
@@ -228,7 +227,7 @@ private fun AccountLedgerRow(
     val typography = DaftarTheme.typography
     DaftarLedgerRow(
         title = account.name,
-        subtitle = stringResource(Res.string.banks_account_balance),
+        subtitle = if (hidden) null else account.note,
         leading = {
             val glyph = currencyGlyphOf(account.currency)
             DaftarCurrencyBadge(glyph = glyph.text, arabicGlyph = glyph.arabic)

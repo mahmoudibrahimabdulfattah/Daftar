@@ -2,7 +2,6 @@ package com.mk.daftar.feature.investments.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -73,7 +72,6 @@ import com.mk.daftar.feature.investments.resources.investments_already_converted
 import com.mk.daftar.feature.investments.resources.investments_as_of
 import com.mk.daftar.feature.investments.resources.investments_as_of_now
 import com.mk.daftar.feature.investments.resources.investments_cancel
-import com.mk.daftar.feature.investments.resources.investments_choose_datetime
 import com.mk.daftar.feature.investments.resources.investments_convert_action
 import com.mk.daftar.feature.investments.resources.investments_convert_action_confirm
 import com.mk.daftar.feature.investments.resources.investments_convert_as_of
@@ -336,12 +334,9 @@ private fun ConvertReview(state: ConvertUiState, onIntent: (ConvertIntent) -> Un
                 color = colors.error,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs)) {
+        if (state.asOf is ValueDateChoice.At) {
             DaftarTextButton(onClick = { onIntent(ConvertIntent.SetToNow) }, enabled = !state.busy) {
                 Text(stringResource(Res.string.investments_set_to_now))
-            }
-            DaftarTextButton(onClick = { pickingDate = true }, enabled = !state.busy) {
-                Text(stringResource(Res.string.investments_choose_datetime))
             }
         }
         DaftarNotePanel(tone = DaftarNoteTone.Context) {

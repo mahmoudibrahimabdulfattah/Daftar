@@ -28,6 +28,7 @@ import com.mk.daftar.core.designsystem.component.DaftarLedgerRow
 import com.mk.daftar.core.designsystem.component.DaftarStatusTag
 import com.mk.daftar.core.designsystem.component.DaftarStatusTone
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
+import com.mk.daftar.core.designsystem.component.DaftarTileIcon
 import com.mk.daftar.core.designsystem.component.actionCursor
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
@@ -81,7 +82,6 @@ internal fun ZakatStatusTag(status: ZakatYearStatus) {
 @Composable
 internal fun ZakatDeclarationCheckbox(
     label: String,
-    helper: String,
     description: String,
     checked: Boolean,
     enabled: Boolean,
@@ -104,10 +104,13 @@ internal fun ZakatDeclarationCheckbox(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.sm),
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xxs)) {
-            Text(text = label, style = DaftarTheme.typography.settingTitle, color = colors.ink)
-            Text(text = helper, style = DaftarTheme.typography.fineText, color = colors.muted)
-        }
+        DaftarTileIcon(DaftarIcons.Zakat, contentDescription = null)
+        Text(
+            text = label,
+            style = DaftarTheme.typography.settingTitle,
+            color = colors.ink,
+            modifier = Modifier.weight(1f),
+        )
         Checkbox(
             checked = checked,
             onCheckedChange = null,

@@ -65,7 +65,6 @@ import com.mk.daftar.feature.banks.resources.account_ack_label
 import com.mk.daftar.feature.banks.resources.account_ack_required
 import com.mk.daftar.feature.banks.resources.account_add
 import com.mk.daftar.feature.banks.resources.account_add_title
-import com.mk.daftar.feature.banks.resources.account_balance_helper
 import com.mk.daftar.feature.banks.resources.account_balance_invalid
 import com.mk.daftar.feature.banks.resources.account_balance_label
 import com.mk.daftar.feature.banks.resources.account_balance_required
@@ -354,7 +353,7 @@ private fun AccountForm(
             kind = DaftarFieldKind.Decimal,
             helper = when {
                 reveal && errors.balance != null -> stringResource(balanceMessage(errors.balance))
-                else -> stringResource(Res.string.account_balance_helper)
+                else -> null
             },
             invalid = reveal && errors.balance != null,
             enabled = editable,

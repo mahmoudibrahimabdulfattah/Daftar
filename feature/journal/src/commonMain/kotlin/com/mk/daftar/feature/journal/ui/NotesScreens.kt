@@ -35,7 +35,6 @@ import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.icon.DaftarIcons
 import com.mk.daftar.core.designsystem.resources.Res as DesignRes
 import com.mk.daftar.core.designsystem.resources.btn_back
-import com.mk.daftar.core.designsystem.resources.btn_edit
 import com.mk.daftar.core.designsystem.resources.btn_saving
 import com.mk.daftar.core.designsystem.theme.DaftarSpacing
 import com.mk.daftar.core.designsystem.theme.DaftarTheme
@@ -89,15 +88,12 @@ import com.mk.daftar.feature.journal.resources.note_error_body_long
 import com.mk.daftar.feature.journal.resources.note_error_body_required
 import com.mk.daftar.feature.journal.resources.note_error_title_long
 import com.mk.daftar.feature.journal.resources.note_error_title_required
-import com.mk.daftar.feature.journal.resources.note_private
 import com.mk.daftar.feature.journal.resources.note_save
 import com.mk.daftar.feature.journal.resources.note_title_label
-import com.mk.daftar.feature.journal.resources.notes_context
 import com.mk.daftar.feature.journal.resources.notes_empty_message
 import com.mk.daftar.feature.journal.resources.notes_empty_title
 import com.mk.daftar.feature.journal.resources.notes_new
 import com.mk.daftar.feature.journal.resources.notes_title
-import com.mk.daftar.feature.journal.resources.notes_updated
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -169,7 +165,6 @@ fun NotesListContent(
                 )
 
                 JournalPhase.Ready -> {
-                    DaftarNotePanel(icon = DaftarIcons.Info) { Text(stringResource(Res.string.notes_context)) }
                     state.notes.forEach { note ->
                         NoteCard(note = note, hidden = state.hidden, months = months) {
                             onIntent(NotesListIntent.OpenNote(note.id))
@@ -192,10 +187,8 @@ fun NotesListContent(
 private fun NoteCard(note: NoteRow, hidden: Boolean, months: List<String>, onEdit: () -> Unit) {
     DaftarCard(
         title = if (hidden) stringResource(Res.string.journal_hidden_note) else note.title,
-        time = if (hidden) null else stringResource(Res.string.notes_updated, journalDateText(note.updatedOn, months)),
-        actions = {
-            DaftarTextButton(onClick = onEdit) { Text(stringResource(DesignRes.string.btn_edit)) }
-        },
+        time = if (hidden) null else journalDateText(note.updatedOn, months),
+        onClick = onEdit,
     ) {
         Text(
             text = if (hidden) stringResource(Res.string.journal_hidden_body) else note.body,
@@ -410,7 +403,6 @@ private fun NoteForm(state: NoteEditorUiState, editable: Boolean, onIntent: (Not
         invalid = reveal && errors.body != null,
         enabled = editable,
     )
-    DaftarNotePanel(icon = DaftarIcons.Shield) { Text(stringResource(Res.string.note_private)) }
     if (!state.isNew) {
         DaftarTextButton(
             onClick = { onIntent(NoteEditorIntent.RequestDelete) },
