@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -479,35 +482,52 @@ private fun stampText(createdAtMillis: Long): String {
 
 @Composable
 private fun VersionConfirmation(version: CloudBackupVersion, onIntent: (CloudIntent) -> Unit) {
-    DaftarNotePanel(tone = DaftarNoteTone.Warning, icon = DaftarIcons.Alert) {
-        Text(
-            text = stringResource(Res.string.cloud_delete_version_confirm),
-            style = DaftarTheme.typography.supportingBody,
-            color = DaftarTheme.colors.ink,
-        )
-    }
-    DaftarConfirmationContent(
+    CloudConfirmDialog(
         title = versionTitle(version),
         message = stringResource(
             if (version.isAutomatic) Res.string.cloud_delete_auto_confirm else Res.string.cloud_delete_version_confirm,
         ),
-        primaryLabel = stringResource(Res.string.cloud_cancel),
-        onPrimaryClick = { onIntent(CloudIntent.DismissConfirmation) },
         destructiveLabel = stringResource(Res.string.cloud_delete_version),
-        onDestructiveClick = { onIntent(CloudIntent.ConfirmDeleteVersion) },
+        onDestructive = { onIntent(CloudIntent.ConfirmDeleteVersion) },
+        onIntent = onIntent,
     )
 }
 
 @Composable
 private fun AccountConfirmation(onIntent: (CloudIntent) -> Unit) {
-    DaftarConfirmationContent(
+    CloudConfirmDialog(
         title = stringResource(Res.string.cloud_delete_account),
         message = stringResource(Res.string.cloud_delete_account_confirm),
-        primaryLabel = stringResource(Res.string.cloud_cancel),
-        onPrimaryClick = { onIntent(CloudIntent.DismissConfirmation) },
         destructiveLabel = stringResource(Res.string.cloud_delete_account),
-        onDestructiveClick = { onIntent(CloudIntent.ConfirmDeleteAccount) },
+        onDestructive = { onIntent(CloudIntent.ConfirmDeleteAccount) },
+        onIntent = onIntent,
     )
+}
+
+/** A delete confirmation as a dialog over the page, so the page keeps its place; outside taps and Back cancel. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloudConfirmDialog(
+    title: String,
+    message: String,
+    destructiveLabel: String,
+    onDestructive: () -> Unit,
+    onIntent: (CloudIntent) -> Unit,
+) {
+    val dismiss = { onIntent(CloudIntent.DismissConfirmation) }
+    BasicAlertDialog(onDismissRequest = dismiss) {
+        Surface(shape = DaftarTheme.shapes.surface, color = DaftarTheme.colors.surface) {
+            DaftarConfirmationContent(
+                title = title,
+                message = message,
+                primaryLabel = stringResource(Res.string.cloud_cancel),
+                onPrimaryClick = dismiss,
+                modifier = Modifier.padding(DaftarSpacing.md),
+                destructiveLabel = destructiveLabel,
+                onDestructiveClick = onDestructive,
+            )
+        }
+    }
 }
 
 @Composable
