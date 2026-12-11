@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.mk.daftar.core.domain.refresh.PriceAsset
 import com.mk.daftar.core.domain.storage.StorageError
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,8 @@ class HomeScreenshotTest {
         "empty" to HomeUiState(load = HomeLoad.Ready(emptyFigures())),
         "incomplete" to HomeUiState(load = HomeLoad.Ready(incompleteFigures())),
         "refreshing" to HomeUiState(load = HomeLoad.Ready(readyFigures()), refreshing = true),
-        "stale_refresh_failed" to HomeUiState(load = HomeLoad.Ready(staleFigures()), refreshFailed = true),
+        "stale_refresh_failed" to
+            HomeUiState(load = HomeLoad.Ready(staleFigures()), failedPriceAssets = PriceAsset.entries.toSet()),
         "masked_incomplete" to HomeUiState(load = HomeLoad.Ready(incompleteFigures()), valuesHidden = true),
         "storage_error" to HomeUiState(load = HomeLoad.Failed(StorageError.Io)),
         "loading" to HomeUiState(load = HomeLoad.Loading),

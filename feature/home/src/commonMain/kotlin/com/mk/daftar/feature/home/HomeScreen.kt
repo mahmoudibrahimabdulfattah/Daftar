@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +57,7 @@ import com.mk.daftar.core.designsystem.component.DaftarCategoryCard
 import com.mk.daftar.core.designsystem.component.DaftarChangeChip
 import com.mk.daftar.core.designsystem.component.DaftarChartPlaceholder
 import com.mk.daftar.core.designsystem.component.DaftarChartTone
+import com.mk.daftar.core.designsystem.component.DaftarCurrencyBadge
 import com.mk.daftar.core.designsystem.component.DaftarEmptyState
 import com.mk.daftar.core.designsystem.component.DaftarIcon
 import com.mk.daftar.core.designsystem.component.DaftarIconButton
@@ -66,7 +66,8 @@ import com.mk.daftar.core.designsystem.component.DaftarLineChart
 import com.mk.daftar.core.designsystem.component.DaftarNavCard
 import com.mk.daftar.core.designsystem.component.DaftarNotePanel
 import com.mk.daftar.core.designsystem.component.DaftarNoteTone
-import com.mk.daftar.core.designsystem.component.DaftarPriceChip
+import com.mk.daftar.core.designsystem.component.DaftarPriceCard
+import com.mk.daftar.core.designsystem.component.DaftarPriceTileSize
 import com.mk.daftar.core.designsystem.component.DaftarQuote
 import com.mk.daftar.core.designsystem.component.DaftarQuoteStrip
 import com.mk.daftar.core.designsystem.component.DaftarSegmentedControl
@@ -74,9 +75,10 @@ import com.mk.daftar.core.designsystem.component.DaftarSkeleton
 import com.mk.daftar.core.designsystem.component.DaftarStatusTag
 import com.mk.daftar.core.designsystem.component.DaftarStatusTone
 import com.mk.daftar.core.designsystem.component.DaftarTextButton
+import com.mk.daftar.core.designsystem.component.DaftarTileIcon
 import com.mk.daftar.core.designsystem.component.DaftarTileTone
 import com.mk.daftar.core.designsystem.component.DaftarTopBar
-import com.mk.daftar.core.designsystem.component.DaftarUpdatedChip
+import com.mk.daftar.core.designsystem.component.DaftarUpdatedRow
 import com.mk.daftar.core.designsystem.component.OutlineButton
 import com.mk.daftar.core.designsystem.component.PrimaryButton
 import com.mk.daftar.core.designsystem.component.actionCursor
@@ -137,6 +139,9 @@ import com.mk.daftar.feature.home.resources.home_period_day
 import com.mk.daftar.feature.home.resources.home_period_month
 import com.mk.daftar.feature.home.resources.home_period_week
 import com.mk.daftar.feature.home.resources.home_period_year
+import com.mk.daftar.feature.home.resources.home_price_karat
+import com.mk.daftar.feature.home.resources.home_price_updated
+import com.mk.daftar.feature.home.resources.home_price_usd
 import com.mk.daftar.feature.home.resources.home_quote_action
 import com.mk.daftar.feature.home.resources.home_range_day
 import com.mk.daftar.feature.home.resources.home_range_month
@@ -242,7 +247,7 @@ fun HomeContent(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifier: Mo
                         .fillMaxSize()
                         .pageScroll(scroll)
                         .padding(horizontal = DaftarSpacing.md)
-                        .padding(bottom = DaftarSpacing.xl),
+                        .padding(bottom = DaftarSpacing.xxl),
                 ) {
                     when (val load = state.load) {
                         HomeLoad.Loading -> DaftarSkeleton()
@@ -605,10 +610,9 @@ private fun ZakatCard(due: List<ZakatDueYear>, onIntent: (HomeIntent) -> Unit) {
 }
 
 /**
- * Gold and dollar prices as small chips that open Prices, then the time they were updated. The updated chip carries
+ * Gold and dollar prices as a grid of cards that open Prices, then the time they were updated. The updated row carries
  * the freshness lines for screen readers; it turns to the warning colour when a price is stale or failed to refresh.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PriceChips(
     quotes: QuoteStripFigures,
@@ -629,29 +633,50 @@ private fun PriceChips(
     val attention =
         failedAssets.isNotEmpty() || quotes.badge == QuoteBadge.STALE || quotes.badge == QuoteBadge.CLOCK_UNCERTAIN
     Column(modifier = Modifier.fillMaxWidth().padding(top = CARD_GAP)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
-        ) {
-            quotes.quotes.forEach { figure ->
-                DaftarPriceChip(
-                    label = quoteLabel(figure.key),
-                    value = figure.value?.moneyText() ?: unavailable,
-                    onClick = open,
-                )
-            }
-            quotes.referenceAt?.let { at ->
-                val local = at.toLocalDateTime(CAIRO)
-                DaftarUpdatedChip(
-                    time = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}",
-                    onClick = open,
-                    attention = attention,
-                    modifier = Modifier.semantics {
+        DaftarCardGrid(
+            items = quotes.quotes.map { figure ->
+                { cardModifier ->
+                    val key = figure.key
+                    DaftarPriceCard(
+                        label = when (key) {
+                            is QuoteKey.Gold -> stringResource(Res.string.home_price_karat, key.karat.carats)
+                            QuoteKey.UsdEgp -> stringResource(Res.string.home_price_usd)
+                        },
+                        value = figure.value?.moneyText() ?: unavailable,
+                        onClick = open,
+                        modifier = cardModifier,
+                    ) {
+                        when (key) {
+                            is QuoteKey.Gold -> DaftarTileIcon(
+                                icon = DaftarIcons.GoldBar,
+                                contentDescription = null,
+                                modifier = Modifier.size(DaftarPriceTileSize),
+                                tone = DaftarTileTone.Gold,
+                            )
+
+                            QuoteKey.UsdEgp -> DaftarCurrencyBadge(
+                                glyph = "$",
+                                modifier = Modifier.size(DaftarPriceTileSize),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+        quotes.referenceAt?.let { at ->
+            val local = at.toLocalDateTime(CAIRO)
+            val time = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
+            DaftarUpdatedRow(
+                text = stringResource(Res.string.home_price_updated, time),
+                onClick = open,
+                attention = attention,
+                modifier = Modifier
+                    .padding(top = DaftarSpacing.xs)
+                    .semantics {
                         contentDescription = actionLabel
                         stateDescription = freshness.joinToString(", ")
                     },
-                )
-            }
+            )
         }
         if (waiting) {
             Text(

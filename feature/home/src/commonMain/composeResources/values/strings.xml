@@ -69,4 +69,7 @@
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
     </string-array>
     <string name="home_recovery_card">Protect your notebook with a recovery key</string>
+    <string name="home_price_karat">%1$dK gold</string>
+    <string name="home_price_usd">US dollar</string>
+    <string name="home_price_updated">Updated · %1$s</string>
 </resources>

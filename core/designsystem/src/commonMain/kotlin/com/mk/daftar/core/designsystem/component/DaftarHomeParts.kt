@@ -176,46 +176,69 @@ fun DaftarNavCard(
     }
 }
 
-/** A small tappable price: a muted [label] over its [value]. Several wrap in a row. */
+/**
+ * One price as a compact whole-card target: a small identity tile ([leading]) beside a muted [label] over its
+ * [value]. Laid out with [DaftarCardGrid] so the cards always fill the width; nothing has a fixed text height.
+ */
 @Composable
-fun DaftarPriceChip(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DaftarPriceCard(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit,
+) {
     val colors = DaftarTheme.colors
     val shape = RoundedCornerShape(14.dp)
-    Column(
+    Row(
         modifier = modifier
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.line, shape)
             .actionCursor()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(label, style = DaftarTheme.typography.caption, color = colors.muted)
-        Text(
-            "⁦$value⁩",
-            style = DaftarTheme.typography.quoteNumber.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.ink,
-        )
+        leading()
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = DaftarTheme.typography.caption, color = colors.muted)
+            Text(
+                "\u2066$value\u2069",
+                style = DaftarTheme.typography.quoteNumber.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.ink,
+            )
+        }
     }
 }
 
-/** The price strip's last chip: the refresh icon and the update time. Tappable like the prices. */
+/** The small tile for a price card. */
+val DaftarPriceTileSize = 32.dp
+
+/** The line under the price cards: a clock and when prices were updated, or an alert while they need attention. */
 @Composable
-fun DaftarUpdatedChip(time: String, onClick: () -> Unit, modifier: Modifier = Modifier, attention: Boolean = false) {
+fun DaftarUpdatedRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, attention: Boolean = false) {
     val colors = DaftarTheme.colors
-    val shape = RoundedCornerShape(14.dp)
     val tint = if (attention) colors.warning else colors.muted
-    Column(
+    Row(
         modifier = modifier
-            .clip(shape)
-            .border(1.dp, colors.line, shape)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
             .actionCursor()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .heightIn(min = DaftarSpacing.touch)
+            .padding(horizontal = DaftarSpacing.xxs, vertical = DaftarSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DaftarSpacing.xs),
     ) {
-        DaftarIcon(DaftarIcons.Refresh, contentDescription = null, tint = tint, size = DaftarSpacing.smallIconSize)
-        Text("⁦$time⁩", style = DaftarTheme.typography.caption, color = tint)
+        DaftarIcon(
+            if (attention) DaftarIcons.Alert else DaftarIcons.Clock,
+            contentDescription = null,
+            tint = tint,
+            size = DaftarSpacing.smallIconSize,
+        )
+        Text(text, style = DaftarTheme.typography.caption, color = tint, modifier = Modifier.weight(1f))
     }
 }
